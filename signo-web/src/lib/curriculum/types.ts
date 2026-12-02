@@ -1,3 +1,5 @@
+import type { StudyWord } from '@/lib/sentences/library'
+
 export type UnitSummary = {
   id: string
   order: number
@@ -11,6 +13,7 @@ export type LessonSummary = {
   order: number
   title: string
   questionCount: number
+  kind?: string
 }
 
 export type LessonTreeItem = {
@@ -18,13 +21,23 @@ export type LessonTreeItem = {
   lessons: LessonSummary[]
 }
 
+export type QuestionType = 'sign2word' | 'word2sign' | 'sentence-meaning'
+
+export type SentenceFeedback = {
+  translation: string
+  words: string[]
+  dictionary: Record<string, StudyWord>
+}
+
 export type LearnQuestion = {
   id: string
   order: number
-  type: 'sign2word' | 'word2sign'
+  type: QuestionType
   promptText: string | null
+  contextText?: string | null
   promptMediaPath: string | null
-  /** sign2word 为文字标签；word2sign 为图片路径 */
+  promptVideoUrl?: string
+  /** 词意和句意题使用文字选项，选手势题使用图片路径。 */
   choices: string[]
 }
 
@@ -34,7 +47,8 @@ export type MistakeItem = {
   lessonTitle: string
   promptText: string | null
   promptMediaPath: string | null
-  type: 'sign2word' | 'word2sign'
+  type: QuestionType
   timesWrong: number
   lastWrongAt: Date
 }
+

@@ -1,87 +1,97 @@
-import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+import { freshPhone, signUp } from './support/signIn'
 
-async function register(page: Page, username: string, nickname: string) {
-  await page.goto('/register')
-  await page.getByPlaceholder('用户名（字母 / 数字 / 下划线）').fill(username)
-  await page.getByPlaceholder('昵称').fill(nickname)
-  await page.getByPlaceholder('密码，至少 6 位').fill('hunter22')
-  await page.getByTestId('register-submit').click()
-  await page.waitForURL('/')
+/** 等到对局页出现指定题号的题目。 */
+async function onQuestion(page: Page, index: number) {
+  await expect(page.getByTestId('duel-question').first()).toHaveAttribute('data-question-index', String(index), { timeout: 20_000 })
 }
 
-async function getFriendCode(page: Page): Promise<string> {
-  await page.goto('/me')
-  // /me page shows friend code; profile page has it too. Pull via DB-less route:
-  // simpler: hit /api/auth/whoami if exists; otherwise use DOM scrape.
-  const text = await page.locator('body').innerText()
-  const match = text.match(/[A-Z0-9]{6,8}/)
-  if (!match) throw new Error('friend code not found in /me page text')
-  return match[0]
-}
-
-test('topic PK happy path: A invites B, both play 15 casual questions', async ({ browser }) => {
+test('room race: A opens a room, B joins by code, both start together, the higher score wins', async ({ browser }) => {
   test.setTimeout(120_000)
 
-  const ctxA: BrowserContext = await browser.newContext()
-  const ctxB: BrowserContext = await browser.newContext()
+  const ctxA = await browser.newContext()
+  const ctxB = await browser.newContext()
   const a = await ctxA.newPage()
   const b = await ctxB.newPage()
+  await signUp(a, freshPhone(), '甲')
+  await signUp(b, freshPhone(), '乙')
 
-  const stamp = Date.now().toString(36)
-  await register(a, `a${stamp}`, '甲')
-  await register(b, `b${stamp}`, '乙')
+  // 甲开房间，拿到 4 位房间号；一个人的时候不能开始
+  await a.goto('/pk', { waitUntil: 'networkidle' })
+  await a.getByTestId('pk-room-create').click()
+  await a.waitForURL(/\/pk\/room\/\d{4}$/)
+  const code = (await a.getByTestId('room-code').innerText()).trim()
+  expect(code).toMatch(/^\d{4}$/)
+  await expect(a.getByTestId('room-start')).toBeDisabled()
 
-  const codeB = await getFriendCode(b)
+  // 乙凭房间号进来，不需要先加好友
+  await b.goto('/pk', { waitUntil: 'networkidle' })
+  await b.getByTestId('pk-room-code-input').fill(code)
+  await b.getByTestId('pk-room-join').click()
+  await b.waitForURL(new RegExp(`/pk/room/${code}$`))
+  await expect(b.getByTestId('room-wait')).toBeVisible()
+  await expect(a.getByTestId('room-guest')).toContainText('乙')
 
-  // A adds B as friend.
-  await a.goto('/friends')
-  await a.getByPlaceholder(/好友码/).fill(codeB)
-  await a.getByRole('button', { name: /加好友|确认/ }).first().click()
-  await expect(a.getByText('乙').first()).toBeVisible({ timeout: 5000 })
+  // 房主改设置，对方同步看到
+  await a.getByTestId('room-theme-常用语').click()
+  await expect(b.getByTestId('room-settings')).toHaveText('常用语 · 小树苗')
 
-  // A goes to /pk and sends a 常用语 + casual invite.
-  await a.goto('/pk')
-  await a.getByTestId('pk-theme-常用语').click()
-  await a.getByTestId('pk-mode-casual').click()
-  await a.getByTestId('pk-friend-select').selectOption({ index: 0 })
-  await a.getByTestId('pk-send-invite').click()
+  // 开始：两边一起进对局，倒计时后同时看到第 1 题
+  await expect(a.getByTestId('room-start')).toBeEnabled()
+  await a.getByTestId('room-start').click()
+  await a.waitForURL(/\/pk\/match\//, { timeout: 20_000 })
+  await b.waitForURL(/\/pk\/match\//, { timeout: 20_000 })
+  await Promise.all([onQuestion(a, 0), onQuestion(b, 0)])
 
-  // B sees inbox, accepts.
-  await b.goto('/pk')
-  const accept = b.getByTestId('invite-accept').first()
-  await expect(accept).toBeVisible({ timeout: 8000 })
-  await accept.click()
-
-  // Both lands on /pk/match/{id}; await countdown disappears.
-  await b.waitForURL(/\/pk\/match\//, { timeout: 5000 })
-  await a.waitForURL(/\/pk\/match\//, { timeout: 8000 })
-
-  await expect(a.getByTestId('duel-question').first()).toBeVisible({ timeout: 8000 })
-  await expect(b.getByTestId('duel-question').first()).toBeVisible({ timeout: 8000 })
-
-  // Pull answer key for both (test-only route).
+  // 标准答案（只在非生产环境开放的接口）
   const matchId = a.url().split('/pk/match/')[1]
   const keyRes = await a.request.get(`/api/pk/match/${matchId}/answer-key`)
   expect(keyRes.ok()).toBeTruthy()
   const { answerKey } = (await keyRes.json()) as { answerKey: number[] }
   expect(answerKey.length).toBe(15)
 
-  // Both answer all 15 correctly. Round only advances when both have answered.
-  for (let i = 0; i < 15; i++) {
-    await Promise.all([
-      a.getByTestId(`duel-choice-${answerKey[i]}`).click(),
-      b.getByTestId(`duel-choice-${answerKey[i]}`).click(),
-    ])
-    if (i < 14) {
-      // Wait for the next question to render — testid stays the same but image src changes.
-      // Cheap synchro: poll deadline / the choice buttons re-enable.
-      await a.waitForTimeout(400)
-      await b.waitForTimeout(400)
-    }
+  // 乙答错第 1 题：扣分，直接进下一题
+  await b.getByTestId(`duel-choice-${(answerKey[0] + 1) % 4}`).click()
+  await onQuestion(b, 1)
+  await expect(b.getByTestId('duel-score-self')).toHaveText('-5')
+  await expect(b.getByTestId('duel-gain')).toHaveText('-5')
+
+  // 甲各做各的，不用等乙；答对加分，答得快还有速度分。乙那边实时看到甲的进度和分数
+  await a.getByTestId(`duel-choice-${answerKey[0]}`).click()
+  await onQuestion(a, 1)
+  const first = Number(await a.getByTestId('duel-score-self').innerText())
+  expect(first).toBeGreaterThanOrEqual(10)
+  expect(first).toBeLessThanOrEqual(15)
+  await expect(b.getByTestId('duel-score-opponent')).toHaveText(String(first))
+  for (let i = 1; i < 15; i++) {
+    await a.getByTestId(`duel-choice-${answerKey[i]}`).click()
+    if (i < 14) await onQuestion(a, i + 1)
   }
 
-  await expect(a.getByTestId('duel-finished')).toBeVisible({ timeout: 10_000 })
-  await expect(b.getByTestId('duel-finished')).toBeVisible({ timeout: 10_000 })
+  // 甲先答完：对局不结束，甲等乙；乙看到剩余时间，继续答
+  await expect(a.getByTestId('duel-waiting')).toBeVisible()
+  await expect(b.getByTestId('duel-grace')).toBeVisible()
+  await expect(b.getByTestId('duel-score-opponent-progress')).toHaveAttribute('data-answered', '15')
+  for (let i = 1; i < 15; i++) {
+    await b.getByTestId(`duel-choice-${answerKey[i]}`).click()
+    if (i < 14) await onQuestion(b, i + 1)
+  }
+
+  // 两人都答完，比总分：甲全对，乙错了一题
+  await expect(a.getByTestId('duel-finished')).toContainText('获胜', { timeout: 10_000 })
+  await expect(b.getByTestId('duel-finished')).toContainText('惜败', { timeout: 10_000 })
+
+  // 回房间再来一局：对手回来之前不能开始
+  await a.getByTestId('duel-again').click()
+  await a.waitForURL(new RegExp(`/pk/room/${code}$`))
+  await expect(a.getByTestId('room-start')).toBeDisabled()
+  await b.getByTestId('duel-again').click()
+  await b.waitForURL(new RegExp(`/pk/room/${code}$`))
+  await expect(a.getByTestId('room-start')).toBeEnabled()
+
+  // 房主离开，房间关闭
+  await a.getByTestId('room-leave').click()
+  await expect(b.getByTestId('room-gone')).toContainText('房主关了房间')
 
   await ctxA.close()
   await ctxB.close()

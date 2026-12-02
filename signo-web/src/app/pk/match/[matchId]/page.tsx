@@ -1,21 +1,30 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+
+import { appFetch, withBasePath } from '@/lib/basePath'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { QuizStatus } from '@/components/learn/QuizChrome'
 import { DuelChoice, DuelHud } from '@/components/pk/DuelChoice'
 import { CompletionDuel } from '@/components/pk/CompletionDuel'
+import { difficultyFromConfig } from '@/lib/pk/difficulty'
 
-type StateEvent = {
-  type: 'state'
+/** 服务器发来的、只属于自己的对局状态：两人同时开始，各做各的题，最后比分数。 */
+type MatchState = {
+  seq: number
   phase: 'countdown' | 'in-progress' | 'finished'
-  questionIndex: number
+  total: number
   scores: Record<string, number>
+  answered: Record<string, number>
+  questionIndex: number
+  currentQuestion: { signId: number; choices: string[]; videoUrl?: string } | null
+  preloadSignId: number | null
+  graceRemainingMs: number | null
   countdownRemainingMs: number
-  currentQuestion: { signId: number; choices: string[] } | null
-  questionDeadlineMs: number | null
-  endReason?: 'finished' | 'quit-a' | 'quit-b' | 'timeout'
+  endReason?: 'finished' | 'quit-a' | 'quit-b' | 'timeout' | 'interrupted'
   winnerId?: string | null
+  selfXp?: number
+  settled?: boolean
 }
 
 type Meta = {
@@ -23,86 +32,99 @@ type Meta = {
   aId: string; bId: string; selfId: string
 }
 
+/** 把服务器给的「还剩多少毫秒」换成本机时钟上的时刻，之后的倒数不依赖两边时钟一致。 */
+type Clock = { countdownEnd: number; graceEnd: number | null }
+
 export default function PkMatchPage() {
   const { matchId } = useParams<{ matchId: string }>()
   const router = useRouter()
   const [meta, setMeta] = useState<Meta | null>(null)
-  const [state, setState] = useState<StateEvent | null>(null)
-  const [picked, setPicked] = useState<number | null>(null)
+  const [state, setState] = useState<MatchState | null>(null)
+  const [clock, setClock] = useState<Clock>({ countdownEnd: 0, graceEnd: null })
+  const [now, setNow] = useState(0)
+  const [pending, setPending] = useState<number | null>(null)
+  const [gain, setGain] = useState<{ key: number; delta: number } | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [oppNick, setOppNick] = useState<string>('对手')
   const submittingRef = useRef(false)
+  const seqRef = useRef(-1)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [settlementError, setSettlementError] = useState(false)
+
+  /** 收下一份状态。答题应答和推送走两条连接，晚到的旧状态直接丢掉。 */
+  const accept = useCallback((next: MatchState) => {
+    if (next.seq < seqRef.current) return
+    seqRef.current = next.seq
+    const at = Date.now()
+    setNow(at)
+    setClock({ countdownEnd: at + next.countdownRemainingMs, graceEnd: next.graceRemainingMs === null ? null : at + next.graceRemainingMs })
+    setState((prev) => ({ ...next, selfXp: next.selfXp ?? prev?.selfXp, settled: next.settled ?? prev?.settled }))
+  }, [])
 
   useEffect(() => {
     let cancel = false
-    fetch(`/api/pk/match/${matchId}/state`)
+    appFetch(`/api/pk/match/${matchId}/state`)
       .then((r) => r.ok ? r.json() : Promise.reject(new Error(String(r.status))))
-      .then((data: { meta: Meta; state: StateEvent }) => {
+      .then((data: { meta: Meta; state: MatchState }) => {
         if (cancel) return
         setMeta(data.meta)
-        setState(data.state)
+        accept(data.state)
       })
       .catch(() => { if (!cancel) setErr('对局加载失败') })
     return () => { cancel = true }
-  }, [matchId])
+  }, [matchId, accept])
 
-  // SSE subscription
+  // 服务器推送：对手的进度、开局、收局
+  const live = !!meta && state?.phase !== 'finished'
   useEffect(() => {
-    if (!meta || state?.phase === 'finished') return
-    const es = new EventSource(`/api/pk/match/${matchId}/events`)
+    if (!live) return
+    const es = new EventSource(withBasePath(`/api/pk/match/${matchId}/events`))
     es.addEventListener('state', (e) => {
-      try { setState(JSON.parse((e as MessageEvent).data)) } catch {}
+      try { accept(JSON.parse((e as MessageEvent).data) as MatchState) } catch {}
     })
-    es.addEventListener('countdown', () => {
-      // countdown ticks update via state snapshot too; ignore for now
-    })
-    es.addEventListener('question', (e) => {
-      try {
-        const data = JSON.parse((e as MessageEvent).data) as {
-          index: number; signId: number; choices: string[]; deadlineMs: number | null
-        }
-        setPicked(null)
-        setState((prev) => prev ? {
-          ...prev,
-          phase: 'in-progress',
-          questionIndex: data.index,
-          currentQuestion: { signId: data.signId, choices: data.choices },
-          questionDeadlineMs: data.deadlineMs,
-          countdownRemainingMs: 0,
-        } : prev)
-      } catch {}
-    })
-    es.addEventListener('answered', (e) => {
-      try {
-        const data = JSON.parse((e as MessageEvent).data) as {
-          userId: string; scores: Record<string, number>
-        }
-        setState((prev) => prev ? { ...prev, scores: data.scores } : prev)
-      } catch {}
-    })
-    es.addEventListener('finished', (e) => {
-      try {
-        const data = JSON.parse((e as MessageEvent).data) as {
-          reason: 'finished' | 'quit-a' | 'quit-b' | 'timeout'
-          scores: Record<string, number>
-          winnerId: string | null
-        }
-        setState((prev) => prev ? {
-          ...prev, phase: 'finished',
-          scores: data.scores, winnerId: data.winnerId, endReason: data.reason,
-        } : prev)
-      } catch {}
-      es.close()
-    })
-    es.onerror = () => { /* let auto-reconnect handle it */ }
+    es.onerror = () => { /* 断了会自动重连，重连后先收到一份完整状态 */ }
     return () => es.close()
-  }, [meta, matchId, state?.phase])
+  }, [live, matchId, accept])
 
-  // Lookup opponent nickname (best-effort — uses public profile by friend code via a lightweight endpoint).
+  // 倒计时，以及有人先答完后的收局读秒：每 200 毫秒走一下本机的钟
+  const ticking = state?.phase === 'countdown' || (state?.phase === 'in-progress' && clock.graceEnd !== null)
+  useEffect(() => {
+    if (!ticking) return
+    const id = setInterval(() => setNow(Date.now()), 200)
+    return () => clearInterval(id)
+  }, [ticking])
+
+  // 提前取好下一题的图，翻题时不占答题时间
+  const preload = state?.preloadSignId
+  useEffect(() => {
+    if (preload) new window.Image().src = withBasePath(`/api/signs/image/${preload}`)
+  }, [preload])
+
+  // 收局的推送可能比奖励入账早到
+  useEffect(() => {
+    if (state?.phase !== 'finished' || state.settled) return
+    let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let attempts = 0
+    async function syncReward() {
+      try {
+        const response = await appFetch(`/api/pk/match/${matchId}/state`, { cache: 'no-store' })
+        if (!response.ok) throw new Error('state unavailable')
+        const data = await response.json() as { state: MatchState }
+        if (cancelled) return
+        if (data.state.settled) { setState(data.state); return }
+      } catch { if (cancelled) return }
+      if (++attempts < 8) timer = setTimeout(syncReward, 1000)
+      else setSettlementError(true)
+    }
+    void syncReward()
+    return () => { cancelled = true; if (timer) clearTimeout(timer) }
+  }, [matchId, state?.phase, state?.settled])
+
   useEffect(() => {
     if (!meta) return
     const oppId = meta.selfId === meta.aId ? meta.bId : meta.aId
-    fetch(`/api/pk/who?userId=${oppId}`).then(async (r) => {
+    appFetch(`/api/pk/who?userId=${oppId}`).then(async (r) => {
       if (r.ok) {
         const j = await r.json()
         if (j?.nickname) setOppNick(j.nickname)
@@ -112,25 +134,30 @@ export default function PkMatchPage() {
 
   if (err) {
     return (
-      <div className="py-10">
-        <Card className="text-center">
-          <p className="text-ochre mb-3">{err}</p>
-          <Button onClick={() => router.push('/pk')}>回到知识竞赛</Button>
-        </Card>
-      </div>
+      <QuizStatus>
+        <p className="notice notice--bad">{err}</p>
+        <Button onClick={() => router.push('/pk')}>回到知识竞赛</Button>
+      </QuizStatus>
     )
   }
   if (!meta || !state) {
-    return <div className="py-10 text-center text-bark/55">对局准备中…</div>
+    return <QuizStatus loading>对局准备中…</QuizStatus>
   }
 
-  const selfScore = state.scores[meta.selfId] ?? 0
   const oppId = meta.selfId === meta.aId ? meta.bId : meta.aId
-  const oppScore = state.scores[oppId] ?? 0
+  const hud = (
+    <DuelHud selfName="你" oppName={oppNick} total={state.total} gain={gain}
+      selfScore={state.scores[meta.selfId] ?? 0} oppScore={state.scores[oppId] ?? 0}
+      selfAnswered={state.answered[meta.selfId] ?? 0} oppAnswered={state.answered[oppId] ?? 0} />
+  )
+  const graceSeconds = clock.graceEnd === null ? null : Math.ceil(Math.max(0, clock.graceEnd - now) / 1000)
+  const config = (() => { try { return JSON.parse(meta.modeConfig) as { room?: string } } catch { return {} } })()
+  const matchLabel = [meta.theme, difficultyFromConfig(meta.modeConfig)?.label].filter(Boolean).join(' · ')
 
   if (state.phase === 'finished') {
+    const roomCode = /^\d{4}$/.test(config.room ?? '') ? config.room : undefined
     return (
-      <div className="py-6 space-y-3">
+      <QuizStatus>
         <CompletionDuel
           reason={(state.endReason ?? 'finished')}
           selfId={meta.selfId}
@@ -138,78 +165,95 @@ export default function PkMatchPage() {
           bId={meta.bId}
           scores={state.scores}
           winnerId={state.winnerId ?? null}
+          selfXp={state.selfXp}
+          settlementError={settlementError}
+          onAgain={roomCode && state.endReason !== 'interrupted' ? () => router.push(`/pk/room/${roomCode}`) : undefined}
           onBack={() => router.push('/pk')}
         />
-      </div>
+      </QuizStatus>
     )
   }
 
   if (state.phase === 'countdown') {
-    const sec = Math.ceil(state.countdownRemainingMs / 1000)
+    const sec = Math.ceil(Math.max(0, clock.countdownEnd - now) / 1000)
     return (
-      <div className="py-10 text-center space-y-3 bloom-in" data-testid="duel-countdown">
-        <p className="text-[13px] text-bark/55">即将开始</p>
-        <div className="brush-text text-[72px] text-hazel tabular-nums leading-none">
-          {sec > 0 ? sec : '开始'}
+      <QuizStatus>
+        <div className="countdown" data-testid="duel-countdown">
+          <p className="tag tag--leaf">{matchLabel}</p>
+          <div className="countdown-number" key={sec}>
+            {sec > 0 ? <span className="num">{sec}</span> : '开始'}
+          </div>
+          <p className="muted">对手：{oppNick}</p>
         </div>
-        <p className="text-[12px] text-bark/45">两人都已就位，倒计时 3 秒</p>
+      </QuizStatus>
+    )
+  }
+
+  async function quit() {
+    try {
+      const response = await appFetch(`/api/pk/match/${matchId}/quit`, { method: 'POST' })
+      if (!response.ok) throw new Error('quit failed')
+    } catch { setActionError('退出未成功，请重试。') }
+  }
+
+  // 自己答完了，对手还在答
+  const q = state.currentQuestion
+  if (!q) {
+    return (
+      <div className="quiz quiz-screen duel">
+        {hud}
+        <div className="quiz-status" role="status" data-testid="duel-waiting">
+          <h2 className="status-title">你答完了，等对手</h2>
+          {graceSeconds !== null && <p className="duel-grace num">{graceSeconds}</p>}
+        </div>
+        {actionError && <p role="alert" className="notice notice--bad">{actionError}</p>}
       </div>
     )
   }
 
-  // in-progress
-  const q = state.currentQuestion
-  if (!q) {
-    return <div className="py-10 text-center text-bark/55">等待下一题…</div>
-  }
-
   async function pick(i: number) {
-    if (submittingRef.current || picked !== null) return
+    if (submittingRef.current || !state) return
     submittingRef.current = true
-    setPicked(i)
+    setPending(i)
+    setActionError(null)
     try {
-      const res = await fetch(`/api/pk/match/${matchId}/answer`, {
+      const res = await appFetch(`/api/pk/match/${matchId}/answer`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ qIndex: state!.questionIndex, choice: i }),
+        body: JSON.stringify({ qIndex: state.questionIndex, choice: i }),
       })
-      if (!res.ok) {
-        // server rejected (e.g. round already advanced); unlock for next question
-        setPicked(null)
+      const data = await res.json().catch(() => ({})) as { state?: MatchState; delta?: number; error?: string }
+      if (res.ok && data.state) {
+        setGain({ key: state.questionIndex, delta: data.delta ?? 0 })
+        accept(data.state)
       }
+      // 题号对不上、对局已结束：以服务器为准，重新取一次状态
+      else if (res.status === 409 || res.status === 410) {
+        const fresh = await appFetch(`/api/pk/match/${matchId}/state`, { cache: 'no-store' })
+        if (fresh.ok) accept((await fresh.json() as { state: MatchState }).state)
+      } else setActionError('答案未提交，请再选一次。')
+    } catch {
+      setActionError('连接中断，请再选一次。')
     } finally {
+      setPending(null)
       submittingRef.current = false
     }
   }
 
-  async function quit() {
-    await fetch(`/api/pk/match/${matchId}/quit`, { method: 'POST' })
-  }
-
   return (
-    <div className="py-5 space-y-4 bloom-in">
-      <DuelHud
-        selfName="你"
-        oppName={oppNick}
-        selfScore={selfScore}
-        oppScore={oppScore}
-      />
+    <div className="quiz quiz-screen duel">
+      {hud}
+      {graceSeconds !== null && <p className="duel-grace-note" role="status" data-testid="duel-grace">对手已答完，还剩 <span className="num">{graceSeconds}</span> 秒</p>}
       <DuelChoice
         signId={q.signId}
+        videoUrl={q.videoUrl}
         choices={q.choices}
         questionIndex={state.questionIndex}
-        total={15}
-        deadlineMs={state.questionDeadlineMs}
-        picked={picked}
-        locked={picked !== null}
+        pending={pending}
         onPick={pick}
       />
-      <button
-        onClick={quit}
-        className="block mx-auto text-[12px] text-bark/45 hover:text-ochre underline-offset-2 hover:underline"
-      >
-        弃权
-      </button>
+      {actionError && <p role="alert" className="notice notice--bad">{actionError}</p>}
+      <button type="button" onClick={quit} className="text-link duel-quit">弃权</button>
     </div>
   )
 }

@@ -1,4 +1,6 @@
 'use client'
+
+import { appFetch } from '@/lib/basePath'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -18,38 +20,47 @@ export function AddFriendForm() {
     setBusy(true)
     try {
       const payload: AddFriendInput = { code: code.trim().toUpperCase() }
-      const res = await fetch('/api/friends/add', {
+      const res = await appFetch('/api/friends/add', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setErr(j.error || '加不上')
+        const messages: Record<string, string> = { 'no one found with that code': '没有找到这个好友码，请检查后重试。', 'that is your own code': '这是你自己的好友码。', 'bad input': '请填写有效的好友码。', unauthorized: '请先登录后再添加林友。' }
+        setErr(messages[j.error] || '添加未成功，请稍后重试。')
         return
       }
       setOk(`${j.friend.nickname} 已经是你的林友`)
       setCode('')
       router.refresh()
+    } catch {
+      setErr('连接中断，请重新添加。')
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <form onSubmit={submit} className="flex gap-2">
-      <input
-        value={code}
-        onChange={(e) => setCode(e.target.value.toUpperCase())}
-        placeholder="输入 6 位好友码"
-        maxLength={12}
-        className="flex-1 bg-transparent border border-dashed border-bark/30 rounded-[12px] px-3 py-2 text-[14px] tracking-[0.2em] uppercase text-ink placeholder:text-bark/35 focus:outline-none focus:border-moss focus:border-solid"
-      />
-      <Button type="submit" size="md" disabled={busy || !code}>
-        {busy ? '加入中' : '加好友'}
-      </Button>
-      {err && <div className="absolute -bottom-6 text-[12px] text-ochre">{err}</div>}
-      {ok && <div className="absolute -bottom-6 text-[12px] text-moss">{ok}</div>}
+    <form onSubmit={submit} className="stack" style={{ gap: 12 }}>
+      <div className="inline-form">
+        <input
+          value={code}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          placeholder="输入 6 位好友码"
+          aria-label="好友码"
+          maxLength={12}
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          className="input input--code"
+        />
+        <Button type="submit" size="md" disabled={busy || !code.trim()}>
+          {busy ? '加入中' : '加好友'}
+        </Button>
+      </div>
+      {err && <p role="alert" className="notice notice--bad">{err}</p>}
+      {ok && <p role="status" className="notice notice--good">{ok}</p>}
     </form>
   )
 }

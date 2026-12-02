@@ -2,17 +2,14 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-**手诺 · Signo** — sign language learning web app (Duolingo-style answer loop + forest tier/badges/PK gamification + leaves currency, daily quest, team-bonus co-op).
+**手诺 · Signo** is a sign language learning web app: a Duolingo-style answer loop with forest tiers, badges, leaves currency, a daily quest, team bonuses and a quiz arena (知识竞赛). It runs at <https://shouyulove.cn/signo/>. The user-facing overview is `signo-web/README.md`; this file is the working guide for changing the code.
 
 ## Repo layout
 
 ```
 Signo/
-├── signo-web/             ← Next.js app — primary work directory, cd here for any pnpm command
-├── docs/specs/            ← MVP design spec (forest 段位 system, etc.)
-├── docs/superpowers/plans/ ← Multi-week implementation plans (W1 done; W2/W3 done in main)
-├── sign-language-database/ ← Upstream 《国家通用手语词典》 SQLite + 6699 illustration JPGs (read-only, non-commercial)
-└── 临时题目/              ← Source files for the 12 placeholder sign images (no longer referenced; pre-database baseline)
+├── signo-web/     Next.js app. Primary work directory; cd here for every pnpm command.
+└── docs/specs/    The May 2026 MVP design spec, kept as a record. Its header lists what has changed since.
 ```
 
 **All commands run from `signo-web/`.**
@@ -21,189 +18,168 @@ Signo/
 
 ```bash
 # dev / prod
-pnpm dev                                    # next dev (Turbopack)
-pnpm build                                  # production build + TS check
+pnpm dev                                    # next dev --webpack
+pnpm build                                  # next build --webpack (also type-checks)
 pnpm lint
 
 # tests
-pnpm test                                   # vitest run (all unit)
+pnpm test                                   # vitest run (all unit tests)
 pnpm test:watch
 pnpm vitest run tests/unit/scoring.test.ts  # single file
 pnpm vitest run -t "lessonStars"            # single test by name
-pnpm e2e                                    # playwright (auto-starts dev server, reuses if running)
+pnpm e2e                                    # playwright; starts the passport stub and the dev server itself
 pnpm playwright install chromium            # one-time
 
 # database
-pnpm prisma migrate dev --name <verb_noun>  # creates + applies migration
+pnpm prisma migrate dev --name <verb_noun>  # create and apply a migration in development
+pnpm prisma migrate deploy                  # apply pending migrations in production
 pnpm prisma generate                        # MUST run after schema edits before TS will compile
-pnpm prisma db seed                         # reseed (clears curriculum + reupserts 5 badges + injects 3 chapters from sign_themed.db)
+pnpm prisma db seed                         # reseed the curriculum (see "Curriculum data")
 pnpm prisma studio
-pnpm sign-db:bootstrap                      # one-time: copy ../sign-language-database/{sign_themed.db,images} → signo-web/data/sign-database/
 ```
+
+`package.json` also has `open:local` / `open:lan`, which call `scripts/open-local.cjs`. That file is not in the repository, so those two scripts do not work here.
 
 ## Stack version pitfalls (read first)
 
-This repo uses bleeding-edge versions with breaking changes from Claude's training. The inner `signo-web/AGENTS.md` says *"This is NOT the Next.js you know"* — heed it: **read `signo-web/node_modules/next/dist/docs/` before writing route handlers, layouts, or new dynamic routes.**
+The inner `signo-web/AGENTS.md` says *"This is NOT the Next.js you know"*. Heed it: **read `signo-web/node_modules/next/dist/docs/` before writing route handlers, layouts, or new dynamic routes.**
 
-- **Next.js 16** — `params` is `Promise<{...}>`, `cookies()` is async (`await cookies()`).
-- **Tailwind 4** — CSS-first config via `@theme` block in `src/app/globals.css`. There is **no `tailwind.config.ts`** — don't try to create one.
-- **Prisma 7** — three non-obvious requirements:
-  - `prisma.config.ts` at repo root (loads `dotenv/config`, declares `datasource.url` via `env('DATABASE_URL')`). The schema's `datasource` block has provider only, no url.
-  - `PrismaClient` constructor **requires** `{ adapter: new PrismaBetterSqlite3({...}) }` — see `src/lib/db.ts`. Cannot instantiate with no args.
-  - Generator output is `src/generated/prisma/` (not `node_modules/.prisma/`); imports use `@/generated/prisma/client`. The `.gitignore` excludes this dir.
-- **Two env files** — Prisma CLI reads only `.env`; Next.js reads both `.env` and `.env.local`. We split: `DATABASE_URL` → `.env`; `JWT_SECRET` → `.env.local`. Don't merge them.
-- **No `server-only` package installed** — don't `import 'server-only'` in `lib/` modules; it will break `pnpm build`. Server-side enforcement here is convention (placement under `lib/<domain>/`), not a runtime guard.
-- **`better-sqlite3` typings are a dev dep** (`@types/better-sqlite3`) — required because the app code (not just Prisma's adapter) imports it directly via `src/lib/signDb/db.ts`. If types disappear, reinstall.
-- **App SQLite is `signo-web/dev.db`** (resolved from `.env`'s `DATABASE_URL=file:./dev.db` relative to Next.js cwd). Prisma CLI may also create `prisma/dev.db` on some commands — for ad-hoc `sqlite3` queries, target `signo-web/dev.db`. Don't confuse with `data/sign-database/sign_themed.db` (read-only dictionary, separate file).
+- **Next.js 16**: `params` is `Promise<{...}>`, `cookies()` and `headers()` are async. The build uses webpack (`--webpack`), not Turbopack.
+- **Loading boundaries change status codes.** A `loading.tsx` above a page turns its server `redirect()` and `notFound()` into HTTP 200 with client-side handling. The only loading boundary is `src/app/(home)/loading.tsx`, scoped to the home page on purpose, so `/me` still answers 307 when signed out and unknown entries still answer 404. Do not add a root `loading.tsx`.
+- **Sub-path deployment**: production sets `NEXT_PUBLIC_BASE_PATH=/signo` at build time and at run time. Use `withBasePath()` and `appFetch()` from `src/lib/basePath.ts` for anything that is not a `next/link` or `next/navigation` call (plain `fetch`, `<form action>`, `<a href>`, `window.location`). Images go through `src/components/ui/AppImage.tsx`.
+- **Tailwind 4**: CSS-first config in `src/app/globals.css`. There is **no `tailwind.config.ts`**. Tailwind scans every file that is not git-ignored, so keep test output (`test-results/`, `playwright-report/`) ignored or the dev server rebuilds in a loop.
+- **Prisma 7**:
+  - `prisma.config.ts` loads `dotenv/config` and declares `datasource.url` via `env('DATABASE_URL')`. The schema's `datasource` block has the provider only.
+  - `PrismaClient` requires `{ adapter: new PrismaBetterSqlite3({...}) }`, see `src/lib/db.ts`.
+  - Generator output is `src/generated/prisma/` (git-ignored); imports use `@/generated/prisma/client`.
+- **Two env files**: Prisma CLI reads only `.env`; Next.js reads `.env` and `.env.local`. Keep `DATABASE_URL` in `.env`.
+- **No `server-only` package**: do not `import 'server-only'` in `lib/` modules; it breaks `pnpm build`.
+- **App SQLite is `signo-web/dev.db`** in development. Do not confuse it with `data/sign-database/sign_themed.db`, the read-only dictionary.
 
 ## Architecture
 
-Strict 3-layer rule (enforced in code review and the W1 plan's "模块化与可扩展性原则"):
+```
+src/app/                Routes and UI. Pages and route.ts files parse the request,
+                        call services and render.
+src/lib/<domain>/       Domain services. Prisma calls live here. Services return DTOs
+                        (types in lib/<domain>/types.ts), not raw rows.
+src/lib/db.ts           The single PrismaClient (better-sqlite3 driver adapter).
+src/config/             Tunable numbers: scoring.ts, economy.ts, exam.ts.
+```
 
-```
-src/app/                ← Routes & UI. Pages and route.ts files do request parsing,
-                          call services, render responses. They DO NOT import prisma.
-src/lib/<domain>/       ← Domain services. All Prisma calls live here.
-                          Each domain owns its tables and exposes domain types
-                          (services convert Prisma rows → DTOs in lib/<domain>/types.ts).
-src/lib/db.ts           ← Single PrismaClient, with better-sqlite3 driver adapter.
-```
+Pages and routes should not import `prisma`. Three test and helper routes still do (`api/pk/match/[matchId]/answer-key`, `api/pk/who`, `api/test/exam-answer-key`); do not add more.
 
 ### Domains (`src/lib/`)
 
 | Domain | Owns | Key entry points |
 |---|---|---|
-| `auth/` | `User`, sessions | `service.ts` (registerUser/authenticateUser), `session.ts` (getSessionUser via cookie) |
-| `curriculum/` | `Unit/Lesson/Question/Media` | `service.ts` (getLessonTree, getQuestionsForLesson, getRecentMistakes, getReviewSet, gradeAnswer, **gradeQuestionDetailed** for per-question feedback), `lessonQueue.ts` (pure `advanceQueue`/`correctCount` for the wrong-→requeue flow) |
-| `signDb/` | **Read-only** wrapper around `data/sign-database/sign_themed.db` (《国家通用手语词典》). | `service.ts` (listSignsByTheme, findSignsByMeaning, getSign, getMeanings, **getImageAbsolutePath**), `db.ts` (better-sqlite3 readonly singleton). Used by seed and the image route only. |
-| `pk/` | `PkInvite/PkMatch/PkDailyXp` 实时主题对战 v1 | `service.ts` (createInvite/listInbox/respondInvite/getRecentMatches), `matchEngine.ts` (pure reducer applyAction + determineWinner), `matchStore.ts` (in-process Map + SSE broadcaster + timers), `questionBank.ts` (从 signDb 抽 15 题), `modes.ts` (casual/timed/hell scoreAnswer), `awardXp.ts` (胜 20 / 负 15 / 平 10 + 每日封顶 3). |
-| `progress/` | `Attempt/LessonClear/DailyStat`, streak + XP + leaves on User | `service.ts` (**onLessonClear**, **onReviewClear**, getUserProgress, getWeeklyLeaders), `streak.ts` (computeStreak pure fn), `dailyQuest.ts` (computeDailyQuest pure + claimDailyQuestIfEligible wrapper) |
-| `badges/` | `Badge/UserBadge` | `defs.ts` (5 badges), `rules.ts` (evaluateBadgeRules pure fn), `service.ts` (awardBadges, getUserBadges). **UI currently hidden** but logic still grants silently. |
-| `social/` | `Friendship` | `service.ts` (canonical-pair friendships), `challenge.ts` (PK star comparison) |
-| `teams/` | `Team/TeamMember/TeamInvite/TeamBonusEvent` | `service.ts` (createTeam/inviteByFriendCode/respondInvite/leaveTeam/listMyTeams/getTeam), `bonus.ts` (teamBonusBps + computeBonusXp pure fns + settleTeamBonusesForUser wrapper) |
-| `env.ts` | zod-validated env vars | call `env()` to get `{DATABASE_URL, JWT_SECRET, NODE_ENV}` |
-| `logger.ts` | pino instance | use `logger.error({ err }, '...')` in routes |
-
-Cross-domain hook chain (intentional — all triggered inside `progress.onLessonClear`/`onReviewClear`): `dailyQuest.claimDailyQuestIfEligible` → (if just-crossed) `teams.settleTeamBonusesForUser` → `bumpStreakOnClear` → `badges.awardBadges`. Think twice before adding a new cross-domain call here; if you do, also extend `ClearLessonResult` zod and CompletionScreen UI to surface the result.
+| `auth/` | `User`, sessions | `passport.ts` (readPassport, currentPassportKey), `session.ts` (getSessionUser, sessionResponse), `service.ts` (findPassportUser, createPassportUser, claimLegacyUser), `jwt.ts` |
+| `curriculum/` | `Unit/Lesson/Question/Media` | `service.ts` (getLessonTree, getQuestionsForLesson, gradeQuestionDetailed, getExamPoolForUnit, validateExamAnswers), `attempts.ts` (gradeAndRecord), `lessonQueue.ts` (pure queue helpers), `installThemedChapters.ts` |
+| `progress/` | `LessonClear/DailyStat/UnitFinalExamPass`, streak, XP and leaves on `User` | `service.ts` (onLessonClear, onReviewClear, onUnitExamPass, getUserProgress, getWeeklyLeaders), `streak.ts`, `dailyQuest.ts`, `finalExam.ts`, `weekly.ts` |
+| `vocabulary/` | `Attempt` read side, `ReviewSession` | `service.ts` (getWordbook, createReview, getChapterMistakeCounts), `review.ts` (completeReview), `records.ts` (pure) |
+| `sentences/` | Themed chapters, sentence units, dialogues (static JSON) | `chapters.ts`, `library.ts`, `dialogues.ts` |
+| `signDb/` | **Read-only** wrapper around `data/sign-database/` | `service.ts` (signs, meanings, themes, image paths), `library.ts` (dictionary browsing and search), `video.ts` and `source-original.ts` (sign videos) |
+| `pk/` | `PkInvite/PkMatch/PkDailyXp` | `activity.ts` (single-device 现场竞赛), `roomStore.ts` (in-process rooms), `service.ts` (starts a match from a room), `matchEngine.ts` (pure reducer), `matchStore.ts` (in-process state, per-player snapshots), `questionBank.ts`, `difficulty.ts`, `awardXp.ts`. `PkInvite` is a leftover table from the old invite flow; nothing reads it |
+| `badges/` | `Badge/UserBadge` | `defs.ts` (5 badges), `rules.ts` (pure), `service.ts` |
+| `social/` | `Friendship` | `service.ts` (canonical-pair friendships, public profiles) |
+| `teams/` | `Team/TeamMember/TeamInvite/TeamBonusEvent` | `service.ts`, `bonus.ts` |
+| shared | | `env.ts` (zod-validated env), `basePath.ts`, `errorText.ts` (API error code to Chinese message), `date.ts` (Beijing dates), `transaction.ts`, `logger.ts` (pino) |
 
 ### Shared zod schemas (`*.schema.ts`)
 
-Front-end and API import the **same** zod object + inferred type. Don't redefine on either side.
+Front end and API import the **same** zod object and inferred type. Do not redefine on either side.
 
-- `lib/auth/auth.schema.ts` — `RegisterInput`, `LoginInput`
-- `lib/curriculum/learn.schema.ts` — `ClearLessonInput`, `ClearReviewInput`, `ClearLessonResult`
-- `lib/social/friends.schema.ts` — `AddFriendInput`
-- `lib/teams/team.schema.ts` — `CreateTeamInput`, `InviteByCodeInput`, `RespondInviteInput`
+- `lib/curriculum/learn.schema.ts`: `ClearLessonInput`, `ClearReviewInput`, `ClearLessonResult`
+- `lib/curriculum/exam.schema.ts`: `ExamPoolInput`, `ExamPassInput`
+- `lib/pk/pk.schema.ts`: room, activity and answer inputs
+- `lib/social/friends.schema.ts`: `AddFriendInput`
+- `lib/teams/team.schema.ts`: `CreateTeamInput`, `InviteByCodeInput`, `RespondInviteInput`
 
-### Extension hooks (the meaningful ones)
+### The lesson-clear chain
 
-- **`progress.onLessonClear({userId, lessonId, graded, totalInLesson})`** — the central post-clear hook. Currently writes Attempts → LessonClear → DailyStat (xp + leaves) → daily-quest claim (if ≥100 today) → team-bonus settlement (if dailyQuest just-crossed) → User XP/leaves → streak → badges. To add post-clear behavior (e.g. tier promotion, weekly settlement), append here.
-- **`progress.onReviewClear({userId, graded})`** — same hook shape but no LessonClear (review isn't a formal pass), XP scaled lower (`correct*2 + 3`), reviewLeaves = correct + perfect-bonus.
-- **`dailyQuest.computeDailyQuest(...)`** + **`claimDailyQuestIfEligible(...)`** — daily-XP threshold (100) bonus. Pure fn + DB wrapper. Idempotent via `DailyStat.dailyQuestClaimedAt`.
-- **`teams.teamBonusBps(memberCount)`** + **`settleTeamBonusesForUser(userId, today)`** — team-bonus settlement. Idempotent via `TeamBonusEvent @@unique([teamId, date])`. Triggered only when daily quest just crossed; credits all members per their day XP × bps/10000.
-- **`evaluateBadgeRules(ctx)` in `lib/badges/rules.ts`** — pure function, returns slugs to award. New badge = add definition to `defs.ts` + add one `if` to `evaluateBadgeRules`.
-- **`Question.type`** discriminator — `'sign2word'` (image prompt → text choices) or `'word2sign'` (text prompt → image choices). `QuestionCard` switches rendering based on this.
-- **`curriculum.getQuestionsForLesson()` always strips `answerIndex`** — answers are graded server-side via `gradeAnswer()` or `getQuestionsMapForLesson()`.
+`progress.onLessonClear` runs in one transaction: `LessonClear` → `DailyStat` (XP and leaves) → `claimDailyQuestIfEligible` (at 100 XP for the day) → `settleTeamBonusesForUser` (only when the daily quest was just crossed) → `User` XP and leaves → `bumpStreakOnClear` → `awardBadges`. It is idempotent per `practiceId`: a repeated submit returns the stored `resultJson`, which is what makes the 「重新结算」 retry on the lesson page safe.
 
-### Configuration constants
+To add a reward or event: (1) write a pure compute function plus a DB wrapper, following `streak.ts` and `dailyQuest.ts`; (2) call it in `onLessonClear` and, if it applies, `onReviewClear`; (3) add it to the `ClearResult` type and the `ClearLessonResult` zod schema; (4) show it in `CompletionScreen`. Skip a step and the feature exists only in the database.
 
-- `src/config/scoring.ts` — XP & star thresholds (`BASE_XP=10`, `PERFECT_BONUS=5`, star ratios)
-- `src/config/economy.ts` — leaves & daily-quest values (`LEAVES_PER_LESSON=5`, `DAILY_QUEST_THRESHOLD=100`, bonuses)
-- Team bonus basis points are inline constants in `lib/teams/bonus.ts` (2→1900, 3→2000, 4→2100)
+## Login: 手语分社统一通行证
 
-## Sign-language database (题库后端)
+Signo has no accounts of its own. Identity comes from the unified passport service that runs on the same domain at `/auth/`.
 
-The 主线 curriculum draws all sign images & meanings from a SQLite snapshot of 《国家通用手语词典（全四册）》, kept **server-side only** under `signo-web/data/sign-database/`:
+- The browser carries the passport session cookie (`__Host-shouyulove_account`; plain `shouyulove_account` is accepted only when `NODE_ENV` is not `production`). `passport.ts` forwards that cookie to `${PASSPORT_URL}/api/me?project=signo` and gets back the user UUID and a masked phone number. Signo never stores phone numbers.
+- `User.passportId` links one passport user to one Signo user. `username` and `passwordHash` remain in the schema for accounts created before the switch; passport users get `syl_<uuid>` and a placeholder hash that no password matches.
+- `POST /api/auth/passport`: signs in an existing user, or returns `{ needsProfile: true }` for a first visit; posting again with `nickname` creates the user.
+- `POST /api/auth/passport/claim`: attaches a pre-switch account (old username and password) to the current passport. Limited to 5 failures per passport per 10 minutes.
+- The Signo session is a JWT in the `signo_session` cookie holding `{ uid, pk }`, where `pk` is a fingerprint of the passport session it was created from. `getSessionUser()` rejects the session when the current passport cookie no longer matches, so signing out of the passport or switching accounts elsewhere signs the user out here too. Sessions without `pk` (issued before the switch) are rejected.
+- `LogoutButton` signs out of the passport first, then clears the Signo cookie.
+- Local development and e2e use `tests/e2e/support/passport-stub.mjs`, which imitates the passport endpoints and proxies everything else to the dev server so both share one origin.
 
-- `sign_themed.db` (2.2 MB, committed) — `signs / meanings / themes` (31 themes × 7 tiers).
-- `images/` (~350 MB, **gitignored**) — 6699 JPG illustrations, repopulated by `pnpm sign-db:bootstrap` (copies from sibling `../sign-language-database/`; override path via `SIGN_DB_SRC`). Bootstrap is idempotent (size+mtime skip).
+## Curriculum data
 
-App code reads only via `src/lib/signDb/service.ts` (`better-sqlite3`, readonly). Images are streamed to the client through `GET /api/signs/image/[signId]` with a 1y immutable `Cache-Control`. `Question.promptMedia.path` stores exactly that URL — the front-end never sees the raw image directory.
+- `prisma/seed.ts` clears the curriculum, seeds 5 badges, the eight base chapters in `prisma/seed-data/` (常用语, 数字, 身体, 颜色, 时间, 生活, 食物, 蔬果) and then calls `installThemedChapters` for the themed chapters defined under `src/lib/sentences/`. Choices are shuffled with a deterministic PRNG (`SEED_SEED`, default 42). The seed validates that every chosen sign has an image and aborts otherwise.
+- `prisma/seed-data/authorized-expansion.json` is the catalogue of expansion units (ids `dict-ext-unit-<key>`), read by `ForestPath` and `signDb/library.ts`. `communication.json` holds the 实际交流 lessons. **No script in this repository installs those two into the database**; they exist in the production database only.
+- `Question.type` is `sign2word`, `word2sign` or `sentence-meaning`; `QuestionCard` renders by type. `Lesson.kind` is `vocabulary`, `communication` or `themed`.
+- `getQuestionsForLesson()` never returns `answerIndex`. Grading is server-side.
 
-License: 非商用 educational/accessibility derivative; preserve attribution on any deployment.
+### Sign dictionary (`data/sign-database/`)
 
-## Lesson runtime: per-question feedback + wrong-→requeue
+Server-side only. The app reads it through `src/lib/signDb/` (better-sqlite3, read-only) and serves media through `GET /api/signs/image/[signId]`, `/api/signs/illustration/[signId]/[index]` and `/api/signs/video/[signId]`. `Media.path` stores those URLs; the front end never sees the raw directory.
 
-The lesson page is no longer a linear walk-through. Each question:
+The repository holds the May 2026 snapshot (2.2 MB database, 6699 images). The deployed app uses an expanded data set (17,573 signs, 39 themes, videos, sentence clips in `public/sentence-clips/`) that is deliberately **not** in this public repository. See `signo-web/data/sign-database/README.md`. Do not add that data, or any internal host name or address, to the repository without the owner's say-so. The original-video host is read from `SIGNO_LIBRARY_HOST`.
 
-1. User picks a choice.
-2. `QuestionCard` POSTs `/api/learn/grade-question` (returns `{ isCorrect, correctIndex, explanation }`). No Attempt is recorded yet.
-3. UI reveals 正/误 + 正解 + 打法描述 (from `Question.explanation`, sourced from `signs.description`), and shows a "下一题" button.
-4. On click: if wrong, `advanceQueue` rotates the head to the tail — the user will see the same question again later in this lesson and cannot finish until they answer it correctly.
-5. When the queue empties, the page POSTs `/api/learn/clear-lesson` with the **last** answer per `questionId` (always the correct one). Server-side `gradeAnswer` confirms; `onLessonClear` runs the existing reward chain.
+License: non-commercial educational and accessibility use, derived from 《国家通用手语词典》; keep the attribution on any deployment.
 
-Consequence: **lessons always finish at correct == total**. `lessonStars` therefore returns 3 for any non-empty lesson — the "stars" no longer reflect difficulty, only completion. XP/leaves/perfect-bonus formulas are unchanged.
+## Lesson runtime
 
-The `/review` page uses the same `QuestionCard` + `advanceQueue` pattern. Test-only route `GET /api/test/lesson-answers?lessonId=…` reveals `answerIndex` per question for Playwright; it 404s when `NODE_ENV=production`.
+1. The user picks a choice (click, or keys 1 to 4 / A to D).
+2. `QuestionCard` POSTs `/api/learn/grade-question`, which grades **and records the Attempt** (`gradeAndRecord`, idempotent per client `eventId`) and returns `{ isCorrect, correctIndex, explanation, ... }`.
+3. The card shows the verdict, the correct answer and the explanation, with a sticky next button (Enter also works).
+4. A wrong answer sends the question to the back of the queue (`advanceLessonQueue`); the lesson cannot finish until every question is answered correctly.
+5. When the queue is empty the page POSTs `/api/learn/clear-lesson` with the last answer per question and a `practiceId`. On network failure the page keeps the answers and offers 「重新结算」.
 
-## 知识竞赛 · 主题实时 PK（v1）
+Lessons therefore always end at correct == total, and `lessonStars` returns 3 for any non-empty lesson. `/review` (`ReviewFlow`) and the unit exam (`ExamFlow`, 20 questions, all must be right, `EXAM_QUESTION_COUNT`) reuse `QuestionCard`.
 
-`/pk` Hub 上选 **主题（常用语 / 数字 / 身体）+ 规则（休闲 / 限时 / 地狱）+ 好友** 即可发起 1v1 实时对战；被邀请方在自己 `/pk` 页面通过 2.5s 轮询的收件箱看到挑战，接受后双方跳到 `/pk/match/[matchId]`，经 3 秒倒计时同步开始 15 道题。
+## 知识竞赛 (`/pk`)
 
-### 模式（`src/lib/pk/modes.ts`）
-- `casual`：不计时；答对 +1，答错 -1。
-- `timed`：用户在 30/60/90s 中选总时长；同 +1/-1，全局到点强制结算。
-- `hell`：每题硬限时 5s；3s 内答对 +10，3-5s 内答对 +5，错或超时 0；不存在 -1。
+Two things share the page:
 
-### 通信（无 socket.io / 无 custom server）
-按 Next 16 docs `01-app/02-guides/streaming.md` §"Streaming in Route Handlers" 的指引：服务端→客户端用 **SSE**（`Response(ReadableStream, { 'Content-Type': 'text/event-stream' })`），客户端→服务端用普通 `POST`。对局状态（含订阅者集 + timers）放在 `matchStore.ts` 的 in-process `Map`，与 better-sqlite3 单进程前提一致。重启会丢进行中对局；终结对局已写 PkMatch。
+- **现场竞赛** (`ActivityPanel`, `lib/pk/activity.ts`, `POST /api/pk/activity`): one device, four difficulty levels (`difficulty.ts`), works without signing in.
+- **联机对战** (`RoomEntry`, `/pk/room/[code]`, `/pk/match/[matchId]`): two signed-in players meet in a room and race.
+  - Rooms (`roomStore.ts`): `POST /api/pk/room` creates one and returns a 4-digit code; opening `/pk/room/[code]` joins it (`POST /api/pk/room/[code]`), no friendship needed, two players at most. The host picks theme and difficulty (`PATCH`), either side can leave (`DELETE`; the host leaving closes the room). `GET /api/pk/room/[code]/events` pushes every change. The room knows who has the room page open (`present`); the host can only start while the guest is present. A room survives its matches, so the result screen links back to it for a rematch, and closes after 15 idle minutes.
+  - Race (`matchEngine.ts`): `POST /api/pk/room/[code]/start` builds one set of 15 questions and creates the match. After a 4-second countdown both players start at the same server moment and work through the same questions independently, one answer per question. Scoring (`scoreAnswer`, constants in `types.ts`): a right answer is +10 plus a speed bonus of up to +5 (full within the first second after that player's question appeared, one point less per second), a wrong answer is −5, so scores can go negative. The match ends when both players have answered everything and the higher score wins; equal scores are a draw. When one player finishes first the other gets 60 more seconds (`FINISH_GRACE_MS`), and there is an overall 5-minute limit (`MATCH_MAX_MS`); unanswered questions score nothing. Quitting hands the win to the other player. `PkMatch.aScore/bScore` hold the points; `mode` is `race`.
 
-### 关键路由
-- `POST /api/pk/invite` 创建挑战（60s TTL，校验好友关系，避免重复 pending）。
-- `POST /api/pk/invite/respond` 接受时事务地建 `PkMatch`（含 `questionsJson`）+ `spawnMatch` 启动对局。
-- `GET /api/pk/invite/{inbox,status}` 收件箱 + inviter 端轮询。
-- `GET /api/pk/match/[id]/state` 快照（重连用）。
-- `GET /api/pk/match/[id]/events` SSE 主通道，event names: `state` / `countdown` / `question` / `answered` / `finished`。
-- `POST /api/pk/match/[id]/answer` 提交（服务端用 `Date.now() - state.questionStartedAt` 计 msSpent，不信前端）。
-- `POST /api/pk/match/[id]/quit` 主动弃权 → 对手判胜。
-- `GET /api/pk/match/[id]/answer-key` test-only（NODE_ENV !== production），仅供 Playwright 双上下文跑 happy path。
+Transport: server to client is **SSE** (`lib/sse.ts`), client to server is plain `POST`. Every push to a player is that player's full snapshot (`MatchState`: own question, the next question's image to preload, both scores and both progress counts, time left once someone has finished) with a `seq` number. The answer `POST` returns the same kind of snapshot, and the page drops any snapshot older than the one it has, because the two arrive on different connections. Countdown timers on the page run on the local clock from "milliseconds remaining", so the two devices do not need matching clocks. Match state, rooms, subscribers and timers live in in-process `Map`s on `globalThis`, which matches the single-process SQLite deployment. A restart loses rooms and matches in progress (the page shows 对局已中断, no XP); finished matches are in `PkMatch`. `/pk/match/*` is an immersive route (no header or bottom nav).
 
-### XP 奖励（`src/lib/pk/awardXp.ts`）
-对局结束时由 `spawnMatch` 的 `onFinished` 回调触发：胜 +20 / 负 +15 / 平 +10。每用户每日**前 3 场计入 XP**（`PkDailyXp.count` 原子 ++ 封顶 3，更多场仅记入 `PkMatch`）。**不走 `progress.onLessonClear`** —— PK 是平行轨道，不污染 streak / leaves / 每日任务 / 团队加成。XP 直接写入 `User.totalXp` + `User.weeklyXp` + 同日 `DailyStat.xp`（不触发 daily quest 评估）。幂等基于 `PkMatch.endedAt` 作锁。
+XP (`awardXp.ts`): win 20, lose 15, draw 10; only the first 3 matches per user per day count. PK does not go through `onLessonClear`, so it does not touch streak, leaves, the daily quest or team bonuses.
 
-### UI 测试 ID（必须保留或同步更新 e2e）
-`pk-theme-{常用语|数字|身体}` · `pk-mode-{casual|timed|hell}` · `pk-friend-select` · `pk-send-invite` · `invite-{accept|decline}` · `duel-countdown` · `duel-question` · `duel-choice-N` · `duel-score-{self|opponent}` · `duel-deadline` · `duel-finished` · `duel-xp-gain`
+## UI
 
+The interface is a 2D riso (套印) system: warm white paper, ink-green lines, and a colour plate that slips out from under the line plate and aligns when pressed.
 
-
-Single-page-app feel via `BottomNav.tsx` (auto-hides on `/login`, `/register`):
-
-| Tab | Routes |
-|---|---|
-| 主线 | `/`, `/learn/*`, `/mistakes`, `/review` |
-| 知识竞赛 | `/pk`, `/pk/match/[matchId]`, `/leaderboard` |
-| 个人 | `/me`, `/badges`, `/friends`, `/teams`, `/teams/*`, `/profile/[code]` |
-
-`/me` is the user's own hub; `/profile/[code]` is the public-facing version (works for self/friend/stranger/guest).
-
-## Forest UI primitives
-
-- **Mascots** — `<Mascot name="ant|firefly|squirrel|fox|koala|boar|deer" />`. 7 hand-drawn SVGs in `components/forest/Mascot.tsx`. `TIER_MASCOT[1..7]` maps tier → mascot. `currentColor` controls the line color.
-- **Forest decoration family** (in `components/forest/`): `Leaf`, `LeafCoin` (currency icon, supports `iconOnly` and number chip), `Firefly` (CSS-pulsing dot, fixed-position in layout), `StreakFlame` (number + flame), `TierBadge`, `SketchDivider`, `Mushroom` (`variant: red|gold|cluster`), `Fern` (mirror prop), `Vine` (hangs from corner, mirror prop), `Berry` (`color: red|blue|forest`), `MossGround` (above-bottom-nav floor), `LightShaft` (diagonal warm-light beam, fixed bg, side prop).
-- **`.brush-text`** class — for headings. HarmonyOS Sans 700, tight letter-spacing, `--color-ink`.
-- **`.paper`** class — gives an element the noisy-paper card look (used by `<Card paper>`, default true).
-- **HarmonyOS Sans SC** — loaded via jsDelivr `harmonyos-sans-sc-webfont-splitted` from `globals.css` `@import`. The font variables `--font-brush/--font-book/--font-latin` are all aliased to the same HarmonyOS stack — keeping legacy inline `font-[family-name:var(--font-book)]` references working.
-- **Animations** — keyframes in `globals.css`: `firefly-pulse`, `firefly-drift`, `leaf-float`, `bloom-in`, `celebrate-leaves`, `light-pulse`, `mist-roll`. (`ant-march` is defined but no component uses it after the AntTrail removal.)
+- Everything visual is in `src/app/globals.css` (tokens, buttons, cards, forms, quiz, motion). New pages reuse those classes. No gradients, blurred shadows, dark blocks or external fonts.
+- `components/ui/Riso.tsx`: icons (`<Riso name=... />`, add one by adding an entry to `ICONS`), the brand mark, and hand-drawn lines (`Scribble`). `components/ui/blocks.tsx`: `PageHead`, `Section`, `RowLink`, `Stat`, `Streak`. `components/ui/button.tsx`: `Button` and `buttonClass`.
+- Headings use Noto Serif SC SemiBold; numerals and Latin use Cormorant Garamond italic (classes `.num`, `.latin`). Both are self-hosted subsets in `src/app/fonts/`. **After changing interface text or lesson content, rerun `scripts/build-fonts.py`**, or new characters fall back to the system font.
+- `components/forest/`: `ForestPath` (collapsible units on the home page), `Mascot` (`TIER_MASCOT[1..7]` maps tier to one of seven animals in `public/art/mascots/`), `TierBadge`.
+- Navigation (`components/nav/`): four tabs (主线, 知识竞赛, 词语本, 个人), top bar at 900 px and wider, bottom bar below. `routeChrome.ts` decides which routes hide the chrome (lessons, exams, review).
+- Motion respects `prefers-reduced-motion`.
+- Keep `data-testid` attributes; `tests/e2e/` depends on `passport-login`, `nickname-input`, `register-submit`, `logout`, `lesson-link`, `choice-N`, `answer-feedback`, `next-question`, `lesson-complete`, `xp-gain`, `pk-room-create`, `pk-room-code-input`, `pk-room-join`, `room-code`, `room-guest`, `room-settings`, `room-theme-*`, `pk-difficulty-*`, `room-start`, `room-wait`, `room-leave`, `room-gone`, `duel-question` (carries `data-question-index`), `duel-choice-N`, `duel-score-self`, `duel-score-opponent`, `duel-score-opponent-progress` (carries `data-answered`), `duel-gain`, `duel-waiting`, `duel-grace`, `duel-again`, `duel-finished`.
 
 ## Testing notes
 
-- **Vitest** unit tests in `tests/unit/`, all pure functions (~84 cases across 12 files): `auth.password`, `auth.jwt`, `scoring`, `streak`, `badges`, `dailyQuest`, `teamBonus`, `lessonQueue`, `signDb.service`, **`pk.modes`**, **`pk.matchEngine`**, **`pk.questionBank`**.
-- **Playwright** e2e: `happy-path.spec.ts` (single-user lesson clear) + **`pk-duel.spec.ts`** (双 BrowserContext: A 注册 → B 注册 → A 加 B → A 发起常用语+休闲挑战 → B 接受 → 双方同步答 15 题 → 双方 `duel-finished`). Determinism 依赖 test-only 路由 `/api/test/lesson-answers`（学习关）和 `/api/pk/match/[id]/answer-key`（PK），生产 404。
-- The seed shuffles per-question choices using a deterministic PRNG (`SEED_SEED` env, default 42). `answerIndex` is no longer correlated with question order.
+- **Vitest** unit tests in `tests/unit/` (87 cases in 12 files), all pure functions except `signDb.service` and `pk.questionBank`, which read `data/sign-database/`.
+- **Playwright** e2e in `tests/e2e/` (4 cases): `login.spec.ts`, `happy-path.spec.ts`, `pk-duel.spec.ts`. The config starts the passport stub on port 3000 and the dev server on port 3001; tests talk to port 3000. A global setup (`tests/e2e/support/warm-up.ts`) requests every route the specs use before they run, because the dev server reloads open pages the first time it compiles a route and that drops in-page state such as a player waiting in a room. Add new routes to that list when a spec starts using them. `NEXT_PUBLIC_BASE_PATH` must be unset. Determinism comes from test-only routes that return answer keys (`/api/test/lesson-answers`, `/api/test/exam-answer-key`, `/api/pk/match/[id]/answer-key`); they answer 404 when `NODE_ENV=production`. The passport stub also relays a browser disconnect to the dev server; room presence depends on that.
+- `scripts/qa/race.py` drives the whole 联机对战 flow with three accounts on two screen widths. `race.py dev <dir>` runs against the e2e setup above; `race.py qa <dir>` runs against a production build started with `PASSPORT_URL` pointing at `scripts/qa/qa-stub.cjs`, behind `scripts/qa/edge.mjs` (a local HTTPS front that strips `/signo` like the production proxy). Without the answer key it always picks the first choice.
+- Web changes should be checked at desktop and phone widths (1440, 390 and 320 px).
 
-## Known placeholders
+## Known gaps
 
-- `public/signs/*.{jpg,png}` — 12 legacy occupancy images, **no longer referenced** by any code or test. Safe to delete; left in tree only as a pre-database baseline.
-- Async PK 已下线 —— `/pk/[lessonId]/[code]` 路由删除；`src/lib/social/challenge.ts` 仍保留为死代码，下次清理一起删。
-- Tier weekly settlement cron is not wired — `User.weeklyXp` accumulates but no scheduled job promotes/demotes.
-- Leaves currency (`User.leaves`) has no spend mechanism yet — earned only, displayed in `/me` chip + CompletionScreen Stat. Planned: shop / cosmetic unlocks.
-- Badges are awarded silently in `awardBadges` but **UI is hidden by user request** (`/me` Section, `/profile/[code]` collection block, CompletionScreen reveal — all removed). The `/badges` page route still exists; nothing links to it.
+- No installer in the repository for the expansion and communication units (see "Curriculum data").
+- The tier weekly settlement is not wired: `User.weeklyXp` accumulates but nothing promotes or demotes.
+- Leaves (`User.leaves`) are earned and displayed but cannot be spent.
+- There is no rate limit on the Signo side beyond the claim endpoint; the passport service has its own.
 
 ## Working on this repo
 
-- Always `cd signo-web` first before any `pnpm` / `git`-relative paths from instructions.
-- After **any** schema change: edit `prisma/schema.prisma` → `pnpm prisma migrate dev --name <verb_noun>` → `pnpm prisma generate` (**required** or TS won't compile against new fields).
-- After fresh clone or after deleting `data/sign-database/images/`: run `pnpm sign-db:bootstrap` before `pnpm prisma db seed`. The seed reads `sign_themed.db` directly (lightweight) and validates that every chosen sign's image exists; missing images abort with a clear error.
-- After adding a route or page that fetches DB data, never `import { prisma } from '@/lib/db'` directly in `app/` — add a service function instead. The W1 plan calls this an enforceable principle, not a guideline.
-- When extending the lesson-clear flow with a new reward / event: (1) write a pure compute fn + DB wrapper following `streak.ts` / `dailyQuest.ts` pattern; (2) inject in `progress.service.ts` `onLessonClear` AND `onReviewClear`; (3) add to `ClearResult` type + `ClearLessonResult` zod; (4) surface in `CompletionScreen` (banner or Stat). Skipping any of these four leaves the feature visible only in DB.
-- When extending or replacing curriculum content: edit `prisma/seed-data/{common,number,body}.ts` (or add new chapter modules + register in `prisma/seed-data/index.ts`). Each `LessonSpec.signIds` is the per-lesson distractor pool — every question's wrong choices are drawn from siblings in the same lesson, so curate the pool for "易混" semantic groups.
+- After **any** schema change: edit `prisma/schema.prisma`, run `pnpm prisma migrate dev --name <verb_noun>`, then `pnpm prisma generate`.
+- New database access goes into a service function under `src/lib/<domain>/`, not into `app/`.
+- API errors are short English codes (`{ error: 'bad input' }`); add the Chinese text for a new code to `src/lib/errorText.ts`.
+- When replacing curriculum content, edit `prisma/seed-data/*.ts` and register new chapters in `prisma/seed-data/index.ts`. Each `LessonSpec.signIds` is the distractor pool for that lesson, so curate it for easily confused signs.

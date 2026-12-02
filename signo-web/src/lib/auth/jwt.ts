@@ -17,8 +17,9 @@ export async function signSession(payload: SessionPayload): Promise<string> {
 export async function verifySession(token: string): Promise<SessionPayload | null> {
   try {
     const { payload } = await jwtVerify(token, secretKey())
-    if (typeof payload.uid !== 'string') return null
-    return { uid: payload.uid }
+    // 没有 pk 的是接入通行证之前签发的旧登录态，不再承认
+    if (typeof payload.uid !== 'string' || typeof payload.pk !== 'string') return null
+    return { uid: payload.uid, pk: payload.pk }
   } catch {
     return null
   }

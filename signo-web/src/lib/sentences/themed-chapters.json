@@ -1,0 +1,5492 @@
+[
+  {
+    "id": "greetings",
+    "mainUnitId": "theme-greetings",
+    "order": -99,
+    "title": "问候与认识",
+    "description": "学习打招呼和问名字、聊工作与近况、认识新同学。",
+    "coveredScenes": [
+      "greetings",
+      "classmates"
+    ],
+    "coveredDialogues": [
+      "greetings-first-meeting",
+      "greetings-long-time",
+      "classmates-meeting",
+      "classmates-three-friends"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "打招呼和问名字",
+        "source": "basic",
+        "preparation": [
+          "你",
+          "好",
+          "名字",
+          "叫",
+          "认识"
+        ],
+        "wordNotes": {
+          "名字": {
+            "lookup": "姓名"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-greetings-1-1.mp4",
+            "start": 179.1,
+            "part": 1,
+            "source": "basic",
+            "translation": "你好，你叫什么名字？",
+            "explanation": "找出「什么」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "你",
+              "好",
+              "名字",
+              "叫"
+            ],
+            "options": [
+              "你好，你叫什么名字？",
+              "你家住在哪里？",
+              "你今天忙不忙？"
+            ],
+            "answers": [
+              "你好，你叫什么名字？"
+            ]
+          },
+          {
+            "file": "theme-greetings-1-2.mp4",
+            "start": 189.8,
+            "part": 1,
+            "source": "basic",
+            "translation": "很高兴认识你！",
+            "explanation": "重播时留意「高兴」和「认识」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "认识"
+            ],
+            "options": [
+              "很高兴收到你的礼物！",
+              "很高兴认识你！",
+              "我已经认识你的老师。"
+            ],
+            "answers": [
+              "很高兴认识你！"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "聊工作与近况",
+        "source": "basic",
+        "preparation": [
+          "工作",
+          "忙",
+          "最近",
+          "加班"
+        ],
+        "wordNotes": {
+          "名字": {
+            "lookup": "姓名"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-greetings-2-1.mp4",
+            "start": 240.0,
+            "part": 1,
+            "source": "basic",
+            "translation": "工作忙吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "工作",
+              "忙"
+            ],
+            "options": [
+              "明天要去哪里？",
+              "工作忙吗？",
+              "你喜欢什么运动？"
+            ],
+            "answers": [
+              "工作忙吗？"
+            ]
+          },
+          {
+            "file": "greetings-02.mp4",
+            "start": 163.693,
+            "part": 1,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "很空，最近经常休息。",
+              "不忙，今天准备去旅游。",
+              "很忙，最近经常加班。"
+            ],
+            "answers": [
+              "很忙，最近经常加班。"
+            ],
+            "translation": "很忙，最近经常加班。",
+            "explanation": "说话人说自己很忙，并用最近常加班解释原因。",
+            "words": [
+              "忙",
+              "最近",
+              "加班"
+            ],
+            "source": "basic"
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "认识新同学",
+        "source": "zheng",
+        "preparation": [
+          "同学",
+          "班长",
+          "知道",
+          "帮助"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-greetings-3-1.mp4",
+            "start": 48.3,
+            "part": 1,
+            "source": "zheng",
+            "translation": "你知道我们班有多少同学吗？",
+            "explanation": "找出「多少」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "同学",
+              "知道"
+            ],
+            "options": [
+              "你知道老师住在哪里吗？",
+              "你知道明天去哪里吗？",
+              "你知道我们班有多少同学吗？"
+            ],
+            "answers": [
+              "你知道我们班有多少同学吗？"
+            ]
+          },
+          {
+            "file": "theme-greetings-3-2.mp4",
+            "start": 58.7,
+            "part": 1,
+            "source": "zheng",
+            "translation": "因为我是班长呀。",
+            "explanation": "对照下方的词汇图示，找出「班长」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "班长"
+            ],
+            "options": [
+              "因为我是班长呀。",
+              "因为我刚刚请假了。",
+              "因为我住在学校附近。"
+            ],
+            "answers": [
+              "因为我是班长呀。"
+            ]
+          },
+          {
+            "file": "theme-greetings-3-3.mp4",
+            "start": 64.7,
+            "part": 1,
+            "source": "zheng",
+            "translation": "没问题，以后咱俩互相帮助。",
+            "explanation": "重播时留意「互相」和「帮助」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "帮助"
+            ],
+            "options": [
+              "没问题，以后各自学习。",
+              "没问题，以后咱俩互相帮助。",
+              "没问题，今天就去买书。"
+            ],
+            "answers": [
+              "没问题，以后咱俩互相帮助。"
+            ]
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-greetings-full.mp4",
+      "dialogueId": "greetings-first-meeting",
+      "title": "初次见面",
+      "durationLabel": "约 17 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "两个人初次见面，互相问名字并打招呼",
+        "两个人商量去哪里吃饭",
+        "老师在介绍今天的课程"
+      ],
+      "answer": "两个人初次见面，互相问名字并打招呼",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-greetings-long-time-full.mp4",
+        "dialogueId": "greetings-long-time",
+        "title": "久别重逢",
+        "durationLabel": "约 29 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "久别重逢",
+          "家里有几口人",
+          "周末踢足球"
+        ],
+        "answer": "久别重逢",
+        "explanation": "理解这一段时，留意「你好，好久不见」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-classmates-meeting-full.mp4",
+        "dialogueId": "classmates-meeting",
+        "title": "开学初次见面",
+        "durationLabel": "约 53 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "家里有几口人",
+          "开学初次见面",
+          "周末踢足球"
+        ],
+        "answer": "开学初次见面",
+        "explanation": "理解这一段时，留意「你好！你好！我可以坐在这里吗」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-classmates-three-friends-full.mp4",
+        "dialogueId": "classmates-three-friends",
+        "title": "介绍新朋友",
+        "durationLabel": "约 45 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "家里有几口人",
+          "周末踢足球",
+          "介绍新朋友"
+        ],
+        "answer": "介绍新朋友",
+        "explanation": "理解这一段时，留意「对不起，堵车迟到了五分钟！你们久等了」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "family",
+    "mainUnitId": "theme-family",
+    "order": -98,
+    "title": "家庭与亲友",
+    "description": "学习介绍家里人、看照片认亲友、一起做家务和吃饭。",
+    "coveredScenes": [
+      "family",
+      "family-meal"
+    ],
+    "coveredDialogues": [
+      "family-five",
+      "family-photo",
+      "family-meal-grandparents",
+      "family-toy-car"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "介绍家里人",
+        "source": "basic",
+        "preparation": [
+          "家",
+          "爸爸",
+          "妈妈",
+          "爷爷",
+          "奶奶"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-family-1-1.mp4",
+            "start": 143.55,
+            "part": 3,
+            "source": "basic",
+            "translation": "你家有几口人？",
+            "explanation": "找出「几口人」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "家"
+            ],
+            "options": [
+              "你家离学校有多远？",
+              "你家有几口人？",
+              "你家今天谁做饭？"
+            ],
+            "answers": [
+              "你家有几口人？"
+            ]
+          },
+          {
+            "file": "theme-family-1-2.mp4",
+            "start": 148.9,
+            "part": 3,
+            "source": "basic",
+            "translation": "爸爸、妈妈、爷爷、奶奶和我。",
+            "explanation": "重播时留意「爸爸」和「奶奶」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "爸爸",
+              "妈妈",
+              "爷爷",
+              "奶奶"
+            ],
+            "options": [
+              "姐姐、哥哥、弟弟和我。",
+              "老师、同学、朋友和我。",
+              "爸爸、妈妈、爷爷、奶奶和我。"
+            ],
+            "answers": [
+              "爸爸、妈妈、爷爷、奶奶和我。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "看照片认亲友",
+        "source": "basic",
+        "preparation": [
+          "姐姐",
+          "警察",
+          "丈夫",
+          "同事"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-family-2-1.mp4",
+            "start": 223.9,
+            "part": 3,
+            "source": "basic",
+            "translation": "这是我姐姐。",
+            "explanation": "对照下方的词汇图示，找出「姐姐」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "姐姐"
+            ],
+            "options": [
+              "这是我妈妈。",
+              "这是我奶奶。",
+              "这是我姐姐。"
+            ],
+            "answers": [
+              "这是我姐姐。"
+            ]
+          },
+          {
+            "file": "theme-family-2-2.mp4",
+            "start": 228.9,
+            "part": 3,
+            "source": "basic",
+            "translation": "她是警察。",
+            "explanation": "对照下方的词汇图示，找出「警察」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "警察"
+            ],
+            "options": [
+              "她是警察。",
+              "她是老师。",
+              "她是医生。"
+            ],
+            "answers": [
+              "她是警察。"
+            ]
+          },
+          {
+            "file": "theme-family-2-3.mp4",
+            "start": 230.9,
+            "part": 3,
+            "source": "basic",
+            "translation": "这个男的是她丈夫吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "丈夫"
+            ],
+            "options": [
+              "这个男的是她哥哥吗？",
+              "这个男的是她丈夫吗？",
+              "这个男的是她老师吗？"
+            ],
+            "answers": [
+              "这个男的是她丈夫吗？"
+            ]
+          },
+          {
+            "file": "theme-family-2-4.mp4",
+            "start": 234.5,
+            "part": 3,
+            "source": "basic",
+            "translation": "不是，他是我姐姐的同事。",
+            "explanation": "留意开头的否定，后面的内容补充了实际情况。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "同事"
+            ],
+            "options": [
+              "是的，他是我姐姐的丈夫。",
+              "不是，他是我姐姐的学生。",
+              "不是，他是我姐姐的同事。"
+            ],
+            "answers": [
+              "不是，他是我姐姐的同事。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "一起做家务和吃饭",
+        "source": "zheng",
+        "preparation": [
+          "做饭",
+          "打扫",
+          "房",
+          "中午",
+          "吃饭"
+        ],
+        "wordNotes": {
+          "做饭": {
+            "lookup": "烹饪"
+          },
+          "打扫": {
+            "lookup": "收拾"
+          },
+          "房间": {
+            "lookup": "房"
+          }
+        },
+        "questions": [
+          {
+            "file": "family-meal-01.mp4",
+            "start": 36.95,
+            "part": 9,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "妈妈做饭，爸爸和我打扫房间。",
+              "爸爸做饭，妈妈和我去买菜。",
+              "妈妈买菜，爸爸和我看电视。"
+            ],
+            "answers": [
+              "妈妈做饭，爸爸和我打扫房间。"
+            ],
+            "translation": "妈妈做饭，爸爸和我打扫房间。",
+            "explanation": "三个人分工。妈妈负责做饭，爸爸和说话人打扫房间。",
+            "words": [
+              "做饭",
+              "打扫",
+              "房"
+            ],
+            "source": "zheng"
+          },
+          {
+            "file": "family-meal-02.mp4",
+            "start": 41.95,
+            "part": 9,
+            "options": [
+              "晚上我一个人在外面吃饭。",
+              "中午全家人一起吃饭。",
+              "中午全家人一起去上班。"
+            ],
+            "answers": [
+              "中午全家人一起吃饭。"
+            ],
+            "translation": "中午全家人一起吃饭。",
+            "explanation": "说话人说一家人中午一起吃饭。",
+            "words": [
+              "中午",
+              "吃饭"
+            ],
+            "source": "zheng",
+            "prompt": "这句手语表达什么意思？"
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-family-full.mp4",
+      "dialogueId": "family-five",
+      "title": "家里有几口人",
+      "durationLabel": "约 27 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "两个人在选购家庭用品",
+        "两个人聊家里有哪些人，以及学习和将来的工作",
+        "一家人正在商量旅行路线"
+      ],
+      "answer": "两个人聊家里有哪些人，以及学习和将来的工作",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-family-photo-full.mp4",
+        "dialogueId": "family-photo",
+        "title": "照片里的人",
+        "durationLabel": "约 17 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "周末踢足球",
+          "照片里的人"
+        ],
+        "answer": "照片里的人",
+        "explanation": "理解这一段时，留意「照片里这个女的是谁」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-family-meal-grandparents-full.mp4",
+        "dialogueId": "family-meal-grandparents",
+        "title": "招待爷爷奶奶",
+        "durationLabel": "约 67 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "周末踢足球",
+          "招待爷爷奶奶"
+        ],
+        "answer": "招待爷爷奶奶",
+        "explanation": "理解这一段时，留意「平时她都是一个人去买菜，昨天怎么叫你陪呀」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-family-toy-car-full.mp4",
+        "dialogueId": "family-toy-car",
+        "title": "孩子想买玩具车",
+        "durationLabel": "约 66 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "孩子想买玩具车",
+          "周末踢足球"
+        ],
+        "answer": "孩子想买玩具车",
+        "explanation": "理解这一段时，留意「哎，还不是在家带孩子。我儿子可顽皮了」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "hobbies",
+    "mainUnitId": "theme-hobbies",
+    "order": -97,
+    "title": "兴趣与爱好",
+    "description": "学习喜欢什么运动、运动和画画、约好一起练习。",
+    "coveredScenes": [
+      "hobbies"
+    ],
+    "coveredDialogues": [
+      "hobbies-football",
+      "hobbies-art",
+      "hobbies-dance-cafe"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "喜欢什么运动",
+        "source": "basic",
+        "preparation": [
+          "喜欢",
+          "运动",
+          "踢",
+          "足球"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-hobbies-1-1.mp4",
+            "start": 170.5,
+            "part": 4,
+            "source": "basic",
+            "translation": "你喜欢什么运动？",
+            "explanation": "找出「什么」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "喜欢",
+              "运动"
+            ],
+            "options": [
+              "你喜欢吃什么？",
+              "你平时在哪里工作？",
+              "你喜欢什么运动？"
+            ],
+            "answers": [
+              "你喜欢什么运动？"
+            ]
+          },
+          {
+            "file": "hobbies-01.mp4",
+            "start": 124.027,
+            "part": 4,
+            "options": [
+              "我喜欢踢足球。",
+              "我喜欢打篮球。",
+              "我喜欢看电影。"
+            ],
+            "answers": [
+              "我喜欢踢足球。"
+            ],
+            "translation": "我喜欢踢足球。",
+            "explanation": "说话人在介绍自己喜欢的运动。",
+            "words": [
+              "喜欢",
+              "踢",
+              "足球"
+            ],
+            "source": "basic",
+            "prompt": "这句手语表达什么意思？"
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "运动和画画",
+        "source": "basic",
+        "preparation": [
+          "游泳",
+          "跑步",
+          "羽毛球",
+          "学习",
+          "画画"
+        ],
+        "wordNotes": {
+          "画画": {
+            "lookup": "绘画"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-hobbies-2-1.mp4",
+            "start": 243.0,
+            "part": 4,
+            "source": "basic",
+            "translation": "我喜欢运动，游泳、跑步、羽毛球等等。",
+            "explanation": "重播时留意「游泳」和「羽毛球」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "游泳",
+              "跑步",
+              "羽毛球"
+            ],
+            "options": [
+              "我喜欢运动，游泳、跑步、羽毛球等等。",
+              "我喜欢音乐、唱歌和跳舞。",
+              "我喜欢看书、写字和画画。"
+            ],
+            "answers": [
+              "我喜欢运动，游泳、跑步、羽毛球等等。"
+            ]
+          },
+          {
+            "file": "theme-hobbies-2-2.mp4",
+            "start": 259.4,
+            "part": 4,
+            "source": "basic",
+            "translation": "我经常跟爸爸学习画画，他画得很棒！",
+            "explanation": "重播时留意「学习」和「画画」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "学习",
+              "画画"
+            ],
+            "options": [
+              "我经常跟妈妈学习做饭。",
+              "我经常跟爸爸学习画画，他画得很棒！",
+              "我经常跟朋友学习游泳。"
+            ],
+            "answers": [
+              "我经常跟爸爸学习画画，他画得很棒！"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "约好一起练习",
+        "source": "basic",
+        "preparation": [
+          "经常",
+          "周",
+          "以后",
+          "一起"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-hobbies-3-1.mp4",
+            "start": 177.7,
+            "part": 4,
+            "source": "basic",
+            "translation": "你经常去踢足球吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "经常"
+            ],
+            "options": [
+              "你从来没有踢过足球吗？",
+              "你经常去踢足球吗？",
+              "你明天去买足球吗？"
+            ],
+            "answers": [
+              "你经常去踢足球吗？"
+            ]
+          },
+          {
+            "file": "theme-hobbies-3-2.mp4",
+            "start": 180.9,
+            "part": 4,
+            "source": "basic",
+            "translation": "不是，只有周末才去踢球。",
+            "explanation": "留意开头的否定，后面的内容补充了实际情况。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "周"
+            ],
+            "options": [
+              "是的，每天放学都去踢球。",
+              "不是，只有晚上才去踢球。",
+              "不是，只有周末才去踢球。"
+            ],
+            "answers": [
+              "不是，只有周末才去踢球。"
+            ]
+          },
+          {
+            "file": "theme-hobbies-3-3.mp4",
+            "start": 186.0,
+            "part": 4,
+            "source": "basic",
+            "translation": "以后约好一起去吧。",
+            "explanation": "「以后」先交代时间，再说明当时发生的事或接下来的安排。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "以后",
+              "一起"
+            ],
+            "options": [
+              "以后约好一起去吧。",
+              "以后就不用再联系了。",
+              "现在先各自回家吧。"
+            ],
+            "answers": [
+              "以后约好一起去吧。"
+            ]
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-hobbies-full.mp4",
+      "dialogueId": "hobbies-football",
+      "title": "周末踢足球",
+      "durationLabel": "约 29 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "两个人在讨论考试安排",
+        "两个人在比较商店的价格",
+        "两个人聊喜欢的运动，并约好以后一起踢球"
+      ],
+      "answer": "两个人聊喜欢的运动，并约好以后一起踢球",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-hobbies-art-full.mp4",
+        "dialogueId": "hobbies-art",
+        "title": "跟爸爸学画画",
+        "durationLabel": "约 32 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "跟爸爸学画画",
+          "初次见面",
+          "家里有几口人"
+        ],
+        "answer": "跟爸爸学画画",
+        "explanation": "理解这一段时，留意「我和你不一样，我不喜欢运动」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-hobbies-dance-cafe-full.mp4",
+        "dialogueId": "hobbies-dance-cafe",
+        "title": "爱好与咖啡约会",
+        "durationLabel": "约 58 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "爱好与咖啡约会",
+          "初次见面",
+          "家里有几口人"
+        ],
+        "answer": "爱好与咖啡约会",
+        "explanation": "理解这一段时，留意「哈，我和你差不多。但我不喜欢拉小提琴，我喜欢跳舞」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "weather",
+    "mainUnitId": "theme-weather",
+    "order": -96,
+    "title": "天气与季节",
+    "description": "学习今天的天气、下雨时借伞、聊四季与温度。",
+    "coveredScenes": [
+      "weather"
+    ],
+    "coveredDialogues": [
+      "weather-umbrella",
+      "weather-shanghai"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "今天的天气",
+        "source": "basic",
+        "preparation": [
+          "今天",
+          "天气",
+          "昨天",
+          "阴天",
+          "下雨"
+        ],
+        "wordNotes": {
+          "阴天": {
+            "lookup": "阴"
+          },
+          "下雨": {
+            "lookup": "雨"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-weather-1-1.mp4",
+            "start": 178.8,
+            "part": 5,
+            "source": "basic",
+            "translation": "今天天气很好。",
+            "explanation": "「今天」先交代时间，再说明当时发生的事或接下来的安排。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "今天",
+              "天气"
+            ],
+            "options": [
+              "今天天气很好。",
+              "今天天气很冷。",
+              "今天天气要下雪。"
+            ],
+            "answers": [
+              "今天天气很好。"
+            ]
+          },
+          {
+            "file": "theme-weather-1-2.mp4",
+            "start": 182.1,
+            "part": 5,
+            "source": "basic",
+            "translation": "是的，比昨天好多了。",
+            "explanation": "重播时注意动作之间的停顿，把整句话连起来理解。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "昨天"
+            ],
+            "options": [
+              "是的，比昨天差多了。",
+              "是的，比昨天好多了。",
+              "是的，和昨天一样。"
+            ],
+            "answers": [
+              "是的，比昨天好多了。"
+            ]
+          },
+          {
+            "file": "theme-weather-1-3.mp4",
+            "start": 185.6,
+            "part": 5,
+            "source": "basic",
+            "translation": "听说今天下午变阴天，可能要下雨。",
+            "explanation": "重播时留意「阴天」和「下雨」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "阴天",
+              "下雨"
+            ],
+            "options": [
+              "听说下午一直晴天，不会下雨。",
+              "听说明天变冷，可能下雪。",
+              "听说今天下午变阴天，可能要下雨。"
+            ],
+            "answers": [
+              "听说今天下午变阴天，可能要下雨。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "下雨时借伞",
+        "source": "basic",
+        "preparation": [
+          "雨伞",
+          "坏",
+          "担心",
+          "借"
+        ],
+        "wordNotes": {
+          "雨伞": {
+            "lookup": "伞"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-weather-2-1.mp4",
+            "start": 192.0,
+            "part": 5,
+            "source": "basic",
+            "translation": "哎呀！我的雨伞坏了，不能用了。",
+            "explanation": "对照下方的词汇图示，找出「雨伞」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "雨伞",
+              "坏"
+            ],
+            "options": [
+              "我的雨伞忘在家里了。",
+              "哎呀！我的雨伞坏了，不能用了。",
+              "我的雨伞已经借给别人了。"
+            ],
+            "answers": [
+              "哎呀！我的雨伞坏了，不能用了。"
+            ]
+          },
+          {
+            "file": "theme-weather-2-2.mp4",
+            "start": 196.7,
+            "part": 5,
+            "source": "basic",
+            "translation": "别担心，我有两把，如果下雨可以借你一把。",
+            "explanation": "先提出条件，再说条件成立时会怎么做。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "担心",
+              "借"
+            ],
+            "options": [
+              "别担心，我可以借你一件外套。",
+              "别担心，我带你去买一把伞。",
+              "别担心，我有两把，如果下雨可以借你一把。"
+            ],
+            "answers": [
+              "别担心，我有两把，如果下雨可以借你一把。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "聊四季与温度",
+        "source": "basic",
+        "preparation": [
+          "夏天",
+          "热",
+          "季节",
+          "秋天",
+          "冷"
+        ],
+        "wordNotes": {
+          "夏天": {
+            "lookup": "夏"
+          },
+          "秋天": {
+            "lookup": "秋"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-weather-3-1.mp4",
+            "start": 268.1,
+            "part": 5,
+            "source": "basic",
+            "translation": "今年夏天特别热，最高温度40度。",
+            "explanation": "对照下方的词汇图示，找出「温度」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "夏天",
+              "热"
+            ],
+            "options": [
+              "今年冬天特别冷，最低零下十度。",
+              "今年夏天很凉快，只有二十度。",
+              "今年夏天特别热，最高温度40度。"
+            ],
+            "answers": [
+              "今年夏天特别热，最高温度40度。"
+            ]
+          },
+          {
+            "file": "theme-weather-3-2.mp4",
+            "start": 274.2,
+            "part": 5,
+            "source": "basic",
+            "translation": "你最喜欢上海的哪个季节？",
+            "explanation": "找出「哪个」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "季节"
+            ],
+            "options": [
+              "你最喜欢上海的哪个季节？",
+              "你最喜欢上海的哪个景点？",
+              "你最喜欢上海的哪种食物？"
+            ],
+            "answers": [
+              "你最喜欢上海的哪个季节？"
+            ]
+          },
+          {
+            "file": "theme-weather-3-3.mp4",
+            "start": 278.0,
+            "part": 5,
+            "source": "basic",
+            "translation": "秋季，不冷不热，下雨少，天气很好。",
+            "explanation": "这是对上一句的回答，留意说话人给出的具体信息。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "秋天",
+              "冷"
+            ],
+            "options": [
+              "冬季，很冷，常常下雪。",
+              "秋季，不冷不热，下雨少，天气很好。",
+              "夏季，很热，经常下雨。"
+            ],
+            "answers": [
+              "秋季，不冷不热，下雨少，天气很好。"
+            ]
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-weather-full.mp4",
+      "dialogueId": "weather-umbrella",
+      "title": "借雨伞",
+      "durationLabel": "约 28 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "两个人聊天气变化和下雨时借伞的事",
+        "两个人讨论什么时候去买衣服",
+        "两个人讨论冬季运动比赛"
+      ],
+      "answer": "两个人聊天气变化和下雨时借伞的事",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-weather-shanghai-full.mp4",
+        "dialogueId": "weather-shanghai",
+        "title": "上海的四季",
+        "durationLabel": "约 28 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "上海的四季",
+          "家里有几口人"
+        ],
+        "answer": "上海的四季",
+        "explanation": "理解这一段时，留意「上海」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "festivals",
+    "mainUnitId": "theme-festivals",
+    "order": -95,
+    "title": "节日与生日",
+    "description": "学习日期和中秋节、为家人过生日、准备蛋糕和礼物。",
+    "coveredScenes": [
+      "festivals",
+      "teachers-birthday"
+    ],
+    "coveredDialogues": [
+      "festivals-mooncakes",
+      "festivals-birthday",
+      "teachers-birthday-card"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "日期和中秋节",
+        "source": "basic",
+        "preparation": [
+          "日期",
+          "中秋节",
+          "月饼",
+          "放假"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-festivals-1-1.mp4",
+            "start": 199.8,
+            "part": 6,
+            "source": "basic",
+            "translation": "今天是几月几号？",
+            "explanation": "找出「几月」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "日期"
+            ],
+            "options": [
+              "今天是星期几？",
+              "今天是几月几号？",
+              "现在是几点？"
+            ],
+            "answers": [
+              "今天是几月几号？"
+            ]
+          },
+          {
+            "file": "theme-festivals-1-2.mp4",
+            "start": 204.8,
+            "part": 6,
+            "source": "basic",
+            "translation": "下周就是中秋节了。",
+            "explanation": "「下周」先交代时间，再说明当时发生的事或接下来的安排。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "中秋节"
+            ],
+            "options": [
+              "下周就是春节了。",
+              "下周就是元宵节了。",
+              "下周就是中秋节了。"
+            ],
+            "answers": [
+              "下周就是中秋节了。"
+            ]
+          },
+          {
+            "file": "theme-festivals-1-3.mp4",
+            "start": 214.3,
+            "part": 6,
+            "source": "basic",
+            "translation": "可以吃月饼，还可以放假。",
+            "explanation": "重播时留意「月饼」和「放假」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "月饼",
+              "放假"
+            ],
+            "options": [
+              "可以吃月饼，还可以放假。",
+              "可以吃粽子，还可以比赛。",
+              "可以吃蛋糕，还可以工作。"
+            ],
+            "answers": [
+              "可以吃月饼，还可以放假。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "为家人过生日",
+        "source": "basic",
+        "preparation": [
+          "生日",
+          "妈妈",
+          "礼物",
+          "衣服"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-festivals-2-1.mp4",
+            "start": 284.0,
+            "part": 6,
+            "source": "basic",
+            "translation": "明天我妈妈过生日。",
+            "explanation": "「明天」先交代时间，再说明当时发生的事或接下来的安排。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "生日",
+              "妈妈"
+            ],
+            "options": [
+              "明天我爸爸过生日。",
+              "明天我妈妈去旅游。",
+              "明天我妈妈过生日。"
+            ],
+            "answers": [
+              "明天我妈妈过生日。"
+            ]
+          },
+          {
+            "file": "theme-festivals-2-2.mp4",
+            "start": 287.6,
+            "part": 6,
+            "source": "basic",
+            "translation": "那你送你妈妈什么礼物？",
+            "explanation": "找出「什么」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "礼物"
+            ],
+            "options": [
+              "那你送你妈妈什么礼物？",
+              "你准备带妈妈去哪里？",
+              "你妈妈喜欢吃什么？"
+            ],
+            "answers": [
+              "那你送你妈妈什么礼物？"
+            ]
+          },
+          {
+            "file": "theme-festivals-2-3.mp4",
+            "start": 292.2,
+            "part": 6,
+            "source": "basic",
+            "translation": "我给她买了一件衣服。",
+            "explanation": "对照下方的词汇图示，找出「衣服」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "衣服"
+            ],
+            "options": [
+              "我给她买了一本书。",
+              "我给她买了一件衣服。",
+              "我给她买了一束花。"
+            ],
+            "answers": [
+              "我给她买了一件衣服。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "准备蛋糕和礼物",
+        "source": "zheng",
+        "preparation": [
+          "准备",
+          "礼物",
+          "蛋糕",
+          "订"
+        ],
+        "wordNotes": {
+          "订": {
+            "lookup": "预约"
+          },
+          "岁": {
+            "meaning": "用于表达人的年龄。",
+            "related": [
+              "年龄"
+            ]
+          }
+        },
+        "questions": [
+          {
+            "file": "teachers-birthday-02.mp4",
+            "start": 112.95,
+            "part": 23,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "你说我们准备什么礼物给他好呢？",
+              "你说我们什么时候去上课？",
+              "你说我们在哪个教室考试？"
+            ],
+            "answers": [
+              "你说我们准备什么礼物给他好呢？"
+            ],
+            "translation": "你说我们准备什么礼物给他好呢？",
+            "explanation": "说话人向对方征求意见，想决定给老师送什么礼物。",
+            "words": [
+              "准备",
+              "礼物"
+            ],
+            "source": "zheng"
+          },
+          {
+            "file": "theme-festivals-3-2.mp4",
+            "start": 188.4,
+            "part": 9,
+            "source": "basic",
+            "translation": "好，我下午休息，我订蛋糕吧。",
+            "explanation": "对照下方的词汇图示，找出「蛋糕」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "蛋糕",
+              "订"
+            ],
+            "options": [
+              "好，我下午上班，你订蛋糕吧。",
+              "好，我下午休息，我订蛋糕吧。",
+              "好，我上午休息，我买月饼吧。"
+            ],
+            "answers": [
+              "好，我下午休息，我订蛋糕吧。"
+            ]
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-festivals-full.mp4",
+      "dialogueId": "festivals-mooncakes",
+      "title": "中秋买月饼",
+      "durationLabel": "约 27 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "两个人商量春节回家的车票",
+        "两个人聊中秋节，并相约去买月饼",
+        "两个人在为考试做准备"
+      ],
+      "answer": "两个人聊中秋节，并相约去买月饼",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-festivals-birthday-full.mp4",
+        "dialogueId": "festivals-birthday",
+        "title": "妈妈的生日",
+        "durationLabel": "约 34 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "家里有几口人",
+          "妈妈的生日"
+        ],
+        "answer": "妈妈的生日",
+        "explanation": "理解这一段时，留意「明天我妈妈过生日」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-teachers-birthday-card-full.mp4",
+        "dialogueId": "teachers-birthday-card",
+        "title": "给老师过生日",
+        "durationLabel": "约 61 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "给老师过生日",
+          "初次见面",
+          "家里有几口人"
+        ],
+        "answer": "给老师过生日",
+        "explanation": "理解这一段时，留意「下星期五是杨老师60岁生日，你知道不？我们要不要一起去看看他」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "party",
+    "mainUnitId": "theme-party",
+    "order": -94,
+    "title": "聚会与做客",
+    "description": "学习准备生日聚会、约时间和地点、参观朋友的新家、在咖啡店招待朋友。",
+    "coveredScenes": [
+      "party",
+      "home-visit"
+    ],
+    "coveredDialogues": [
+      "party-planning",
+      "party-coffee",
+      "home-visit-new-house",
+      "home-visit-weekend"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "准备生日聚会",
+        "source": "basic",
+        "preparation": [
+          "生日",
+          "好",
+          "准备",
+          "朋友"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-party-1-1.mp4",
+            "start": 167.8,
+            "part": 9,
+            "source": "basic",
+            "translation": "明天张山过生日，我们办一个生日聚会吧！",
+            "explanation": "「明天」先交代时间，再说明当时发生的事或接下来的安排。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "生日",
+              "好"
+            ],
+            "options": [
+              "明天张山考试，我们一起复习吧。",
+              "明天张山出差，我们去送他吧。",
+              "明天张山过生日，我们办一个生日聚会吧！"
+            ],
+            "answers": [
+              "明天张山过生日，我们办一个生日聚会吧！"
+            ]
+          },
+          {
+            "file": "theme-party-1-2.mp4",
+            "start": 175.5,
+            "part": 9,
+            "source": "basic",
+            "translation": "好啊，我们俩好好准备，请一些朋友。",
+            "explanation": "对照下方的词汇图示，找出「朋友」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "准备",
+              "朋友"
+            ],
+            "options": [
+              "好啊，我们俩好好准备，请一些朋友。",
+              "好啊，我们俩自己去，不请别人。",
+              "好啊，我们先回家，改天再说。"
+            ],
+            "answers": [
+              "好啊，我们俩好好准备，请一些朋友。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "约时间和地点",
+        "source": "basic",
+        "preparation": [
+          "明天",
+          "下午",
+          "酒店",
+          "见"
+        ],
+        "wordNotes": {
+          "见": {
+            "lookup": "见面"
+          }
+        },
+        "questions": [
+          {
+            "file": "party-02.mp4",
+            "start": 124.027,
+            "part": 9,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "我们明天下午一点在酒店见。",
+              "我们今天上午一点在学校见。",
+              "我们明天下午三点在公园见。"
+            ],
+            "answers": [
+              "我们明天下午一点在酒店见。"
+            ],
+            "translation": "我们明天下午一点在酒店见。",
+            "explanation": "句子同时给出见面的时间和地点，地点是酒店。",
+            "words": [
+              "明天",
+              "下午",
+              "酒店"
+            ],
+            "source": "basic"
+          },
+          {
+            "file": "theme-party-2-2.mp4",
+            "start": 204.4,
+            "part": 9,
+            "source": "basic",
+            "translation": "好，明天见！",
+            "explanation": "对照下方的词汇图示，找出「明天」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "明天",
+              "见"
+            ],
+            "options": [
+              "好，今天晚上见！",
+              "好，明天见！",
+              "好，周末再见！"
+            ],
+            "answers": [
+              "好，明天见！"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "参观朋友的新家",
+        "source": "zheng",
+        "preparation": [
+          "家",
+          "卧室",
+          "书房",
+          "书"
+        ],
+        "wordNotes": {
+          "卧室": {
+            "lookup": "卧室（寝室、宿舍）wòshì（qǐnshì、sùshè）"
+          },
+          "电脑": {
+            "lookup": "计算机"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-party-3-1.mp4",
+            "start": 3.867,
+            "part": 6,
+            "source": "zheng",
+            "translation": "你的新家真大，真漂亮！是两室一厅吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "家"
+            ],
+            "options": [
+              "你的新学校真大，是三层楼吗？",
+              "你的新家真大，真漂亮！是两室一厅吗？",
+              "你的新家很小，是一室一厅吗？"
+            ],
+            "answers": [
+              "你的新家真大，真漂亮！是两室一厅吗？"
+            ]
+          },
+          {
+            "file": "theme-party-3-2.mp4",
+            "start": 23.833,
+            "part": 6,
+            "source": "zheng",
+            "translation": "这是你自己的卧室吧？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "卧室"
+            ],
+            "options": [
+              "这是你自己的厨房吧？",
+              "这是你自己的办公室吧？",
+              "这是你自己的卧室吧？"
+            ],
+            "answers": [
+              "这是你自己的卧室吧？"
+            ]
+          },
+          {
+            "file": "home-visit-01.mp4",
+            "start": 32.95,
+            "part": 6,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "这是书房吧，你的书真多！",
+              "这是卧室吧，你的衣服真多！",
+              "这是厨房吧，你的碗真多！"
+            ],
+            "answers": [
+              "这是书房吧，你的书真多！"
+            ],
+            "translation": "这是书房吧，你的书真多！",
+            "explanation": "说话人猜这里是书房，还感叹书很多。",
+            "words": [
+              "书房",
+              "书"
+            ],
+            "source": "zheng"
+          }
+        ]
+      },
+      {
+        "id": "unit-4",
+        "title": "在咖啡店招待朋友",
+        "source": "basic",
+        "preparation": [
+          "朋友",
+          "喝",
+          "咖啡",
+          "请客"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-party-4-1.mp4",
+            "start": 284.9,
+            "part": 9,
+            "source": "basic",
+            "translation": "这是我的朋友王红。",
+            "explanation": "对照下方的词汇图示，找出「朋友」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "朋友"
+            ],
+            "options": [
+              "这是我的姐姐王红。",
+              "这是我的老师王红。",
+              "这是我的朋友王红。"
+            ],
+            "answers": [
+              "这是我的朋友王红。"
+            ]
+          },
+          {
+            "file": "theme-party-4-2.mp4",
+            "start": 295.9,
+            "part": 9,
+            "source": "basic",
+            "translation": "我们点些喝的吧！",
+            "explanation": "重播时注意动作之间的停顿，把整句话连起来理解。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "喝"
+            ],
+            "options": [
+              "我们点些喝的吧！",
+              "我们点些吃的吧！",
+              "我们一起出去走走吧！"
+            ],
+            "answers": [
+              "我们点些喝的吧！"
+            ]
+          },
+          {
+            "file": "theme-party-4-3.mp4",
+            "start": 299.0,
+            "part": 9,
+            "source": "basic",
+            "translation": "这家店的咖啡味道好，很不错。",
+            "explanation": "重播时留意「咖啡」和「味道」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "咖啡"
+            ],
+            "options": [
+              "这家店的茶味道不好。",
+              "这家店的咖啡味道好，很不错。",
+              "这家店的蛋糕价格很贵。"
+            ],
+            "answers": [
+              "这家店的咖啡味道好，很不错。"
+            ]
+          },
+          {
+            "file": "theme-party-4-4.mp4",
+            "start": 302.7,
+            "part": 9,
+            "source": "basic",
+            "translation": "好，你们随便点，我请客！",
+            "explanation": "对照下方的词汇图示，找出「请客」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "请客"
+            ],
+            "options": [
+              "好，你们等一下，我先走了。",
+              "好，你们各自付款吧。",
+              "好，你们随便点，我请客！"
+            ],
+            "answers": [
+              "好，你们随便点，我请客！"
+            ]
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-party-full.mp4",
+      "dialogueId": "party-planning",
+      "title": "筹备生日会",
+      "durationLabel": "约 41 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "两个人在办理酒店退房",
+        "两个人在寻找走失的朋友",
+        "两个人分工准备生日聚会，并约好见面时间和地点"
+      ],
+      "answer": "两个人分工准备生日聚会，并约好见面时间和地点",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-party-coffee-full.mp4",
+        "dialogueId": "party-coffee",
+        "title": "咖啡店见面",
+        "durationLabel": "约 41 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "家里有几口人",
+          "咖啡店见面"
+        ],
+        "answer": "咖啡店见面",
+        "explanation": "理解这一段时，留意「对不起，家里有事来晚了」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-home-visit-new-house-full.mp4",
+        "dialogueId": "home-visit-new-house",
+        "title": "参观新家",
+        "durationLabel": "约 55 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "参观新家",
+          "初次见面",
+          "家里有几口人"
+        ],
+        "answer": "参观新家",
+        "explanation": "理解这一段时，留意「不，三室一厅。来，我带你看看，这是我爸爸妈妈的」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-home-visit-weekend-full.mp4",
+        "dialogueId": "home-visit-weekend",
+        "title": "聊周末安排",
+        "durationLabel": "约 39 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "聊周末安排",
+          "家里有几口人"
+        ],
+        "answer": "聊周末安排",
+        "explanation": "理解这一段时，留意「我爸爸妈妈去买东西，我到舅舅家去了，正好我姐姐也在家」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "learning",
+    "mainUnitId": "theme-learning",
+    "order": -93,
+    "title": "校园学习",
+    "description": "学习上课和专心学习、完成作业与练习、听懂考试通知、参加校园晚会。",
+    "coveredScenes": [
+      "learning",
+      "class-notice",
+      "welcome-party"
+    ],
+    "coveredDialogues": [
+      "learning-class",
+      "learning-homework",
+      "welcome-party-senior",
+      "class-notice-computer"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "上课和专心学习",
+        "source": "basic",
+        "preparation": [
+          "上课",
+          "老师",
+          "手语",
+          "专心"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-learning-1-1.mp4",
+            "start": 185.6,
+            "part": 2,
+            "source": "basic",
+            "translation": "上课了，大家好！",
+            "explanation": "对照下方的词汇图示，找出「上课」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "上课"
+            ],
+            "options": [
+              "上课了，大家好！",
+              "下课了，大家再见！",
+              "放假了，大家休息！"
+            ],
+            "answers": [
+              "上课了，大家好！"
+            ]
+          },
+          {
+            "file": "theme-learning-1-2.mp4",
+            "start": 189.8,
+            "part": 2,
+            "source": "basic",
+            "translation": "老师好！",
+            "explanation": "对照下方的词汇图示，找出「老师」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "老师"
+            ],
+            "options": [
+              "同学好！",
+              "老师好！",
+              "朋友好！"
+            ],
+            "answers": [
+              "老师好！"
+            ]
+          },
+          {
+            "file": "theme-learning-1-3.mp4",
+            "start": 192.0,
+            "part": 2,
+            "source": "basic",
+            "translation": "今天教大家问候手语，请大家专心。",
+            "explanation": "「今天」先交代时间，再说明当时发生的事或接下来的安排。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "手语",
+              "专心"
+            ],
+            "options": [
+              "今天教大家画画，请准备纸笔。",
+              "今天不上课，请大家回家。",
+              "今天教大家问候手语，请大家专心。"
+            ],
+            "answers": [
+              "今天教大家问候手语，请大家专心。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "完成作业与练习",
+        "source": "basic",
+        "preparation": [
+          "作业",
+          "练习",
+          "记住",
+          "词语"
+        ],
+        "wordNotes": {
+          "记住": {
+            "lookup": "记忆"
+          },
+          "词语": {
+            "lookup": "词汇"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-learning-2-1.mp4",
+            "start": 284.2,
+            "part": 2,
+            "source": "basic",
+            "translation": "今天的作业是什么？",
+            "explanation": "找出「什么」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "作业"
+            ],
+            "options": [
+              "今天的天气怎么样？",
+              "今天的作业是什么？",
+              "今天的比赛在哪里？"
+            ],
+            "answers": [
+              "今天的作业是什么？"
+            ]
+          },
+          {
+            "file": "theme-learning-2-2.mp4",
+            "start": 286.9,
+            "part": 2,
+            "source": "basic",
+            "translation": "完成练习，记住词语。",
+            "explanation": "重播时留意「练习」和「词语」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "练习",
+              "记住",
+              "词语"
+            ],
+            "options": [
+              "完成打扫，准备回家。",
+              "先看电影，然后休息。",
+              "完成练习，记住词语。"
+            ],
+            "answers": [
+              "完成练习，记住词语。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "听懂考试通知",
+        "source": "zheng",
+        "preparation": [
+          "教室",
+          "计算机",
+          "通知",
+          "请假"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "class-notice-01.mp4",
+            "start": 69.95,
+            "part": 18,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "星期三下午在图书馆考美术。",
+              "星期五上午在操场考体育。",
+              "星期三上午在1401教室考计算机，你知道吗？"
+            ],
+            "answers": [
+              "星期三上午在1401教室考计算机，你知道吗？"
+            ],
+            "translation": "星期三上午在1401教室考计算机，你知道吗？",
+            "explanation": "说话人提到考试的时间、教室和科目，科目是计算机。",
+            "words": [
+              "教室",
+              "计算机"
+            ],
+            "source": "zheng"
+          },
+          {
+            "file": "class-notice-02.mp4",
+            "start": 80.45,
+            "part": 18,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "昨天下午老师通知的，你请假了不在。",
+              "今天上午老师通知的，你迟到了。",
+              "昨天下午同学通知的，老师不在。"
+            ],
+            "answers": [
+              "昨天下午老师通知的，你请假了不在。"
+            ],
+            "translation": "昨天下午老师通知的，你请假了不在。",
+            "explanation": "老师昨天下午发了通知，对方当时请假，没有在场。",
+            "words": [
+              "通知",
+              "请假"
+            ],
+            "source": "zheng"
+          }
+        ]
+      },
+      {
+        "id": "unit-4",
+        "title": "参加校园晚会",
+        "source": "zheng",
+        "preparation": [
+          "晚上",
+          "晚会",
+          "介绍",
+          "认识"
+        ],
+        "wordNotes": {
+          "学姐": {
+            "meaning": "同一学校里较早入学或年级更高的女同学。",
+            "related": [
+              "同学"
+            ]
+          }
+        },
+        "questions": [
+          {
+            "file": "welcome-party-01.mp4",
+            "start": 61.95,
+            "part": 14,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "今天晚上有大二主办的迎新晚会，你会去看吗？",
+              "今天早上有体育比赛，你会去吗？",
+              "明天晚上有计算机考试，你知道吗？"
+            ],
+            "answers": [
+              "今天晚上有大二主办的迎新晚会，你会去看吗？"
+            ],
+            "translation": "今天晚上有大二主办的迎新晚会，你会去看吗？",
+            "explanation": "说话人先介绍今天晚上的活动，再问对方会不会去。",
+            "words": [
+              "晚上",
+              "晚会"
+            ],
+            "source": "zheng"
+          },
+          {
+            "file": "welcome-party-02.mp4",
+            "start": 69.95,
+            "part": 14,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "好啊，我带你去图书馆看书。",
+              "好啊，我介绍一位学姐给你认识。",
+              "好啊，我问一位老师借书。"
+            ],
+            "answers": [
+              "好啊，我介绍一位学姐给你认识。"
+            ],
+            "translation": "好啊，我介绍一位学姐给你认识。",
+            "explanation": "对方答应去，并提出介绍一位学姐。",
+            "words": [
+              "介绍",
+              "认识"
+            ],
+            "source": "zheng"
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-learning-full.mp4",
+      "dialogueId": "learning-class",
+      "title": "上课与下课",
+      "durationLabel": "约 37 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "老师上课教手语，提醒大家提问和回家复习",
+        "老师通知学生去医院检查",
+        "同学在商量买什么礼物"
+      ],
+      "answer": "老师上课教手语，提醒大家提问和回家复习",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-learning-homework-full.mp4",
+        "dialogueId": "learning-homework",
+        "title": "问作业",
+        "durationLabel": "约 24 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "问作业",
+          "家里有几口人"
+        ],
+        "answer": "问作业",
+        "explanation": "理解这一段时，留意「完成练习，记住词语」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-welcome-party-senior-full.mp4",
+        "dialogueId": "welcome-party-senior",
+        "title": "迎新晚会认识学姐",
+        "durationLabel": "约 47 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "迎新晚会认识学姐",
+          "初次见面",
+          "家里有几口人"
+        ],
+        "answer": "迎新晚会认识学姐",
+        "explanation": "理解这一段时，留意「今天晚上有大二主办的迎新晚会，你会去看吗」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-class-notice-computer-full.mp4",
+        "dialogueId": "class-notice-computer",
+        "title": "计算机考试通知",
+        "durationLabel": "约 58 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "家里有几口人",
+          "计算机考试通知"
+        ],
+        "answer": "计算机考试通知",
+        "explanation": "理解这一段时，留意「昨天下午老师通知的，你请假了不在」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "library",
+    "mainUnitId": "theme-library",
+    "order": -92,
+    "title": "图书馆",
+    "description": "学习办理借书证、寻找需要的书、登记和归还。",
+    "coveredScenes": [
+      "library"
+    ],
+    "coveredDialogues": [
+      "library-overdue",
+      "library-card",
+      "library-campus-study"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "办理借书证",
+        "source": "intermediate",
+        "preparation": [
+          "借",
+          "书",
+          "卡",
+          "身份证",
+          "押金"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-library-1-1.mp4",
+            "start": 634.2,
+            "part": 5,
+            "source": "intermediate",
+            "translation": "您好！请问怎么借阅图书？",
+            "explanation": "找出「怎么」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "借"
+            ],
+            "options": [
+              "请问怎么购买图书？",
+              "您好！请问怎么借阅图书？",
+              "请问怎么报名上课？"
+            ],
+            "answers": [
+              "您好！请问怎么借阅图书？"
+            ]
+          },
+          {
+            "file": "theme-library-1-2.mp4",
+            "start": 639.7,
+            "part": 5,
+            "source": "intermediate",
+            "translation": "您有借书证吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "借",
+              "书",
+              "卡"
+            ],
+            "options": [
+              "您带银行卡了吗？",
+              "您有学生证吗？",
+              "您有借书证吗？"
+            ],
+            "answers": [
+              "您有借书证吗？"
+            ]
+          },
+          {
+            "file": "theme-library-1-3.mp4",
+            "start": 646.7,
+            "part": 5,
+            "source": "intermediate",
+            "translation": "凭身份证办理，办完后可以进入阅览室看书。",
+            "explanation": "重播时留意「身份证」和「阅览室」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "身份证"
+            ],
+            "options": [
+              "凭身份证办理，办完后可以进入阅览室看书。",
+              "凭机票办理，办完后进入候机厅。",
+              "凭银行卡办理，办完后可以购物。"
+            ],
+            "answers": [
+              "凭身份证办理，办完后可以进入阅览室看书。"
+            ]
+          },
+          {
+            "file": "theme-library-1-4.mp4",
+            "start": 653.3,
+            "part": 5,
+            "source": "intermediate",
+            "translation": "如果借书需要交100元押金。",
+            "explanation": "先提出条件，再说条件成立时会怎么做。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "押金"
+            ],
+            "options": [
+              "借书免费，也不用交押金。",
+              "如果借书需要交100元押金。",
+              "如果买书需要交一百元运费。"
+            ],
+            "answers": [
+              "如果借书需要交100元押金。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "寻找需要的书",
+        "source": "intermediate",
+        "preparation": [
+          "书",
+          "三楼",
+          "网上",
+          "查找"
+        ],
+        "wordNotes": {
+          "三楼": {
+            "lookup": "三"
+          },
+          "网上": {
+            "lookup": "上网"
+          },
+          "查找": {
+            "lookup": "检索"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-library-2-1.mp4",
+            "start": 688.3,
+            "part": 5,
+            "source": "intermediate",
+            "translation": "好的。请问文科类的书籍在哪里？",
+            "explanation": "找出「哪里」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "书"
+            ],
+            "options": [
+              "请问体育馆在哪里？",
+              "请问这里几点关门？",
+              "好的。请问文科类的书籍在哪里？"
+            ],
+            "answers": [
+              "好的。请问文科类的书籍在哪里？"
+            ]
+          },
+          {
+            "file": "theme-library-2-2.mp4",
+            "start": 694.3,
+            "part": 5,
+            "source": "intermediate",
+            "translation": "都在三楼，有语言学、文学、艺术等各类书籍。",
+            "explanation": "重播时留意「语言学」和「艺术」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "三楼"
+            ],
+            "options": [
+              "都在三楼，有语言学、文学、艺术等各类书籍。",
+              "都在一楼，有食品和饮料。",
+              "都在二楼，有衣服和鞋子。"
+            ],
+            "answers": [
+              "都在三楼，有语言学、文学、艺术等各类书籍。"
+            ]
+          },
+          {
+            "file": "library-01.mp4",
+            "start": 350.327,
+            "part": 5,
+            "options": [
+              "你只能到服务台排队购买。",
+              "你可以根据需要在网上查找。",
+              "你可以根据需要去商店预订。"
+            ],
+            "answers": [
+              "你可以根据需要在网上查找。"
+            ],
+            "translation": "你可以根据需要在网上查找。",
+            "explanation": "说话人建议根据自己的需要上网查找。",
+            "words": [
+              "网上",
+              "查找"
+            ],
+            "source": "intermediate",
+            "prompt": "这句手语表达什么意思？"
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "登记和归还",
+        "source": "intermediate",
+        "preparation": [
+          "登记",
+          "服务",
+          "假期",
+          "还"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-library-3-1.mp4",
+            "start": 709.5,
+            "part": 5,
+            "source": "intermediate",
+            "translation": "好的。借书在哪里登记？",
+            "explanation": "找出「哪里」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "登记"
+            ],
+            "options": [
+              "好的。借书在哪里登记？",
+              "借书在哪里付款？",
+              "借书需要等多久？"
+            ],
+            "answers": [
+              "好的。借书在哪里登记？"
+            ]
+          },
+          {
+            "file": "theme-library-3-2.mp4",
+            "start": 724.7,
+            "part": 5,
+            "source": "intermediate",
+            "translation": "进口图书在服务台登记。",
+            "explanation": "重播时留意「服务台」和「登记」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "服务"
+            ],
+            "options": [
+              "进口图书在门口机器上登记。",
+              "进口图书在服务台登记。",
+              "进口图书不用登记。"
+            ],
+            "answers": [
+              "进口图书在服务台登记。"
+            ]
+          },
+          {
+            "file": "theme-library-3-3.mp4",
+            "start": 730.3,
+            "part": 5,
+            "source": "intermediate",
+            "translation": "法定节假日可以还书吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "假期",
+              "还"
+            ],
+            "options": [
+              "法定节假日可以上课吗？",
+              "法定节假日可以住院吗？",
+              "法定节假日可以还书吗？"
+            ],
+            "answers": [
+              "法定节假日可以还书吗？"
+            ]
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-library-full.mp4",
+      "dialogueId": "library-card",
+      "title": "办借书证",
+      "durationLabel": "约 127 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "读者投诉图书馆附近的餐厅",
+        "读者办理借书证，了解借阅、找书和还书的方法",
+        "学生在商量明天考什么"
+      ],
+      "answer": "读者办理借书证，了解借阅、找书和还书的方法",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-library-overdue-full.mp4",
+        "dialogueId": "library-overdue",
+        "title": "逾期与查书",
+        "durationLabel": "约 104 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "家里有几口人",
+          "逾期与查书"
+        ],
+        "answer": "逾期与查书",
+        "explanation": "理解这一段时，留意「老师，我有一本书逾期了，请问怎么办」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-library-campus-study-full.mp4",
+        "dialogueId": "library-campus-study",
+        "title": "问路去图书馆",
+        "durationLabel": "约 59 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "问路去图书馆",
+          "初次见面",
+          "家里有几口人"
+        ],
+        "answer": "问路去图书馆",
+        "explanation": "理解这一段时，留意「顺着这条路直走右转就到了」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "deaf-culture",
+    "mainUnitId": "theme-deaf-culture",
+    "order": -91,
+    "title": "手语与聋人文化",
+    "description": "学习认识手语使用者、慢慢练习和复习、了解交流文化。",
+    "coveredScenes": [
+      "deaf-culture"
+    ],
+    "coveredDialogues": [
+      "deaf-culture-practice",
+      "deaf-culture-interpreter"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "认识手语使用者",
+        "source": "zheng",
+        "preparation": [
+          "聋人",
+          "手语",
+          "意思",
+          "懂"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-deaf-culture-1-1.mp4",
+            "start": 87.867,
+            "part": 30,
+            "source": "zheng",
+            "translation": "你好！你是聋人吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "聋人"
+            ],
+            "options": [
+              "你好！你是老师吗？",
+              "你好！你是学生吗？",
+              "你好！你是聋人吗？"
+            ],
+            "answers": [
+              "你好！你是聋人吗？"
+            ]
+          },
+          {
+            "file": "theme-deaf-culture-1-2.mp4",
+            "start": 96.467,
+            "part": 30,
+            "source": "zheng",
+            "translation": "哎，你这个手势是什么意思？",
+            "explanation": "找出「什么」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "手势",
+              "意思"
+            ],
+            "options": [
+              "哎，你这个手势是什么意思？",
+              "你这个名字怎么写？",
+              "你这件衣服在哪里买的？"
+            ],
+            "answers": [
+              "哎，你这个手势是什么意思？"
+            ]
+          },
+          {
+            "file": "theme-deaf-culture-1-3.mp4",
+            "start": 0.0,
+            "part": 30,
+            "source": "zheng",
+            "translation": "他打手语你能看懂吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "手语"
+            ],
+            "options": [
+              "他说的话你能听见吗？",
+              "他打手语你能看懂吗？",
+              "他写的字你能认出来吗？"
+            ],
+            "answers": [
+              "他打手语你能看懂吗？"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "慢慢练习和复习",
+        "source": "zheng",
+        "preparation": [
+          "着急",
+          "慢慢",
+          "练习",
+          "复习"
+        ],
+        "wordNotes": {
+          "慢慢": {
+            "lookup": "慢"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-deaf-culture-2-1.mp4",
+            "start": 11.3,
+            "part": 30,
+            "source": "zheng",
+            "translation": "没关系的，你不要着急，慢慢来。",
+            "explanation": "重播时注意动作之间的停顿，把整句话连起来理解。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "着急",
+              "慢慢"
+            ],
+            "options": [
+              "没关系的，你不要着急，慢慢来。",
+              "你要着急，赶快学完。",
+              "没关系，今天就不用学了。"
+            ],
+            "answers": [
+              "没关系的，你不要着急，慢慢来。"
+            ]
+          },
+          {
+            "file": "theme-deaf-culture-2-2.mp4",
+            "start": 21.067,
+            "part": 30,
+            "source": "zheng",
+            "translation": "很正常，慢慢来，你跟我在一起就打手语，多多练习。",
+            "explanation": "对照下方的词汇图示，找出「练习」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "练习"
+            ],
+            "options": [
+              "很正常，你自己看书就行，不用交流。",
+              "很正常，慢慢来，你跟我在一起就打手语，多多练习。",
+              "很正常，你先去工作，周末再学。"
+            ],
+            "answers": [
+              "很正常，慢慢来，你跟我在一起就打手语，多多练习。"
+            ]
+          },
+          {
+            "file": "deaf-culture-01.mp4",
+            "start": 26.45,
+            "part": 30,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "学过的手语可以不再复习。",
+              "不会的手语就先放弃，不用问。",
+              "还有，学过的手语也要经常复习，如果有不会的，你就问我。"
+            ],
+            "answers": [
+              "还有，学过的手语也要经常复习，如果有不会的，你就问我。"
+            ],
+            "translation": "还有，学过的手语也要经常复习，如果有不会的，你就问我。",
+            "explanation": "说话人建议经常复习，也愿意回答对方的问题。",
+            "words": [
+              "复习"
+            ],
+            "source": "zheng"
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "了解交流文化",
+        "source": "zheng",
+        "preparation": [
+          "文化",
+          "欢迎",
+          "鼓励",
+          "信心"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-deaf-culture-3-1.mp4",
+            "start": 51.8,
+            "part": 30,
+            "source": "zheng",
+            "translation": "世界各地的聋人都用舞动双手来表示欢迎。",
+            "explanation": "重播时留意「双手」和「欢迎」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "欢迎"
+            ],
+            "options": [
+              "世界各地都用跺脚表示欢迎。",
+              "世界各地的聋人都用舞动双手来表示欢迎。",
+              "只有当地人用挥手表示告别。"
+            ],
+            "answers": [
+              "世界各地的聋人都用舞动双手来表示欢迎。"
+            ]
+          },
+          {
+            "file": "theme-deaf-culture-3-2.mp4",
+            "start": 68.7,
+            "part": 30,
+            "source": "zheng",
+            "translation": "谢谢你的鼓励，我有信心！",
+            "explanation": "留意说话人如何道谢或回应感谢，以及双方的视线。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "鼓励",
+              "信心"
+            ],
+            "options": [
+              "谢谢你的提醒，我决定放弃。",
+              "谢谢你的礼物，我很喜欢。",
+              "谢谢你的鼓励，我有信心！"
+            ],
+            "answers": [
+              "谢谢你的鼓励，我有信心！"
+            ]
+          },
+          {
+            "file": "deaf-culture-02.mp4",
+            "start": 60.45,
+            "part": 30,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "一方面要学好手语，另一方面还要了解聋人的文化。",
+              "只要背熟词语，就不用了解文化。",
+              "除了学手语，还要了解天气。"
+            ],
+            "answers": [
+              "一方面要学好手语，另一方面还要了解聋人的文化。"
+            ],
+            "translation": "一方面要学好手语，另一方面还要了解聋人的文化。",
+            "explanation": "说话人把学习手语与了解聋人文化并列起来。",
+            "words": [
+              "文化"
+            ],
+            "source": "zheng"
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-deaf-culture-full.mp4",
+      "dialogueId": "deaf-culture-practice",
+      "title": "学手语与舞掌",
+      "durationLabel": "约 74 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "两个人在讨论一场足球比赛",
+        "两个人在办理银行卡",
+        "两个人聊怎样练习手语，以及聋人的文化和交流方式"
+      ],
+      "answer": "两个人聊怎样练习手语，以及聋人的文化和交流方式",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-deaf-culture-interpreter-full.mp4",
+        "dialogueId": "deaf-culture-interpreter",
+        "title": "上海手语与翻译",
+        "durationLabel": "约 70 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "上海手语与翻译",
+          "初次见面",
+          "家里有几口人"
+        ],
+        "answer": "上海手语与翻译",
+        "explanation": "理解这一段时，留意「你好！你是聋人吗」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "directions",
+    "mainUnitId": "theme-directions",
+    "order": -90,
+    "title": "出行与问路",
+    "description": "学习找地铁站和方向、坐公交车回家、换乘与路口转向。",
+    "coveredScenes": [
+      "directions",
+      "street-directions"
+    ],
+    "coveredDialogues": [
+      "directions-subway",
+      "directions-school-bus",
+      "street-directions-park"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "找地铁站和方向",
+        "source": "basic",
+        "preparation": [
+          "地铁",
+          "车站",
+          "哪里",
+          "一直",
+          "走"
+        ],
+        "wordNotes": {
+          "往前": {
+            "meaning": "朝正前方。",
+            "related": [
+              "前面",
+              "走"
+            ]
+          },
+          "地铁站": {
+            "meaning": "乘坐和换乘地铁的车站。",
+            "related": [
+              "地铁",
+              "车站"
+            ]
+          }
+        },
+        "questions": [
+          {
+            "file": "directions-02.mp4",
+            "start": 147.693,
+            "part": 7,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "地铁站在哪？",
+              "公交车什么时候来？",
+              "火车票在哪里购买？"
+            ],
+            "answers": [
+              "地铁站在哪？"
+            ],
+            "translation": "地铁站在哪？",
+            "explanation": "说话人问的是地铁站的位置。",
+            "words": [
+              "地铁",
+              "车站",
+              "哪里"
+            ],
+            "source": "basic"
+          },
+          {
+            "file": "directions-01.mp4",
+            "start": 141.36,
+            "part": 7,
+            "options": [
+              "先向左转，再停下来。",
+              "一直往前走。",
+              "走回原来的地方。"
+            ],
+            "answers": [
+              "一直往前走。"
+            ],
+            "translation": "一直往前走。",
+            "explanation": "这是指路的一种说法，告诉对方继续往前。",
+            "words": [
+              "一直",
+              "走"
+            ],
+            "source": "basic",
+            "prompt": "这句手语表达什么意思？"
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "坐公交车回家",
+        "source": "basic",
+        "preparation": [
+          "公交车",
+          "学校",
+          "回家",
+          "小时"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-directions-2-1.mp4",
+            "start": 261.8,
+            "part": 7,
+            "source": "basic",
+            "translation": "你家离学校远吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "学校"
+            ],
+            "options": [
+              "你家里有几口人？",
+              "你家离学校远吗？",
+              "你们学校几点上课？"
+            ],
+            "answers": [
+              "你家离学校远吗？"
+            ]
+          },
+          {
+            "file": "theme-directions-2-2.mp4",
+            "start": 269.0,
+            "part": 7,
+            "source": "basic",
+            "translation": "你每天怎么回家？",
+            "explanation": "找出「怎么」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "回家"
+            ],
+            "options": [
+              "你每天几点吃饭？",
+              "你每天在哪里工作？",
+              "你每天怎么回家？"
+            ],
+            "answers": [
+              "你每天怎么回家？"
+            ]
+          },
+          {
+            "file": "theme-directions-2-3.mp4",
+            "start": 272.5,
+            "part": 7,
+            "source": "basic",
+            "translation": "乘55路公交车就可以到了。",
+            "explanation": "对照下方的词汇图示，找出「公交车」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "公交车"
+            ],
+            "options": [
+              "乘55路公交车就可以到了。",
+              "乘五十五号地铁就可以到了。",
+              "走五十五分钟就可以到了。"
+            ],
+            "answers": [
+              "乘55路公交车就可以到了。"
+            ]
+          },
+          {
+            "file": "theme-directions-2-4.mp4",
+            "start": 280.3,
+            "part": 7,
+            "source": "basic",
+            "translation": "差不多一个小时。",
+            "explanation": "对照下方的词汇图示，找出「小时」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "小时"
+            ],
+            "options": [
+              "差不多十分钟。",
+              "差不多一个小时。",
+              "差不多半天。"
+            ],
+            "answers": [
+              "差不多一个小时。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "换乘与路口转向",
+        "source": "basic",
+        "preparation": [
+          "换",
+          "路",
+          "右",
+          "分钟"
+        ],
+        "wordNotes": {
+          "路": {
+            "lookup": "道路"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-directions-3-1.mp4",
+            "start": 185.7,
+            "part": 7,
+            "source": "basic",
+            "translation": "先坐7号线，再换乘2号线。",
+            "explanation": "留意两个动作的顺序，先发生的动作先交代。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "换"
+            ],
+            "options": [
+              "先坐二号线，再换七号线。",
+              "一直坐七号线，不用换乘。",
+              "先坐7号线，再换乘2号线。"
+            ],
+            "answers": [
+              "先坐7号线，再换乘2号线。"
+            ]
+          },
+          {
+            "file": "theme-directions-3-2.mp4",
+            "start": 193.7,
+            "part": 7,
+            "source": "basic",
+            "translation": "从这里一直往前走，在第二个路口向右转，就能看到了。",
+            "explanation": "重播时留意「走」和「右转」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "路",
+              "右"
+            ],
+            "options": [
+              "从这里一直往前走，在第二个路口向右转，就能看到了。",
+              "从这里往回走，在第一个路口左转。",
+              "从这里向左转，在第三个路口停下。"
+            ],
+            "answers": [
+              "从这里一直往前走，在第二个路口向右转，就能看到了。"
+            ]
+          },
+          {
+            "file": "theme-directions-3-3.mp4",
+            "start": 203.9,
+            "part": 7,
+            "source": "basic",
+            "translation": "差不多10分钟。",
+            "explanation": "对照下方的词汇图示，找出「分钟」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "分钟"
+            ],
+            "options": [
+              "差不多一个小时。",
+              "差不多10分钟。",
+              "差不多三十分钟。"
+            ],
+            "answers": [
+              "差不多10分钟。"
+            ]
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-directions-full.mp4",
+      "dialogueId": "directions-subway",
+      "title": "去人民广场",
+      "durationLabel": "约 30 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "路人说明去广场的地铁线路、换乘和步行方向",
+        "路人介绍飞机的行李托运方法",
+        "朋友讨论去哪里购买衣服"
+      ],
+      "answer": "路人说明去广场的地铁线路、换乘和步行方向",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-directions-school-bus-full.mp4",
+        "dialogueId": "directions-school-bus",
+        "title": "坐公交回家",
+        "durationLabel": "约 26 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "坐公交回家",
+          "初次见面",
+          "家里有几口人"
+        ],
+        "answer": "坐公交回家",
+        "explanation": "理解这一段时，留意「你家离学校远吗」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-street-directions-park-full.mp4",
+        "dialogueId": "street-directions-park",
+        "title": "去中山公园",
+        "durationLabel": "约 62 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "去中山公园",
+          "家里有几口人"
+        ],
+        "answer": "去中山公园",
+        "explanation": "理解这一段时，留意「我第一次来武汉，不太熟悉，如果走过去需要多久呢」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "travel",
+    "mainUnitId": "theme-travel",
+    "order": -89,
+    "title": "旅游与游园",
+    "description": "学习聊旅游和照片、和谁一起去、在动物园游玩。",
+    "coveredScenes": [
+      "travel",
+      "park-visit"
+    ],
+    "coveredDialogues": [
+      "travel-hotel",
+      "travel-shanghai",
+      "park-visit-zoo",
+      "travel-guiyang-job",
+      "travel-beijing-day"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "聊旅游和照片",
+        "source": "basic",
+        "preparation": [
+          "旅游",
+          "喜欢",
+          "照片",
+          "漂亮"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-travel-1-1.mp4",
+            "start": 280.8,
+            "part": 10,
+            "source": "basic",
+            "translation": "你喜欢旅游吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "旅游",
+              "喜欢"
+            ],
+            "options": [
+              "你喜欢在家做饭吗？",
+              "你喜欢旅游吗？",
+              "你喜欢参加考试吗？"
+            ],
+            "answers": [
+              "你喜欢旅游吗？"
+            ]
+          },
+          {
+            "file": "theme-travel-1-2.mp4",
+            "start": 284.7,
+            "part": 10,
+            "source": "basic",
+            "translation": "很喜欢，我最近刚去了上海，给你看看照片。",
+            "explanation": "重播时留意「上海」和「照片」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "照片"
+            ],
+            "options": [
+              "很喜欢，我最近刚去北京，给你看看地图。",
+              "不喜欢，我最近一直在家，没有照片。",
+              "很喜欢，我最近刚去了上海，给你看看照片。"
+            ],
+            "answers": [
+              "很喜欢，我最近刚去了上海，给你看看照片。"
+            ]
+          },
+          {
+            "file": "theme-travel-1-3.mp4",
+            "start": 292.1,
+            "part": 10,
+            "source": "basic",
+            "translation": "好漂亮，我很想去。",
+            "explanation": "重播时注意动作之间的停顿，把整句话连起来理解。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "漂亮"
+            ],
+            "options": [
+              "好漂亮，我很想去。",
+              "太贵了，我不想买。",
+              "太远了，我已经去过。"
+            ],
+            "answers": [
+              "好漂亮，我很想去。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "和谁一起去",
+        "source": "basic",
+        "preparation": [
+          "自己",
+          "家",
+          "去",
+          "地方"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-travel-2-1.mp4",
+            "start": 296.1,
+            "part": 10,
+            "source": "basic",
+            "translation": "你自己去的吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "自己",
+              "去"
+            ],
+            "options": [
+              "你坐飞机去的吗？",
+              "你明天去吗？",
+              "你自己去的吗？"
+            ],
+            "answers": [
+              "你自己去的吗？"
+            ]
+          },
+          {
+            "file": "theme-travel-2-2.mp4",
+            "start": 298.1,
+            "part": 10,
+            "source": "basic",
+            "translation": "不是，和家人一起去的。",
+            "explanation": "留意开头的否定，后面的内容补充了实际情况。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "家"
+            ],
+            "options": [
+              "不是，和家人一起去的。",
+              "是的，我自己一个人去的。",
+              "不是，和老师一起去的。"
+            ],
+            "answers": [
+              "不是，和家人一起去的。"
+            ]
+          },
+          {
+            "file": "theme-travel-2-3.mp4",
+            "start": 307.0,
+            "part": 10,
+            "source": "basic",
+            "translation": "你还去过哪些地方？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "地方"
+            ],
+            "options": [
+              "你还吃过哪些菜？",
+              "你还去过哪些地方？",
+              "你还买过哪些书？"
+            ],
+            "answers": [
+              "你还去过哪些地方？"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "在动物园游玩",
+        "source": "zheng",
+        "preparation": [
+          "动物",
+          "熊猫",
+          "湖",
+          "船"
+        ],
+        "wordNotes": {
+          "老虎": {
+            "lookup": "虎"
+          },
+          "猴子": {
+            "lookup": "猴"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-travel-3-1.mp4",
+            "start": 17.333,
+            "part": 11,
+            "source": "zheng",
+            "translation": "都有些什么动物啊？",
+            "explanation": "找出「什么」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "动物"
+            ],
+            "options": [
+              "都有些什么动物啊？",
+              "都有些什么课程啊？",
+              "都有些什么礼物啊？"
+            ],
+            "answers": [
+              "都有些什么动物啊？"
+            ]
+          },
+          {
+            "file": "park-visit-01.mp4",
+            "start": 27.45,
+            "part": 11,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "我想你特别喜欢的应该是老虎吧？",
+              "我想你特别喜欢的应该是熊猫吧？",
+              "我想你特别喜欢的应该是猴子吧？"
+            ],
+            "answers": [
+              "我想你特别喜欢的应该是熊猫吧？"
+            ],
+            "translation": "我想你特别喜欢的应该是熊猫吧？",
+            "explanation": "说话人猜对方特别喜欢熊猫，并向对方确认。",
+            "words": [
+              "熊猫"
+            ],
+            "source": "zheng"
+          },
+          {
+            "file": "park-visit-02.mp4",
+            "start": 43.45,
+            "part": 11,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "还有很大的湖，我们在湖边跑步。",
+              "还有很大的山，我们到山上看书。",
+              "还有个很大的湖，我们在湖上划船。"
+            ],
+            "answers": [
+              "还有个很大的湖，我们在湖上划船。"
+            ],
+            "translation": "还有个很大的湖，我们在湖上划船。",
+            "explanation": "说话人介绍园内还有一个大湖，也说他们在湖上划了船。",
+            "words": [
+              "湖",
+              "船"
+            ],
+            "source": "zheng"
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-travel-full.mp4",
+      "dialogueId": "travel-shanghai",
+      "title": "上海旅行照片",
+      "durationLabel": "约 49 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "朋友在介绍上海的学校课程",
+        "朋友聊去上海旅游的经历、照片和同行的人",
+        "朋友在解释机场怎么托运行李"
+      ],
+      "answer": "朋友聊去上海旅游的经历、照片和同行的人",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-travel-hotel-full.mp4",
+        "dialogueId": "travel-hotel",
+        "title": "聊聊宾馆",
+        "durationLabel": "约 42 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "聊聊宾馆",
+          "初次见面",
+          "家里有几口人"
+        ],
+        "answer": "聊聊宾馆",
+        "explanation": "理解这一段时，留意「我很喜欢！这里干净、安全，还有WiFi」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-park-visit-zoo-full.mp4",
+        "dialogueId": "park-visit-zoo",
+        "title": "动物园和天气",
+        "durationLabel": "约 68 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "动物园和天气",
+          "家里有几口人"
+        ],
+        "answer": "动物园和天气",
+        "explanation": "理解这一段时，留意「还可以，我们玩了一整天，到天黑了才回家」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-travel-guiyang-job-full.mp4",
+        "dialogueId": "travel-guiyang-job",
+        "title": "去贵阳工作",
+        "durationLabel": "约 64 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "家里有几口人",
+          "去贵阳工作"
+        ],
+        "answer": "去贵阳工作",
+        "explanation": "理解这一段时，留意「已经定了，在贵阳」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-travel-beijing-day-full.mp4",
+        "dialogueId": "travel-beijing-day",
+        "title": "北京一日游",
+        "durationLabel": "约 70 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "家里有几口人",
+          "北京一日游"
+        ],
+        "answer": "北京一日游",
+        "explanation": "理解这一段时，留意「早上去天安门，然后去故宫，下午逛王府井大街，晚上吃北京烤鸭」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "hotel",
+    "mainUnitId": "theme-hotel",
+    "order": -88,
+    "title": "宾馆",
+    "description": "学习预订房间和入住、房卡和房间用品、早餐和旅游地图。",
+    "coveredScenes": [
+      "hotel"
+    ],
+    "coveredDialogues": [
+      "hotel-check-in",
+      "hotel-room-service"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "预订房间和入住",
+        "source": "intermediate",
+        "preparation": [
+          "房",
+          "预订",
+          "网上",
+          "身份证"
+        ],
+        "wordNotes": {
+          "预订": {
+            "lookup": "预约"
+          },
+          "网上": {
+            "lookup": "上网"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-hotel-1-1.mp4",
+            "start": 362.1,
+            "part": 4,
+            "source": "intermediate",
+            "translation": "是的，我在网上预订了一间房间。",
+            "explanation": "对照下方的词汇图示，找出「预订」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "房",
+              "预订",
+              "网上"
+            ],
+            "options": [
+              "我在门口买了两张机票。",
+              "我在网上取消了房间。",
+              "是的，我在网上预订了一间房间。"
+            ],
+            "answers": [
+              "是的，我在网上预订了一间房间。"
+            ]
+          },
+          {
+            "file": "theme-hotel-1-2.mp4",
+            "start": 366.9,
+            "part": 4,
+            "source": "intermediate",
+            "translation": "请提供您的身份证，我帮您查一下。",
+            "explanation": "对照下方的词汇图示，找出「身份证」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "身份证"
+            ],
+            "options": [
+              "请提供您的身份证，我帮您查一下。",
+              "请提供您的银行卡，我帮您付款。",
+              "请提供您的房卡，我帮您退房。"
+            ],
+            "answers": [
+              "请提供您的身份证，我帮您查一下。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "房卡和房间用品",
+        "source": "intermediate",
+        "preparation": [
+          "房",
+          "卡",
+          "毛巾",
+          "牙刷",
+          "牙膏"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-hotel-2-1.mp4",
+            "start": 402.7,
+            "part": 4,
+            "source": "intermediate",
+            "translation": "这是您的房卡和身份证，请拿好。",
+            "explanation": "对照下方的词汇图示，找出「房卡」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "房",
+              "卡"
+            ],
+            "options": [
+              "这是您的房卡和身份证，请拿好。",
+              "这是您的机票和护照，请拿好。",
+              "这是您的收据和零钱，请拿好。"
+            ],
+            "answers": [
+              "这是您的房卡和身份证，请拿好。"
+            ]
+          },
+          {
+            "file": "theme-hotel-2-2.mp4",
+            "start": 408.1,
+            "part": 4,
+            "source": "intermediate",
+            "translation": "房间里有毛巾，但不提供一次性牙刷和牙膏。",
+            "explanation": "重播时留意「毛巾」和「牙膏」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "毛巾",
+              "牙刷",
+              "牙膏"
+            ],
+            "options": [
+              "房间里没有毛巾，但提供牙刷牙膏。",
+              "房间里有毛巾，但不提供一次性牙刷和牙膏。",
+              "房间里有电视，但没有床。"
+            ],
+            "answers": [
+              "房间里有毛巾，但不提供一次性牙刷和牙膏。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "早餐和旅游地图",
+        "source": "intermediate",
+        "preparation": [
+          "早上",
+          "吃饭",
+          "时间",
+          "免费",
+          "地图"
+        ],
+        "wordNotes": {
+          "房间": {
+            "lookup": "房"
+          },
+          "两": {
+            "meaning": "表示数量二，例如两套。",
+            "related": [
+              "二"
+            ]
+          },
+          "洗漱用品": {
+            "meaning": "洗脸、刷牙时使用的东西。",
+            "related": [
+              "牙刷",
+              "毛巾"
+            ]
+          },
+          "早餐": {
+            "meaning": "早晨吃的一餐。",
+            "related": [
+              "饭"
+            ]
+          },
+          "房卡": {
+            "meaning": "宾馆用来开房门的卡，也可能用来核验住客身份。",
+            "related": [
+              "免费",
+              "开门"
+            ]
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-hotel-3-1.mp4",
+            "start": 463.1,
+            "part": 4,
+            "source": "intermediate",
+            "translation": "早餐是几点？",
+            "explanation": "找出「几点」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "早上",
+              "吃饭",
+              "时间"
+            ],
+            "options": [
+              "晚餐在哪里吃？",
+              "早餐是几点？",
+              "房间什么时候打扫？"
+            ],
+            "answers": [
+              "早餐是几点？"
+            ]
+          },
+          {
+            "file": "hotel-02.mp4",
+            "start": 304.327,
+            "part": 4,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "早餐需要凭身份证单独付费。",
+              "早餐只能在房间里自费吃。",
+              "早餐是6:00到10:30，凭房卡免费就餐。"
+            ],
+            "answers": [
+              "早餐是6:00到10:30，凭房卡免费就餐。"
+            ],
+            "translation": "早餐是6:00到10:30，凭房卡免费就餐。",
+            "explanation": "视频先交代早餐时间，再说明凭房卡可以免费就餐。",
+            "words": [
+              "免费"
+            ],
+            "source": "intermediate"
+          },
+          {
+            "file": "theme-hotel-3-3.mp4",
+            "start": 483.9,
+            "part": 4,
+            "source": "intermediate",
+            "translation": "这里有一份旅游地图，您可以看看。",
+            "explanation": "重播时留意「旅游」和「地图」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "地图"
+            ],
+            "options": [
+              "这里有一份旅游地图，您可以看看。",
+              "这里有一张菜单，您可以看看。",
+              "这里有一份考试通知，您可以看看。"
+            ],
+            "answers": [
+              "这里有一份旅游地图，您可以看看。"
+            ]
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-hotel-full.mp4",
+      "dialogueId": "hotel-check-in",
+      "title": "前台入住",
+      "durationLabel": "约 142 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "客人正在机场办理登机",
+        "客人正在图书馆申请借书证",
+        "客人在前台办理入住，询问房间用品和早餐"
+      ],
+      "answer": "客人在前台办理入住，询问房间用品和早餐",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-hotel-room-service-full.mp4",
+        "dialogueId": "hotel-room-service",
+        "title": "客房服务",
+        "durationLabel": "约 110 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "客房服务",
+          "家里有几口人"
+        ],
+        "answer": "客房服务",
+        "explanation": "理解这一段时，留意「现在方便打扫卫生吗」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "airport",
+    "mainUnitId": "theme-airport",
+    "order": -87,
+    "title": "机场",
+    "description": "学习机票和登机、行李和座位、哪些物品随身带。",
+    "coveredScenes": [
+      "airport"
+    ],
+    "coveredDialogues": [
+      "airport-check-in",
+      "airport-luggage"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "机票和登机",
+        "source": "intermediate",
+        "preparation": [
+          "飞机",
+          "票",
+          "网上",
+          "登机"
+        ],
+        "wordNotes": {
+          "网上": {
+            "lookup": "上网"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-airport-1-1.mp4",
+            "start": 328.7,
+            "part": 8,
+            "source": "intermediate",
+            "translation": "您好！我第一次坐飞机，请问我怎么办理登机？",
+            "explanation": "找出「怎么办」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "飞机",
+              "登机"
+            ],
+            "options": [
+              "您好！我第一次坐飞机，请问我怎么办理登机？",
+              "我第一次住宾馆，请问怎么退房？",
+              "我第一次坐地铁，请问怎么换乘？"
+            ],
+            "answers": [
+              "您好！我第一次坐飞机，请问我怎么办理登机？"
+            ]
+          },
+          {
+            "file": "theme-airport-1-2.mp4",
+            "start": 339.1,
+            "part": 8,
+            "source": "intermediate",
+            "translation": "您好！我看下您的机票。",
+            "explanation": "对照下方的词汇图示，找出「机票」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "飞机",
+              "票"
+            ],
+            "options": [
+              "您好！我看下您的借书证。",
+              "您好！我看下您的机票。",
+              "您好！我看下您的病历。"
+            ],
+            "answers": [
+              "您好！我看下您的机票。"
+            ]
+          },
+          {
+            "file": "theme-airport-1-3.mp4",
+            "start": 343.1,
+            "part": 8,
+            "source": "intermediate",
+            "translation": "这是我在网上买的机票。",
+            "explanation": "对照下方的词汇图示，找出「机票」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "网上",
+              "飞机",
+              "票"
+            ],
+            "options": [
+              "这是我在车站买的火车票。",
+              "这是我在学校办的学生证。",
+              "这是我在网上买的机票。"
+            ],
+            "answers": [
+              "这是我在网上买的机票。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "行李和座位",
+        "source": "intermediate",
+        "preparation": [
+          "行李",
+          "托运",
+          "走廊",
+          "窗口",
+          "坐"
+        ],
+        "wordNotes": {
+          "走廊": {
+            "lookup": "通道"
+          },
+          "值机柜台": {
+            "meaning": "机场办理乘机手续的柜台。",
+            "related": [
+              "登机",
+              "机场"
+            ]
+          },
+          "座位": {
+            "meaning": "供人坐的位置。",
+            "related": [
+              "坐",
+              "位置"
+            ]
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-airport-2-1.mp4",
+            "start": 361.3,
+            "part": 8,
+            "source": "intermediate",
+            "translation": "好的，我还需要托运行李。",
+            "explanation": "对照下方的词汇图示，找出「托运」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "行李",
+              "托运"
+            ],
+            "options": [
+              "我不需要行李，只要买票。",
+              "好的，我还需要托运行李。",
+              "我还需要寄出一封信。"
+            ],
+            "answers": [
+              "好的，我还需要托运行李。"
+            ]
+          },
+          {
+            "file": "airport-02.mp4",
+            "start": 282.66,
+            "part": 8,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "您喜欢上午还是下午的航班？",
+              "您需要单人间还是双人间？",
+              "您喜欢靠近走廊还是靠近窗口的座位？"
+            ],
+            "answers": [
+              "您喜欢靠近走廊还是靠近窗口的座位？"
+            ],
+            "translation": "您喜欢靠近走廊还是靠近窗口的座位？",
+            "explanation": "说话人让对方在靠走廊和靠窗的座位之间选择。",
+            "words": [
+              "走廊",
+              "窗口",
+              "坐"
+            ],
+            "source": "intermediate"
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "哪些物品随身带",
+        "source": "intermediate",
+        "preparation": [
+          "充电宝",
+          "行李",
+          "不能",
+          "带"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-airport-3-1.mp4",
+            "start": 407.9,
+            "part": 8,
+            "source": "intermediate",
+            "translation": "充电宝可以放进行李箱里吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "充电宝",
+              "行李"
+            ],
+            "options": [
+              "手机可以放进书包里吗？",
+              "行李箱可以带进餐厅吗？",
+              "充电宝可以放进行李箱里吗？"
+            ],
+            "answers": [
+              "充电宝可以放进行李箱里吗？"
+            ]
+          },
+          {
+            "file": "theme-airport-3-2.mp4",
+            "start": 413.9,
+            "part": 8,
+            "source": "intermediate",
+            "translation": "不行，不能托运，请随身携带。",
+            "explanation": "留意开头的否定，后面的内容补充了实际情况。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "不能",
+              "带"
+            ],
+            "options": [
+              "不行，不能托运，请随身携带。",
+              "可以托运，不用随身携带。",
+              "可以放在座位上，不用拿走。"
+            ],
+            "answers": [
+              "不行，不能托运，请随身携带。"
+            ]
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-airport-full.mp4",
+      "dialogueId": "airport-check-in",
+      "title": "值机与行李托运",
+      "durationLabel": "约 110 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "旅客询问登机、托运行李和随身携带物品的方法",
+        "旅客询问旅馆的房间和早餐",
+        "旅客向警察报告手机丢失"
+      ],
+      "answer": "旅客询问登机、托运行李和随身携带物品的方法",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-airport-luggage-full.mp4",
+        "dialogueId": "airport-luggage",
+        "title": "找行李和进市区",
+        "durationLabel": "约 77 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "家里有几口人",
+          "找行李和进市区"
+        ],
+        "answer": "找行李和进市区",
+        "explanation": "理解这一段时，留意「请到问询处联系一下工作人员」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "bank",
+    "mainUnitId": "theme-bank",
+    "order": -86,
+    "title": "银行",
+    "description": "学习补办银行卡、取号和排队、请工作人员帮助。",
+    "coveredScenes": [
+      "bank"
+    ],
+    "coveredDialogues": [
+      "bank-replacement",
+      "bank-new-card"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "补办银行卡",
+        "source": "intermediate",
+        "preparation": [
+          "银行卡",
+          "丢",
+          "卡",
+          "身份证"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-bank-1-1.mp4",
+            "start": 354.3,
+            "part": 2,
+            "source": "intermediate",
+            "translation": "我的银行卡丢了，我要补办可以吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "银行卡",
+              "丢",
+              "卡"
+            ],
+            "options": [
+              "我的机票丢了，可以退票吗？",
+              "我的银行卡丢了，我要补办可以吗？",
+              "我的银行卡到期了，可以取钱吗？"
+            ],
+            "answers": [
+              "我的银行卡丢了，我要补办可以吗？"
+            ]
+          },
+          {
+            "file": "theme-bank-1-2.mp4",
+            "start": 361.1,
+            "part": 2,
+            "source": "intermediate",
+            "translation": "请问您带身份证了吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "身份证"
+            ],
+            "options": [
+              "请问您带机票了吗？",
+              "请问您带房卡了吗？",
+              "请问您带身份证了吗？"
+            ],
+            "answers": [
+              "请问您带身份证了吗？"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "取号和排队",
+        "source": "intermediate",
+        "preparation": [
+          "取",
+          "排队",
+          "哪里",
+          "机器"
+        ],
+        "wordNotes": {
+          "补办": {
+            "meaning": "证件等遗失或损坏后，重新办理。",
+            "related": [
+              "丢",
+              "申请"
+            ]
+          },
+          "取号": {
+            "meaning": "从机器或柜台领取排队号码。",
+            "related": [
+              "排队",
+              "号码"
+            ]
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-bank-2-1.mp4",
+            "start": 367.3,
+            "part": 2,
+            "source": "intermediate",
+            "translation": "好的，请先取号排队。",
+            "explanation": "重播时留意「取号」和「排队」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "取",
+              "排队"
+            ],
+            "options": [
+              "好的，请直接到柜台付款。",
+              "好的，请先回家拿材料。",
+              "好的，请先取号排队。"
+            ],
+            "answers": [
+              "好的，请先取号排队。"
+            ]
+          },
+          {
+            "file": "theme-bank-2-2.mp4",
+            "start": 373.7,
+            "part": 2,
+            "source": "intermediate",
+            "translation": "请问在哪里取号？",
+            "explanation": "找出「哪里」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "哪里",
+              "取"
+            ],
+            "options": [
+              "请问在哪里取号？",
+              "请问什么时候下班？",
+              "请问在哪里买票？"
+            ],
+            "answers": [
+              "请问在哪里取号？"
+            ]
+          },
+          {
+            "file": "bank-02.mp4",
+            "start": 266.327,
+            "part": 2,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "在银行柜台上用银行卡付款。",
+              "在银行门口的机器上用身份证取号。",
+              "在银行门口用手机预约。"
+            ],
+            "answers": [
+              "在银行门口的机器上用身份证取号。"
+            ],
+            "translation": "在银行门口的机器上用身份证取号。",
+            "explanation": "这句同时说明取号地点和所需证件。机器在银行门口，要使用身份证。",
+            "words": [
+              "机器"
+            ],
+            "source": "intermediate"
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "请工作人员帮助",
+        "source": "intermediate",
+        "preparation": [
+          "帮",
+          "不知道",
+          "谢谢",
+          "业务"
+        ],
+        "wordNotes": {
+          "帮": {
+            "lookup": "帮助"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-bank-3-1.mp4",
+            "start": 348.7,
+            "part": 2,
+            "source": "intermediate",
+            "translation": "您好！您要办理什么业务？",
+            "explanation": "找出「什么」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "业务"
+            ],
+            "options": [
+              "您好！您要办理什么业务？",
+              "您好！您要买什么衣服？",
+              "您好！您要去哪个教室？"
+            ],
+            "answers": [
+              "您好！您要办理什么业务？"
+            ]
+          },
+          {
+            "file": "theme-bank-3-2.mp4",
+            "start": 387.3,
+            "part": 2,
+            "source": "intermediate",
+            "translation": "不好意思，我不知道怎么取号，可以帮我一下吗？",
+            "explanation": "找出「怎么」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "不知道",
+              "帮"
+            ],
+            "options": [
+              "不好意思，我忘了取钱，请等我一下。",
+              "不好意思，我不知道怎么取号，可以帮我一下吗？",
+              "不好意思，我已经取好号，不用帮忙。"
+            ],
+            "answers": [
+              "不好意思，我不知道怎么取号，可以帮我一下吗？"
+            ]
+          },
+          {
+            "file": "theme-bank-3-3.mp4",
+            "start": 407.2,
+            "part": 2,
+            "source": "intermediate",
+            "translation": "谢谢！",
+            "explanation": "留意说话人如何道谢或回应感谢，以及双方的视线。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "谢谢"
+            ],
+            "options": [
+              "对不起！",
+              "再见！",
+              "谢谢！"
+            ],
+            "answers": [
+              "谢谢！"
+            ]
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-bank-full.mp4",
+      "dialogueId": "bank-replacement",
+      "title": "补办银行卡",
+      "durationLabel": "约 60 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "顾客申请图书馆借书证",
+        "顾客补办丢失的银行卡，工作人员说明如何取号",
+        "顾客询问宾馆房卡怎么用"
+      ],
+      "answer": "顾客补办丢失的银行卡，工作人员说明如何取号",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-bank-new-card-full.mp4",
+        "dialogueId": "bank-new-card",
+        "title": "开卡与定期存款",
+        "durationLabel": "约 135 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "家里有几口人",
+          "开卡与定期存款"
+        ],
+        "answer": "开卡与定期存款",
+        "explanation": "理解这一段时，留意「请提供您的身份证，并填写这张申请表，用桌上的黑色笔填写」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "community",
+    "mainUnitId": "theme-community",
+    "order": -85,
+    "title": "社区办事",
+    "description": "学习说明要办的事、准备申请证件、填表并补齐材料。",
+    "coveredScenes": [
+      "community"
+    ],
+    "coveredDialogues": [
+      "community-subsidy",
+      "community-home-visit"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "说明要办的事",
+        "source": "intermediate",
+        "preparation": [
+          "申请",
+          "补贴",
+          "保险",
+          "中心"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-community-1-1.mp4",
+            "start": 384.3,
+            "part": 3,
+            "source": "intermediate",
+            "translation": "你好！请问这里是社保中心吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "保险",
+              "中心"
+            ],
+            "options": [
+              "请问这里是图书馆吗？",
+              "请问这里是派出所吗？",
+              "你好！请问这里是社保中心吗？"
+            ],
+            "answers": [
+              "你好！请问这里是社保中心吗？"
+            ]
+          },
+          {
+            "file": "theme-community-1-2.mp4",
+            "start": 394.9,
+            "part": 3,
+            "source": "intermediate",
+            "translation": "我想申请重度残疾人补贴。",
+            "explanation": "重播时留意「申请」和「补贴」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "申请",
+              "补贴"
+            ],
+            "options": [
+              "我想申请重度残疾人补贴。",
+              "我想申请一张借书证。",
+              "我想预订一间房间。"
+            ],
+            "answers": [
+              "我想申请重度残疾人补贴。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "准备申请证件",
+        "source": "intermediate",
+        "preparation": [
+          "残疾人",
+          "身份证",
+          "户口本",
+          "带"
+        ],
+        "wordNotes": {
+          "户口本": {
+            "lookup": "户口薄"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-community-2-1.mp4",
+            "start": 400.7,
+            "part": 3,
+            "source": "intermediate",
+            "translation": "请问您带残疾人证、身份证、户口本了吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "残疾人",
+              "身份证",
+              "户口本"
+            ],
+            "options": [
+              "请问您带残疾人证、身份证、户口本了吗？",
+              "请问您带银行卡和机票了吗？",
+              "请问您带房卡和收据了吗？"
+            ],
+            "answers": [
+              "请问您带残疾人证、身份证、户口本了吗？"
+            ]
+          },
+          {
+            "file": "theme-community-2-2.mp4",
+            "start": 408.7,
+            "part": 3,
+            "source": "intermediate",
+            "translation": "带了，这些是我的各种证件。",
+            "explanation": "对照下方的词汇图示，找出「证件」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "带"
+            ],
+            "options": [
+              "没带，我需要回家找一下。",
+              "带了，这些是我的各种证件。",
+              "带了，这些是我的旅游照片。"
+            ],
+            "answers": [
+              "带了，这些是我的各种证件。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "填表并补齐材料",
+        "source": "intermediate",
+        "preparation": [
+          "填",
+          "表",
+          "银行卡",
+          "忘记"
+        ],
+        "wordNotes": {
+          "表": {
+            "lookup": "表格"
+          },
+          "工作人员": {
+            "meaning": "在相关单位负责办事的人员。",
+            "related": [
+              "工作"
+            ]
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-community-3-1.mp4",
+            "start": 435.1,
+            "part": 3,
+            "source": "intermediate",
+            "translation": "您先填写这张申请表。",
+            "explanation": "对照下方的词汇图示，找出「申请表」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "填",
+              "表"
+            ],
+            "options": [
+              "您先在这里排队取号。",
+              "您先填写这张申请表。",
+              "您先去楼下交费取药。"
+            ],
+            "answers": [
+              "您先填写这张申请表。"
+            ]
+          },
+          {
+            "file": "community-01.mp4",
+            "start": 317.327,
+            "part": 3,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "这项申请还需要提供您的机票。",
+              "这项申请还需要提供您的房卡。",
+              "这项申请还需要提供您的银行卡。"
+            ],
+            "answers": [
+              "这项申请还需要提供您的银行卡。"
+            ],
+            "translation": "这项申请还需要提供您的银行卡。",
+            "explanation": "说话人补充说明申请材料里还需要一张银行卡。",
+            "words": [
+              "银行卡"
+            ],
+            "source": "intermediate"
+          },
+          {
+            "file": "theme-community-3-3.mp4",
+            "start": 453.3,
+            "part": 3,
+            "source": "intermediate",
+            "translation": "抱歉！我忘记带银行卡了。",
+            "explanation": "重播时留意「抱歉」和「银行卡」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "忘记",
+              "银行卡"
+            ],
+            "options": [
+              "抱歉！我忘记带银行卡了。",
+              "抱歉，我的银行卡已经丢了。",
+              "没关系，我已经带了银行卡。"
+            ],
+            "answers": [
+              "抱歉！我忘记带银行卡了。"
+            ]
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-community-full.mp4",
+      "dialogueId": "community-subsidy",
+      "title": "申请补贴",
+      "durationLabel": "约 89 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "居民咨询公交车换乘",
+        "居民咨询运动场地的价格",
+        "居民咨询补贴申请，工作人员说明证件和表格要求"
+      ],
+      "answer": "居民咨询补贴申请，工作人员说明证件和表格要求",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-community-home-visit-full.mp4",
+        "dialogueId": "community-home-visit",
+        "title": "社工上门走访",
+        "durationLabel": "约 101 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "社工上门走访",
+          "初次见面",
+          "家里有几口人"
+        ],
+        "answer": "社工上门走访",
+        "explanation": "理解这一段时，留意「今天我们来主要想了解您的家庭生活情况」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "sports-hall",
+    "mainUnitId": "theme-sports-hall",
+    "order": -84,
+    "title": "体育馆",
+    "description": "学习看篮球比赛、租用羽毛球场、预订和收费。",
+    "coveredScenes": [
+      "sports-hall"
+    ],
+    "coveredDialogues": [
+      "sports-hall-game",
+      "sports-hall-booking"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "看篮球比赛",
+        "source": "intermediate",
+        "preparation": [
+          "篮球",
+          "比赛",
+          "精彩",
+          "队伍"
+        ],
+        "wordNotes": {
+          "预订": {
+            "meaning": "提前订下场地、房间等。",
+            "related": [
+              "预约",
+              "场地"
+            ]
+          }
+        },
+        "questions": [
+          {
+            "file": "sports-hall-01.mp4",
+            "start": 279.993,
+            "part": 6,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "这场篮球比赛太精彩了！双方都是高水平的队伍。",
+              "这场足球比赛很无聊，双方水平不高。",
+              "这场游泳比赛结束了，我们可以回家。"
+            ],
+            "answers": [
+              "这场篮球比赛太精彩了！双方都是高水平的队伍。"
+            ],
+            "translation": "这场篮球比赛太精彩了！双方都是高水平的队伍。",
+            "explanation": "说话人称赞篮球比赛很精彩，也夸了双方队伍的水平。",
+            "words": [
+              "篮球",
+              "比赛",
+              "精彩",
+              "队伍"
+            ],
+            "source": "intermediate"
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "租用羽毛球场",
+        "source": "intermediate",
+        "preparation": [
+          "羽毛球",
+          "场地",
+          "会员",
+          "使用"
+        ],
+        "wordNotes": {
+          "使用": {
+            "lookup": "用"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-sports-hall-2-1.mp4",
+            "start": 624.7,
+            "part": 6,
+            "source": "intermediate",
+            "translation": "我想租1号羽毛球场地。",
+            "explanation": "重播时留意「羽毛球」和「场地」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "羽毛球",
+              "场地"
+            ],
+            "options": [
+              "我想租一间会议室。",
+              "我想租1号羽毛球场地。",
+              "我想买一个篮球。"
+            ],
+            "answers": [
+              "我想租1号羽毛球场地。"
+            ]
+          },
+          {
+            "file": "theme-sports-hall-2-2.mp4",
+            "start": 630.5,
+            "part": 6,
+            "source": "intermediate",
+            "translation": "请问您是这里的会员吗？什么时候使用？",
+            "explanation": "找出「什么时候」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "会员",
+              "使用"
+            ],
+            "options": [
+              "请问您是老师吗？在哪里上课？",
+              "请问您是医生吗？什么时候坐诊？",
+              "请问您是这里的会员吗？什么时候使用？"
+            ],
+            "answers": [
+              "请问您是这里的会员吗？什么时候使用？"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "预订和收费",
+        "source": "intermediate",
+        "preparation": [
+          "预订",
+          "大",
+          "小",
+          "小时",
+          "押金"
+        ],
+        "wordNotes": {
+          "预订": {
+            "lookup": "预约"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-sports-hall-3-1.mp4",
+            "start": 661.1,
+            "part": 6,
+            "source": "intermediate",
+            "translation": "帮您预订2号场地可以吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "预订"
+            ],
+            "options": [
+              "帮您取消二号场地可以吗？",
+              "帮您预订二楼的房间可以吗？",
+              "帮您预订2号场地可以吗？"
+            ],
+            "answers": [
+              "帮您预订2号场地可以吗？"
+            ]
+          },
+          {
+            "file": "theme-sports-hall-3-2.mp4",
+            "start": 665.7,
+            "part": 6,
+            "source": "intermediate",
+            "translation": "两个场地大小一样吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "大",
+              "小"
+            ],
+            "options": [
+              "两个场地大小一样吗？",
+              "两个场地价格一样吗？",
+              "两个场地时间一样吗？"
+            ],
+            "answers": [
+              "两个场地大小一样吗？"
+            ]
+          },
+          {
+            "file": "theme-sports-hall-3-3.mp4",
+            "start": 687.3,
+            "part": 6,
+            "source": "intermediate",
+            "translation": "每小时50元，押金100元。",
+            "explanation": "对照下方的词汇图示，找出「押金」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "小时",
+              "押金"
+            ],
+            "options": [
+              "每小时一百元，不收押金。",
+              "每小时50元，押金100元。",
+              "每人五十元，门票一百元。"
+            ],
+            "answers": [
+              "每小时50元，押金100元。"
+            ]
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-sports-hall-full.mp4",
+      "dialogueId": "sports-hall-booking",
+      "title": "预订羽毛球场",
+      "durationLabel": "约 83 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "顾客预约羽毛球场地，询问时间、大小和收费",
+        "顾客在商店退换运动衣服",
+        "顾客在医院询问治疗方式"
+      ],
+      "answer": "顾客预约羽毛球场地，询问时间、大小和收费",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-sports-hall-game-full.mp4",
+        "dialogueId": "sports-hall-game",
+        "title": "看篮球半决赛",
+        "durationLabel": "约 120 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "看篮球半决赛",
+          "初次见面",
+          "家里有几口人"
+        ],
+        "answer": "看篮球半决赛",
+        "explanation": "理解这一段时，留意「竞争太激烈了，这可是四进二的半决赛」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "police",
+    "mainUnitId": "theme-police",
+    "order": -83,
+    "title": "公安求助",
+    "description": "学习说明报警原因、回忆乘车过程、留下联系方式。",
+    "coveredScenes": [
+      "police"
+    ],
+    "coveredDialogues": [
+      "police-temporary-id",
+      "police-lost-phone"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "说明报警原因",
+        "source": "intermediate",
+        "preparation": [
+          "警察",
+          "报警",
+          "手机",
+          "偷"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-police-1-1.mp4",
+            "start": 595.7,
+            "part": 7,
+            "source": "intermediate",
+            "translation": "警察同志，我要报警。我的手机被偷了！",
+            "explanation": "重播时留意「报警」和「手机」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "警察",
+              "报警",
+              "手机",
+              "偷"
+            ],
+            "options": [
+              "医生，我要看病，我头很痛！",
+              "警察同志，我要报警。我的手机被偷了！",
+              "师傅，我要修手机，它坏了！"
+            ],
+            "answers": [
+              "警察同志，我要报警。我的手机被偷了！"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "回忆乘车过程",
+        "source": "intermediate",
+        "preparation": [
+          "地铁",
+          "楼梯",
+          "电梯",
+          "周围"
+        ],
+        "wordNotes": {
+          "周围": {
+            "lookup": "周 围"
+          },
+          "换乘": {
+            "meaning": "从一条线路或一种交通工具换到另一条线路或另一种交通工具。",
+            "related": [
+              "换",
+              "地铁"
+            ]
+          }
+        },
+        "questions": [
+          {
+            "file": "police-01.mp4",
+            "start": 331.993,
+            "part": 7,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "我在商店买衣服时发现手机不见了。",
+              "我在家里吃饭时发现钱包不见了。",
+              "刚才我从地铁7号线换乘2号线的途中发现手机不见了。"
+            ],
+            "answers": [
+              "刚才我从地铁7号线换乘2号线的途中发现手机不见了。"
+            ],
+            "translation": "刚才我从地铁7号线换乘2号线的途中发现手机不见了。",
+            "explanation": "说话人回忆发现手机遗失的时间和地点，当时正在地铁换乘途中。",
+            "words": [
+              "地铁"
+            ],
+            "source": "intermediate"
+          },
+          {
+            "file": "theme-police-2-2.mp4",
+            "start": 628.1,
+            "part": 7,
+            "source": "intermediate",
+            "translation": "您换乘时走的是楼梯还是电梯？周围有什么可疑的人吗？",
+            "explanation": "留意说话人给出的两个选择，以及最后的提问表情。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "楼梯",
+              "电梯",
+              "周围"
+            ],
+            "options": [
+              "您换乘时走的是楼梯还是电梯？周围有什么可疑的人吗？",
+              "您坐的是公交还是出租车？周围有什么商店？",
+              "您走的是哪条马路？附近有没有学校？"
+            ],
+            "answers": [
+              "您换乘时走的是楼梯还是电梯？周围有什么可疑的人吗？"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "留下联系方式",
+        "source": "intermediate",
+        "preparation": [
+          "朋友",
+          "联系",
+          "结果",
+          "放心"
+        ],
+        "wordNotes": {
+          "换乘": {
+            "meaning": "从一条线路或一种交通工具换到另一条线路或另一种交通工具。",
+            "related": [
+              "换",
+              "地铁"
+            ]
+          }
+        },
+        "questions": [
+          {
+            "file": "police-02.mp4",
+            "start": 373.66,
+            "part": 7,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "这是我朋友的手机号，有结果麻烦您立刻联系我。",
+              "这是我的银行卡号，有事请联系银行。",
+              "这是我老师的地址，请把书寄给他。"
+            ],
+            "answers": [
+              "这是我朋友的手机号，有结果麻烦您立刻联系我。"
+            ],
+            "translation": "这是我朋友的手机号，有结果麻烦您立刻联系我。",
+            "explanation": "说话人留下联系电话，请对方一有结果就联系。",
+            "words": [
+              "朋友",
+              "联系",
+              "结果"
+            ],
+            "source": "intermediate"
+          },
+          {
+            "file": "theme-police-3-2.mp4",
+            "start": 703.4,
+            "part": 7,
+            "source": "intermediate",
+            "translation": "好的，请放心。",
+            "explanation": "对照下方的词汇图示，找出「放心」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "放心"
+            ],
+            "options": [
+              "好的，请马上离开。",
+              "好的，请放心。",
+              "不行，请明天再来。"
+            ],
+            "answers": [
+              "好的，请放心。"
+            ]
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-police-full.mp4",
+      "dialogueId": "police-lost-phone",
+      "title": "手机丢失报警",
+      "durationLabel": "约 119 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "旅客向机场工作人员托运行李",
+        "失主向警察报告手机被偷，并留下联系方式",
+        "顾客要求商店给手机退款"
+      ],
+      "answer": "失主向警察报告手机被偷，并留下联系方式",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-police-temporary-id-full.mp4",
+        "dialogueId": "police-temporary-id",
+        "title": "补办临时身份证",
+        "durationLabel": "约 84 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "补办临时身份证",
+          "家里有几口人"
+        ],
+        "answer": "补办临时身份证",
+        "explanation": "理解这一段时，留意「警察同志，我的身份证丢了，现在着急回北京，帮我补办一张身份证可以吗」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "shopping",
+    "mainUnitId": "theme-shopping",
+    "order": -82,
+    "title": "购物与售后",
+    "description": "学习挑选和试穿衣服、买电脑和问价格、办理退货和退款、调货和寄送。",
+    "coveredScenes": [
+      "shopping",
+      "store-service"
+    ],
+    "coveredDialogues": [
+      "store-service-return",
+      "store-service-laptop",
+      "shopping-clothes",
+      "shopping-computer",
+      "shopping-watermelon"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "挑选和试穿衣服",
+        "source": "basic",
+        "preparation": [
+          "衣服",
+          "穿",
+          "紧",
+          "大"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-shopping-1-1.mp4",
+            "start": 151.65,
+            "part": 8,
+            "source": "basic",
+            "translation": "我想看下那件衣服，可以试穿吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "衣服",
+              "穿"
+            ],
+            "options": [
+              "我想看下那本书，可以借吗？",
+              "我想买那件衣服，不能试穿吗？",
+              "我想看下那件衣服，可以试穿吗？"
+            ],
+            "answers": [
+              "我想看下那件衣服，可以试穿吗？"
+            ]
+          },
+          {
+            "file": "theme-shopping-1-2.mp4",
+            "start": 158.1,
+            "part": 8,
+            "source": "basic",
+            "translation": "这件太紧了，有大一点的吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "紧"
+            ],
+            "options": [
+              "这件太紧了，有大一点的吗？",
+              "这件太大了，有小一点的吗？",
+              "这件很便宜，还有别的颜色吗？"
+            ],
+            "answers": [
+              "这件太紧了，有大一点的吗？"
+            ]
+          },
+          {
+            "file": "theme-shopping-1-3.mp4",
+            "start": 164.1,
+            "part": 8,
+            "source": "basic",
+            "translation": "有，这件是大号。",
+            "explanation": "对照下方的词汇图示，找出「大号」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "大"
+            ],
+            "options": [
+              "有，这件是小号。",
+              "有，这件是大号。",
+              "没有，只有这一件。"
+            ],
+            "answers": [
+              "有，这件是大号。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "买电脑和问价格",
+        "source": "basic",
+        "preparation": [
+          "电脑",
+          "买",
+          "多少",
+          "贵"
+        ],
+        "wordNotes": {
+          "电脑": {
+            "lookup": "计算机"
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-shopping-2-1.mp4",
+            "start": 252.0,
+            "part": 8,
+            "source": "basic",
+            "translation": "我想买台电脑。",
+            "explanation": "对照下方的词汇图示，找出「电脑」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "电脑",
+              "买"
+            ],
+            "options": [
+              "我想买台电脑。",
+              "我想借一本书。",
+              "我想修一台电视。"
+            ],
+            "answers": [
+              "我想买台电脑。"
+            ]
+          },
+          {
+            "file": "theme-shopping-2-2.mp4",
+            "start": 266.1,
+            "part": 8,
+            "source": "basic",
+            "translation": "多少钱？",
+            "explanation": "找出「多少钱」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "多少"
+            ],
+            "options": [
+              "什么时候？",
+              "多少钱？",
+              "在哪里？"
+            ],
+            "answers": [
+              "多少钱？"
+            ]
+          },
+          {
+            "file": "theme-shopping-2-3.mp4",
+            "start": 271.1,
+            "part": 8,
+            "source": "basic",
+            "translation": "太贵了，我再看看吧。",
+            "explanation": "重播时留意「贵」和「看」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "贵"
+            ],
+            "options": [
+              "很便宜，我马上买。",
+              "质量很好，我就要这台。",
+              "太贵了，我再看看吧。"
+            ],
+            "answers": [
+              "太贵了，我再看看吧。"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "办理退货和退款",
+        "source": "intermediate",
+        "preparation": [
+          "退",
+          "签字",
+          "钱",
+          "分钟"
+        ],
+        "wordNotes": {
+          "寄": {
+            "meaning": "通过邮递或快递把物品送给对方。",
+            "related": [
+              "送",
+              "寄信"
+            ]
+          },
+          "付费": {
+            "meaning": "付钱来支付一项费用。",
+            "related": [
+              "付",
+              "钱"
+            ]
+          },
+          "退货": {
+            "meaning": "把已购商品退回。",
+            "related": [
+              "退",
+              "商店"
+            ]
+          },
+          "五分钟": {
+            "meaning": "数字五加上时间单位分钟，表示要等的时长。",
+            "related": [
+              "五",
+              "分钟"
+            ]
+          },
+          "退款": {
+            "meaning": "把已付的款退还给对方。",
+            "related": [
+              "退",
+              "钱"
+            ]
+          }
+        },
+        "questions": [
+          {
+            "file": "theme-shopping-3-1.mp4",
+            "start": 442.9,
+            "part": 9,
+            "source": "intermediate",
+            "translation": "太麻烦了！我想退货可以吗？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "退"
+            ],
+            "options": [
+              "太麻烦了，我想换一家店买。",
+              "太麻烦了！我想退货可以吗？",
+              "太麻烦了，我想取消预约。"
+            ],
+            "answers": [
+              "太麻烦了！我想退货可以吗？"
+            ]
+          },
+          {
+            "file": "theme-shopping-3-2.mp4",
+            "start": 448.5,
+            "part": 9,
+            "source": "intermediate",
+            "translation": "可以的。现在就可以给您办理。请您在退货单上签一下。",
+            "explanation": "对照下方的词汇图示，找出「退货」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "签字"
+            ],
+            "options": [
+              "可以的，请回家等通知，不用填单。",
+              "不可以，您已经不能办理退货。",
+              "可以的。现在就可以给您办理。请您在退货单上签一下。"
+            ],
+            "answers": [
+              "可以的。现在就可以给您办理。请您在退货单上签一下。"
+            ]
+          },
+          {
+            "file": "store-service-02.mp4",
+            "start": 311.993,
+            "part": 9,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "退货手续已经办理完成，您在5分钟内就能收到退款。",
+              "退款手续还没办，五天后再来。",
+              "退货手续已经完成，但不能退钱。"
+            ],
+            "answers": [
+              "退货手续已经办理完成，您在5分钟内就能收到退款。"
+            ],
+            "translation": "退货手续已经办理完成，您在5分钟内就能收到退款。",
+            "explanation": "退货手续已经办完，接下来五分钟内可以收到退款。",
+            "words": [
+              "退",
+              "钱",
+              "分钟"
+            ],
+            "source": "intermediate"
+          }
+        ]
+      },
+      {
+        "id": "unit-4",
+        "title": "调货和寄送",
+        "source": "intermediate",
+        "preparation": [
+          "寄信",
+          "自己",
+          "钱",
+          "时间"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-shopping-4-1.mp4",
+            "start": 423.9,
+            "part": 9,
+            "source": "intermediate",
+            "translation": "大概需要多久？",
+            "explanation": "找出「多久」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "时间"
+            ],
+            "options": [
+              "大概需要多少钱？",
+              "大概需要多少人？",
+              "大概需要多久？"
+            ],
+            "answers": [
+              "大概需要多久？"
+            ]
+          },
+          {
+            "file": "theme-shopping-4-2.mp4",
+            "start": 429.1,
+            "part": 9,
+            "source": "intermediate",
+            "translation": "等货到了再来换，还是你们寄给我？",
+            "explanation": "留意说话人给出的两个选择，以及最后的提问表情。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "寄信"
+            ],
+            "options": [
+              "等货到了再来换，还是你们寄给我？",
+              "等货到了我再来买，还是去别处买？",
+              "等货到了先退款，还是先换颜色？"
+            ],
+            "answers": [
+              "等货到了再来换，还是你们寄给我？"
+            ]
+          },
+          {
+            "file": "theme-shopping-4-3.mp4",
+            "start": 435.9,
+            "part": 9,
+            "source": "intermediate",
+            "translation": "都可以。如果寄给您，需要您自己承担运费，可以吗？",
+            "explanation": "先提出条件，再说条件成立时会怎么做。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "自己",
+              "钱"
+            ],
+            "options": [
+              "如果寄给您，商店承担全部运费。",
+              "都可以。如果寄给您，需要您自己承担运费，可以吗？",
+              "如果寄给您，需要您到店里取。"
+            ],
+            "answers": [
+              "都可以。如果寄给您，需要您自己承担运费，可以吗？"
+            ]
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-shopping-full.mp4",
+      "dialogueId": "shopping-clothes",
+      "title": "试穿衣服",
+      "durationLabel": "约 39 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "顾客向警察报告衣服丢失",
+        "顾客在宾馆询问早餐",
+        "顾客试穿衣服、询问价格并讨论付款"
+      ],
+      "answer": "顾客试穿衣服、询问价格并讨论付款",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-store-service-return-full.mp4",
+        "dialogueId": "store-service-return",
+        "title": "换码和退款",
+        "durationLabel": "约 106 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "换码和退款",
+          "初次见面",
+          "家里有几口人"
+        ],
+        "answer": "换码和退款",
+        "explanation": "理解这一段时，留意「她试了一下发现不合适，换L码可以吗」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-store-service-laptop-full.mp4",
+        "dialogueId": "store-service-laptop",
+        "title": "选购笔记本电脑",
+        "durationLabel": "约 125 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "选购笔记本电脑",
+          "家里有几口人"
+        ],
+        "answer": "选购笔记本电脑",
+        "explanation": "理解这一段时，留意「双11购物节，这里所有的笔记本电脑都有优惠」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-shopping-computer-full.mp4",
+        "dialogueId": "shopping-computer",
+        "title": "挑电脑",
+        "durationLabel": "约 23 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "挑电脑",
+          "家里有几口人"
+        ],
+        "answer": "挑电脑",
+        "explanation": "理解这一段时，留意「又好又便宜的」这句提供的信息。"
+      },
+      {
+        "file": "theme-dialogue-shopping-watermelon-full.mp4",
+        "dialogueId": "shopping-watermelon",
+        "title": "挑西瓜",
+        "durationLabel": "约 55 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "挑西瓜",
+          "家里有几口人"
+        ],
+        "answer": "挑西瓜",
+        "explanation": "理解这一段时，留意「好呀，学校门口就有一家水果摊，很近，我们去看看」这句提供的信息。"
+      }
+    ]
+  },
+  {
+    "id": "restaurant",
+    "mainUnitId": "theme-restaurant",
+    "order": -81,
+    "title": "餐厅",
+    "description": "学习约朋友吃饭、商量吃哪种菜、说明喜欢的口味。",
+    "coveredScenes": [
+      "restaurant"
+    ],
+    "coveredDialogues": [
+      "restaurant-dinner-plan",
+      "restaurant-complaint"
+    ],
+    "units": [
+      {
+        "id": "unit-1",
+        "title": "约朋友吃饭",
+        "source": "intermediate",
+        "preparation": [
+          "吃饭",
+          "哪里",
+          "想",
+          "请客"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-restaurant-1-1.mp4",
+            "start": 343.25,
+            "part": 10,
+            "source": "intermediate",
+            "translation": "周日了，我们俩一起出去吃饭吧？我请客！",
+            "explanation": "重播时留意「周日」和「请客」怎样连在一句里。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "吃饭",
+              "请客"
+            ],
+            "options": [
+              "周日了，我们俩一起出去吃饭吧？我请客！",
+              "周日了，我们一起出去上课吧。",
+              "周日了，我们各自回家吃吧。"
+            ],
+            "answers": [
+              "周日了，我们俩一起出去吃饭吧？我请客！"
+            ]
+          },
+          {
+            "file": "theme-restaurant-1-2.mp4",
+            "start": 349.1,
+            "part": 10,
+            "source": "intermediate",
+            "translation": "好呀！我们去哪里吃呢？",
+            "explanation": "找出「哪里」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "哪里"
+            ],
+            "options": [
+              "我们几点回家呢？",
+              "好呀！我们去哪里吃呢？",
+              "我们去哪里坐车呢？"
+            ],
+            "answers": [
+              "好呀！我们去哪里吃呢？"
+            ]
+          },
+          {
+            "file": "theme-restaurant-1-3.mp4",
+            "start": 352.5,
+            "part": 10,
+            "source": "intermediate",
+            "translation": "我没有想好吃什么。你想吃什么？",
+            "explanation": "找出「什么」问的具体信息，再看下一句怎样回答。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "想"
+            ],
+            "options": [
+              "我已经吃饱了，你自己吃吧。",
+              "我已经想好要吃什么了。",
+              "我没有想好吃什么。你想吃什么？"
+            ],
+            "answers": [
+              "我没有想好吃什么。你想吃什么？"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-2",
+        "title": "商量吃哪种菜",
+        "source": "intermediate",
+        "preparation": [
+          "火锅",
+          "吃",
+          "喜欢",
+          "上海"
+        ],
+        "wordNotes": {},
+        "questions": [
+          {
+            "file": "theme-restaurant-2-1.mp4",
+            "start": 356.7,
+            "part": 10,
+            "source": "intermediate",
+            "translation": "听说最近开了一家火锅店，挺好吃的。",
+            "explanation": "对照下方的词汇图示，找出「火锅」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "火锅"
+            ],
+            "options": [
+              "听说最近开了一家书店，挺不错的。",
+              "听说最近开了一家火锅店，挺好吃的。",
+              "听说最近开了一家宾馆，挺便宜的。"
+            ],
+            "answers": [
+              "听说最近开了一家火锅店，挺好吃的。"
+            ]
+          },
+          {
+            "file": "theme-restaurant-2-2.mp4",
+            "start": 365.1,
+            "part": 10,
+            "source": "intermediate",
+            "translation": "我不想吃火锅。",
+            "explanation": "对照下方的词汇图示，找出「火锅」在这句话里的位置。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "吃",
+              "火锅"
+            ],
+            "options": [
+              "我最想吃的就是火锅。",
+              "我不想吃烧烤。",
+              "我不想吃火锅。"
+            ],
+            "answers": [
+              "我不想吃火锅。"
+            ]
+          },
+          {
+            "file": "theme-restaurant-2-3.mp4",
+            "start": 371.3,
+            "part": 10,
+            "source": "intermediate",
+            "translation": "你喜欢吃上海菜？",
+            "explanation": "留意提问时的面部表情和视线，判断说话人想确认什么。",
+            "prompt": "这句手语表达什么意思？",
+            "words": [
+              "喜欢",
+              "上海"
+            ],
+            "options": [
+              "你喜欢吃上海菜？",
+              "你喜欢看上海的风景？",
+              "你喜欢住上海的宾馆？"
+            ],
+            "answers": [
+              "你喜欢吃上海菜？"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-3",
+        "title": "说明喜欢的口味",
+        "source": "intermediate",
+        "preparation": [
+          "换",
+          "喜欢",
+          "吃",
+          "辣"
+        ],
+        "wordNotes": {
+          "烧烤": {
+            "meaning": "把食物用火烤熟，也指这样烹调的食物。",
+            "related": [
+              "火",
+              "吃"
+            ]
+          },
+          "主厨": {
+            "meaning": "负责厨房烹饪的厨师。",
+            "related": [
+              "厨师"
+            ]
+          }
+        },
+        "questions": [
+          {
+            "file": "restaurant-01.mp4",
+            "start": 278.66,
+            "part": 10,
+            "prompt": "这句手语表达什么意思？",
+            "options": [
+              "换火锅吧，我喜欢吃辣。",
+              "换甜点吧，我不能吃甜的。",
+              "换烧烤吧！烧烤我爱吃，但我不能吃辣。"
+            ],
+            "answers": [
+              "换烧烤吧！烧烤我爱吃，但我不能吃辣。"
+            ],
+            "translation": "换烧烤吧！烧烤我爱吃，但我不能吃辣。",
+            "explanation": "说话人提出换成烧烤，并说明自己不能吃辣。",
+            "words": [
+              "换",
+              "喜欢",
+              "吃",
+              "辣"
+            ],
+            "source": "intermediate"
+          }
+        ]
+      }
+    ],
+    "advanced": {
+      "file": "theme-restaurant-full.mp4",
+      "dialogueId": "restaurant-dinner-plan",
+      "title": "约饭选餐馆",
+      "durationLabel": "约 71 秒",
+      "prompt": "这段对话主要在说什么？",
+      "options": [
+        "两个人商量一起吃饭，讨论餐馆和口味",
+        "两个人商量办理银行卡",
+        "两个人商量去哪里上课"
+      ],
+      "answer": "两个人商量一起吃饭，讨论餐馆和口味",
+      "explanation": "接下来按说话人的轮次重播，结合每句的中文释义和词语图示理解对话。"
+    },
+    "advancedAlternatives": [
+      {
+        "file": "theme-dialogue-restaurant-complaint-full.mp4",
+        "dialogueId": "restaurant-complaint",
+        "title": "菜品问题与投诉",
+        "durationLabel": "约 124 秒",
+        "prompt": "对话主要在处理哪件事？",
+        "options": [
+          "初次见面",
+          "家里有几口人",
+          "菜品问题与投诉"
+        ],
+        "answer": "菜品问题与投诉",
+        "explanation": "理解这一段时，留意「你看看，这盘羊肉没熟，里面还有血丝」这句提供的信息。"
+      }
+    ]
+  }
+]

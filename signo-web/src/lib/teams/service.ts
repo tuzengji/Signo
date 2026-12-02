@@ -1,4 +1,6 @@
 import { prisma } from '@/lib/db'
+import { transaction, type Transaction } from '@/lib/transaction'
+import { beijingIsoDate } from '@/lib/date'
 import { teamBonusBps } from './bonus'
 import type {
   TeamDetail,
@@ -10,19 +12,16 @@ import type {
 const MAX_TEAM_SIZE = 4
 const MAX_TEAMS_PER_USER = 5
 
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10)
-}
-
 export type CreateTeamError = 'TOO_MANY_TEAMS'
 export type CreateTeamResult =
   | { ok: true; team: { id: string; name: string } }
   | { ok: false; code: CreateTeamError }
 
-export async function createTeam(ownerId: string, name: string): Promise<CreateTeamResult> {
-  const existingCount = await prisma.teamMember.count({ where: { userId: ownerId } })
+export async function createTeam(ownerId: string, name: string, db?: Transaction): Promise<CreateTeamResult> {
+  if (!db) return transaction((tx) => createTeam(ownerId, name, tx))
+  const existingCount = await db.teamMember.count({ where: { userId: ownerId } })
   if (existingCount >= MAX_TEAMS_PER_USER) return { ok: false, code: 'TOO_MANY_TEAMS' }
-  const team = await prisma.team.create({
+  const team = await db.team.create({
     data: {
       name: name.trim(),
       ownerId,
@@ -42,9 +41,10 @@ export type InviteResult =
   | { ok: false; code: InviteResultCode }
 
 export async function inviteByFriendCode(
-  teamId: string, inviterId: string, friendCode: string,
+  teamId: string, inviterId: string, friendCode: string, db?: Transaction,
 ): Promise<InviteResult> {
-  const team = await prisma.team.findUnique({
+  if (!db) return transaction((tx) => inviteByFriendCode(teamId, inviterId, friendCode, tx))
+  const team = await db.team.findUnique({
     where: { id: teamId },
     include: { members: true },
   })
@@ -52,15 +52,15 @@ export async function inviteByFriendCode(
   const inviterInTeam = team.members.some((m) => m.userId === inviterId)
   if (!inviterInTeam) return { ok: false, code: 'NOT_MEMBER' }
   if (team.members.length >= MAX_TEAM_SIZE) return { ok: false, code: 'TEAM_FULL' }
-  const target = await prisma.user.findUnique({
-    where: { friendCode: friendCode.toUpperCase() },
+  const target = await db.user.findUnique({
+    where: { friendCode: friendCode.trim().toUpperCase() },
   })
   if (!target) return { ok: false, code: 'USER_NOT_FOUND' }
   if (target.id === inviterId) return { ok: false, code: 'SELF' }
   if (team.members.some((m) => m.userId === target.id)) {
     return { ok: false, code: 'ALREADY_MEMBER' }
   }
-  const invite = await prisma.teamInvite.upsert({
+  const invite = await db.teamInvite.upsert({
     where: { teamId_inviteeId: { teamId, inviteeId: target.id } },
     update: { status: 'pending', inviterId, respondedAt: null, createdAt: new Date() },
     create: { teamId, inviteeId: target.id, inviterId, status: 'pending' },
@@ -69,13 +69,14 @@ export async function inviteByFriendCode(
   return { ok: true, invite: { id: invite.id, inviteeNickname: target.nickname } }
 }
 
-export type RespondResultCode = 'INVITE_NOT_FOUND' | 'NOT_YOU' | 'TEAM_FULL' | 'NOT_PENDING'
+export type RespondResultCode = 'INVITE_NOT_FOUND' | 'NOT_YOU' | 'TEAM_FULL' | 'NOT_PENDING' | 'TOO_MANY_TEAMS'
 export type RespondResult = { ok: true } | { ok: false; code: RespondResultCode }
 
 export async function respondInvite(
-  userId: string, inviteId: string, accept: boolean,
+  userId: string, inviteId: string, accept: boolean, db?: Transaction,
 ): Promise<RespondResult> {
-  const invite = await prisma.teamInvite.findUnique({
+  if (!db) return transaction((tx) => respondInvite(userId, inviteId, accept, tx))
+  const invite = await db.teamInvite.findUnique({
     where: { id: inviteId },
     include: { team: { include: { members: true } } },
   })
@@ -83,49 +84,50 @@ export async function respondInvite(
   if (invite.inviteeId !== userId) return { ok: false, code: 'NOT_YOU' }
   if (invite.status !== 'pending') return { ok: false, code: 'NOT_PENDING' }
   if (!accept) {
-    await prisma.teamInvite.update({
+    await db.teamInvite.update({
       where: { id: inviteId },
       data: { status: 'declined', respondedAt: new Date() },
     })
     return { ok: true }
   }
   if (invite.team.members.length >= MAX_TEAM_SIZE) {
-    await prisma.teamInvite.update({
+    await db.teamInvite.update({
       where: { id: inviteId },
       data: { status: 'declined', respondedAt: new Date() },
     })
     return { ok: false, code: 'TEAM_FULL' }
   }
-  await prisma.$transaction([
-    prisma.teamMember.create({ data: { teamId: invite.teamId, userId } }),
-    prisma.teamInvite.update({
-      where: { id: inviteId },
-      data: { status: 'accepted', respondedAt: new Date() },
-    }),
-  ])
+  const count = await db.teamMember.count({ where: { userId } })
+  if (count >= MAX_TEAMS_PER_USER) return { ok: false, code: 'TOO_MANY_TEAMS' }
+  await db.teamMember.create({ data: { teamId: invite.teamId, userId } })
+  await db.teamInvite.update({
+    where: { id: inviteId },
+    data: { status: 'accepted', respondedAt: new Date() },
+  })
   return { ok: true }
 }
 
-export async function leaveTeam(userId: string, teamId: string): Promise<void> {
-  const team = await prisma.team.findUnique({
+export async function leaveTeam(userId: string, teamId: string, db?: Transaction): Promise<void> {
+  if (!db) return transaction((tx) => leaveTeam(userId, teamId, tx))
+  const team = await db.team.findUnique({
     where: { id: teamId },
     include: { members: { orderBy: { joinedAt: 'asc' } } },
   })
   if (!team) return
   const isMember = team.members.some((m) => m.userId === userId)
   if (!isMember) return
-  await prisma.teamMember.deleteMany({ where: { teamId, userId } })
+  await db.teamMember.deleteMany({ where: { teamId, userId } })
   const remaining = team.members.filter((m) => m.userId !== userId)
   if (remaining.length === 0) {
     // 没人了，清理
-    await prisma.teamInvite.deleteMany({ where: { teamId } })
-    await prisma.teamBonusEvent.deleteMany({ where: { teamId } })
-    await prisma.team.delete({ where: { id: teamId } })
+    await db.teamInvite.deleteMany({ where: { teamId } })
+    await db.teamBonusEvent.deleteMany({ where: { teamId } })
+    await db.team.delete({ where: { id: teamId } })
     return
   }
   // 如果 owner 退出，转给最早加入的剩余成员
   if (team.ownerId === userId) {
-    await prisma.team.update({
+    await db.team.update({
       where: { id: teamId },
       data: { ownerId: remaining[0].userId },
     })
@@ -139,14 +141,14 @@ export async function listMyTeams(userId: string): Promise<TeamSummary[]> {
       team: {
         include: {
           members: true,
-          bonuses: { where: { date: todayIso() } },
+          bonuses: { where: { date: beijingIsoDate() } },
         },
       },
     },
     orderBy: { joinedAt: 'desc' },
   })
   if (memberships.length === 0) return []
-  const today = todayIso()
+  const today = beijingIsoDate()
   const allMemberIds = Array.from(
     new Set(memberships.flatMap((m) => m.team.members.map((x) => x.userId))),
   )
@@ -185,11 +187,11 @@ export async function getTeam(
         include: { team: false },
         orderBy: { createdAt: 'desc' },
       },
-      bonuses: { where: { date: todayIso() } },
+      bonuses: { where: { date: beijingIsoDate() } },
     },
   })
   if (!team) return null
-  const today = todayIso()
+  const today = beijingIsoDate()
   const memberIds = team.members.map((m) => m.userId)
   const stats = await prisma.dailyStat.findMany({
     where: { userId: { in: memberIds }, date: today },

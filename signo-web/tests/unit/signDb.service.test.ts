@@ -34,7 +34,8 @@ describe('signDb service', () => {
     expect(getSign(9_999_999)).toBeNull()
     expect(getImageAbsolutePath(9_999_999)).toBeNull()
   })
-  it('lists all 31 themes', () => {
-    expect(listThemes().length).toBe(31)
+  // 5 月的词典库是 31 个主题，扩充后的库更多；这里只要求不少于最初的 31 个
+  it('lists at least the original 31 themes', () => {
+    expect(listThemes().length).toBeGreaterThanOrEqual(31)
   })
 })

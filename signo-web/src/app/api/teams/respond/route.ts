@@ -15,6 +15,7 @@ export async function POST(req: Request) {
       const msg: Record<string, { status: number; error: string }> = {
         INVITE_NOT_FOUND: { status: 404, error: 'invite not found' },
         NOT_YOU: { status: 403, error: '这不是发给你的邀请' },
+        TOO_MANY_TEAMS: { status: 409, error: '最多同时在 5 个队伍中' },
         TEAM_FULL: { status: 409, error: '队伍已满员' },
         NOT_PENDING: { status: 410, error: '已响应过' },
       }

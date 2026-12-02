@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getSessionUser } from '@/lib/auth/session'
-import { prisma } from '@/lib/db'
+import { getMatchForPlayer } from '@/lib/pk/service'
 import { logger } from '@/lib/logger'
 import { submitQuit } from '@/lib/pk/matchStore'
 
@@ -12,11 +12,8 @@ export async function POST(
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   const { matchId } = await ctx.params
 
-  const dbMatch = await prisma.pkMatch.findUnique({ where: { id: matchId } })
-  if (!dbMatch) return NextResponse.json({ error: 'not found' }, { status: 404 })
-  if (dbMatch.aId !== user.id && dbMatch.bId !== user.id) {
-    return NextResponse.json({ error: 'forbidden' }, { status: 403 })
-  }
+  const access = await getMatchForPlayer(user.id, matchId)
+  if (!access.ok) return NextResponse.json({ error: access.code }, { status: access.code === 'NOT_FOUND' ? 404 : 403 })
   try {
     const result = submitQuit(matchId, user.id)
     if (!result.ok) {

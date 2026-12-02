@@ -3,8 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "open:local": "node scripts/open-local.cjs",
+    "open:lan": "node scripts/open-local.cjs --lan",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",

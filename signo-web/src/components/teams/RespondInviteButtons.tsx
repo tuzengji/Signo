@@ -1,7 +1,10 @@
 'use client'
+
+import { appFetch } from '@/lib/basePath'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
+import { errorText } from '@/lib/errorText'
 
 type Props = { inviteId: string }
 
@@ -14,25 +17,27 @@ export function RespondInviteButtons({ inviteId }: Props) {
     setErr(null)
     setBusy(accept ? 'accept' : 'decline')
     try {
-      const res = await fetch('/api/teams/respond', {
+      const res = await appFetch('/api/teams/respond', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ inviteId, accept }),
       })
       const j = await res.json().catch(() => ({}))
       if (!res.ok || !j.ok) {
-        setErr(j.error || '操作失败')
+        setErr(errorText(j.error, '操作失败，请稍后再试'))
         return
       }
       router.refresh()
+    } catch {
+      setErr('操作失败，请检查网络后重试')
     } finally {
       setBusy(null)
     }
   }
 
   return (
-    <div className="flex flex-col items-stretch gap-1.5 w-full sm:w-auto">
-      <div className="flex gap-2">
+    <div className="stack" style={{ gap: 8 }}>
+      <div className="btn-row">
         <Button size="sm" disabled={busy !== null} onClick={() => respond(true)}>
           {busy === 'accept' ? '加入中' : '加入'}
         </Button>
@@ -40,7 +45,7 @@ export function RespondInviteButtons({ inviteId }: Props) {
           {busy === 'decline' ? '…' : '婉拒'}
         </Button>
       </div>
-      {err && <p className="text-[11px] text-ochre">{err}</p>}
+      {err && <p role="alert" className="small" style={{ color: 'var(--color-heart-deep)' }}>{err}</p>}
     </div>
   )
 }

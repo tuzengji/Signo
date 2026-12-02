@@ -1,12 +1,13 @@
 import { z } from 'zod'
 
 export const ClearLessonInput = z.object({
+  practiceId: z.string().min(1).max(150).optional(),
   lessonId: z.string().min(1),
   answers: z
     .array(
       z.object({
         questionId: z.string().min(1),
-        choice: z.number().int().min(0),
+        choice: z.number().int().min(0).max(3),
         msSpent: z.number().int().nonnegative(),
       }),
     )
@@ -16,11 +17,12 @@ export const ClearLessonInput = z.object({
 export type ClearLessonInput = z.infer<typeof ClearLessonInput>
 
 export const ClearReviewInput = z.object({
+  sessionId: z.string().min(1),
   answers: z
     .array(
       z.object({
         questionId: z.string().min(1),
-        choice: z.number().int().min(0),
+        choice: z.number().int().min(0).max(3),
         msSpent: z.number().int().nonnegative(),
       }),
     )

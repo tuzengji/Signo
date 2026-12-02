@@ -16,6 +16,7 @@ model User {
   passwordHash   String
   nickname       String
   friendCode     String        @unique
+  passportId     String?       @unique          // 手语分社统一通行证的用户 UUID；旧的用户名账号在接过来之前为空
   avatarSeed     String        @default("default")
   role           String        @default("user") // user | admin
   tier           Int           @default(1)      // 1..7 森林段位
@@ -37,6 +38,8 @@ model User {
   pkInvitesSent     PkInvite[]  @relation("PkInviteFromUser")
   pkInvitesReceived PkInvite[]  @relation("PkInviteToUser")
   pkDailyXp         PkDailyXp[]
+  unitExamPasses    UnitFinalExamPass[]
+  reviewSessions   ReviewSession[]
 }
 
 model Badge {
@@ -78,6 +81,7 @@ model Unit {
   description String
   iconKey     String
   lessons     Lesson[]
+  examPasses  UnitFinalExamPass[]
 }
 
 model Lesson {
@@ -85,6 +89,7 @@ model Lesson {
   unitId    String
   order     Int
   title     String
+  kind      String        @default("vocabulary")
   unit      Unit          @relation(fields: [unitId], references: [id])
   questions Question[]
   clears    LessonClear[]
@@ -96,6 +101,7 @@ model Question {
   order         Int
   type          String // sign2word | word2sign
   promptText    String?
+  contextText   String?
   promptMediaId String?
   promptMedia   Media?    @relation(fields: [promptMediaId], references: [id])
   choicesJson   String // JSON string array
@@ -122,8 +128,28 @@ model Attempt {
   isCorrect  Boolean
   answeredAt DateTime @default(now())
   msSpent    Int
+  choice     Int?
+  origin     String   @default("legacy")
+  practiceId String?
+  eventId    String?  @unique
   user       User     @relation(fields: [userId], references: [id])
   question   Question @relation(fields: [questionId], references: [id])
+
+  @@index([userId, answeredAt])
+  @@index([userId, practiceId])
+}
+
+model ReviewSession {
+  id              String    @id @default(cuid())
+  userId          String
+  unitId          String?
+  questionIdsJson String
+  createdAt       DateTime  @default(now())
+  completedAt     DateTime?
+  resultJson      String?
+  user            User      @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
 }
 
 model LessonClear {
@@ -132,8 +158,12 @@ model LessonClear {
   lessonId  String
   clearedAt DateTime @default(now())
   stars     Int
+  practiceId String?
+  resultJson String?
   user      User     @relation(fields: [userId], references: [id])
   lesson    Lesson   @relation(fields: [lessonId], references: [id])
+
+  @@unique([userId, lessonId, practiceId])
 }
 
 model DailyStat {
@@ -207,7 +237,7 @@ model PkInvite {
   theme       String   // 常用语 | 数字 | 身体
   mode        String   // casual | timed | hell
   modeConfig  String   // JSON e.g. {"totalSec":60} for timed; "{}" otherwise
-  status      String   @default("pending") // pending | accepted | declined | timeout
+  status      String   @default("pending") // pending | accepted | declined | timeout | cancelled
   matchId     String?
   createdAt   DateTime @default(now())
   expiresAt   DateTime
@@ -249,4 +279,19 @@ model PkDailyXp {
 
   @@unique([userId, date])
   @@index([userId, date])
+}
+
+// ——— 期末考试（章节一键通关） ———
+
+model UnitFinalExamPass {
+  id       String   @id @default(cuid())
+  userId   String
+  unitId   String
+  date     String   // YYYY-MM-DD，首次通过当日
+  passedAt DateTime @default(now())
+  user     User     @relation(fields: [userId], references: [id])
+  unit     Unit     @relation(fields: [unitId], references: [id])
+
+  @@unique([userId, unitId]) // 每章节只能通过一次
+  @@index([userId, date])    // 同一天可通过多个章节
 }

@@ -1,70 +1,50 @@
 'use client'
-import { useEffect, useState } from 'react'
-import Image from 'next/image'
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import Image from '@/components/ui/AppImage'
 import { cn } from '@/lib/utils'
+import { SignMediaPair } from '@/components/learn/SignMediaPair'
 
 type Props = {
   signId: number
+  videoUrl?: string
   choices: string[]
   questionIndex: number
-  total: number
-  deadlineMs: number | null
-  picked: number | null
-  locked: boolean
+  /** 刚点下去、还在等服务器判定的选项 */
+  pending: number | null
   onPick: (i: number) => void
 }
 
-export function DuelChoice({
-  signId, choices, questionIndex, total, deadlineMs, picked, locked, onPick,
-}: Props) {
+export function DuelChoice({ signId, videoUrl, choices, questionIndex, pending, onPick }: Props) {
   return (
-    <div className="space-y-4">
-      <div className="text-center text-[12px] text-bark/55 tabular-nums">
-        第 {questionIndex + 1} / {total} 题
-        {deadlineMs !== null && <DeadlineCountdown deadlineMs={deadlineMs} />}
-      </div>
-      <div className="relative mx-auto w-full max-w-[340px]">
-        <div className="paper rounded-[8px] p-3">
-          <div className="relative w-full aspect-square rounded-[6px] overflow-hidden bg-oat border border-bark/10">
+    <div className="quiz-body duel-body" key={questionIndex}>
+      <SignMediaPair videoUrl={videoUrl}>
+        <div className="sign-hero">
+          <div className="sign-frame">
             <Image
               src={`/api/signs/image/${signId}`}
               alt="手语图"
               fill
               unoptimized
-              className="object-contain"
-              sizes="(max-width: 480px) 90vw, 340px"
+              sizes="(max-width: 480px) 90vw, 420px"
               priority
               data-testid="duel-question"
+              data-question-index={questionIndex}
             />
           </div>
         </div>
-      </div>
-      <ul className="grid grid-cols-1 gap-2">
+      </SignMediaPair>
+      <ul className="choices">
         {choices.map((c, i) => (
           <li key={i}>
-            <Button
-              variant="ink"
-              size="lg"
-              className={cn(
-                'w-full justify-start',
-                picked === i && 'bg-moss text-cream border-moss',
-              )}
+            <button
+              type="button"
+              className={cn('choice', pending === i && 'is-picked', pending !== null && pending !== i && 'is-dim')}
               data-testid={`duel-choice-${i}`}
-              disabled={locked}
+              disabled={pending !== null}
               onClick={() => onPick(i)}
             >
-              <span className="flex items-center gap-3 w-full">
-                <span className={cn(
-                  'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] tabular-nums font-medium',
-                  picked === i ? 'bg-cream/90 text-moss' : 'bg-bark/10 text-bark/70',
-                )}>
-                  {String.fromCharCode(65 + i)}
-                </span>
-                <span className="flex-1 text-left text-[15px]">{c}</span>
-              </span>
-            </Button>
+              <span className="choice-letter num">{String.fromCharCode(65 + i)}</span>
+              <span className="choice-text">{c}</span>
+            </button>
           </li>
         ))}
       </ul>
@@ -72,52 +52,36 @@ export function DuelChoice({
   )
 }
 
-function DeadlineCountdown({ deadlineMs }: { deadlineMs: number }) {
-  const [now, setNow] = useState(Date.now())
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 100)
-    return () => clearInterval(id)
-  }, [])
-  const remain = Math.max(0, deadlineMs - now)
-  const sec = Math.ceil(remain / 1000)
-  return (
-    <span className={cn('ml-2', sec <= 1 ? 'text-ochre' : 'text-bark/65')} data-testid="duel-deadline">
-      · {sec}s
-    </span>
-  )
-}
-
-export function DuelHud({
-  selfName, oppName, selfScore, oppScore,
-}: {
+/** 两条跑道：进度条是各自答到第几题，右边的数字是各自的得分。 */
+export function DuelHud({ selfName, oppName, selfScore, oppScore, selfAnswered, oppAnswered, total, gain }: {
   selfName: string; oppName: string; selfScore: number; oppScore: number
+  selfAnswered: number; oppAnswered: number; total: number
+  /** 自己刚答完的那一题加了或扣了多少分；key 每题不同，让提示重新弹一次 */
+  gain?: { key: number; delta: number } | null
 }) {
   return (
-    <Card density="tight">
-      <div className="flex items-center justify-between gap-2">
-        <ScoreCol label={selfName} score={selfScore} testid="duel-score-self" mine />
-        <span className="text-[14px] text-bark/45">vs</span>
-        <ScoreCol label={oppName} score={oppScore} testid="duel-score-opponent" />
-      </div>
-    </Card>
+    <div className="race">
+      <Lane label={selfName} score={selfScore} answered={selfAnswered} total={total} testid="duel-score-self" mine gain={gain} />
+      <Lane label={oppName} score={oppScore} answered={oppAnswered} total={total} testid="duel-score-opponent" />
+    </div>
   )
 }
 
-function ScoreCol({
-  label, score, testid, mine,
-}: { label: string; score: number; testid: string; mine?: boolean }) {
+function Lane({ label, score, answered, total, testid, mine, gain }: {
+  label: string; score: number; answered: number; total: number; testid: string; mine?: boolean
+  gain?: { key: number; delta: number } | null
+}) {
   return (
-    <div className={cn('flex-1', mine ? 'text-left' : 'text-right')}>
-      <div className="text-[12px] text-bark/55 truncate">{label}</div>
-      <div
-        className={cn(
-          'text-[24px] tabular-nums font-medium leading-tight',
-          mine ? 'text-hazel' : 'text-ink',
-        )}
-        data-testid={testid}
-      >
-        {score}
-      </div>
+    <div className={cn('race-lane', mine && 'is-mine')}>
+      <span className="race-name">{label}</span>
+      <span className="meter race-meter" role="progressbar" aria-label={`${label}答到第几题`} aria-valuemin={0} aria-valuemax={total} aria-valuenow={answered}
+        data-testid={`${testid}-progress`} data-answered={answered}>
+        <span className="meter-fill" style={{ width: `${(answered / total) * 100}%` }} />
+      </span>
+      <span className="race-count">
+        {gain && <span key={gain.key} className={cn('race-gain num', gain.delta < 0 && 'is-loss')} data-testid="duel-gain">{gain.delta > 0 ? `+${gain.delta}` : gain.delta}</span>}
+        <span className="num" data-testid={testid}>{score}</span><small>分</small>
+      </span>
     </div>
   )
 }
