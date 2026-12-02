@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 
-/** 单元折叠着的时候，点目录或带着 #unit-… 进来，要先把那个单元展开再滚过去。 */
+/** 单元折叠着的时候，带着 #unit-… 进来（比如从主题章节页回到首页），要先把那个单元展开再滚过去。 */
 export function UnitJump() {
   useEffect(() => {
     function reveal(smooth: boolean) {

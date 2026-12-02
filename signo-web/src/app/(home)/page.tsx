@@ -83,7 +83,7 @@ export default async function Home() {
             <span className="grow">专项词汇练习</span>
             <Riso name="chevronDown" size={20} plain className="unit-caret" />
           </summary>
-          <ForestPath units={vocabulary} progress={progress} examGates={examGates} mistakeCounts={mistakeCounts} completedUnitIds={completedUnitIds} navLabel="专项词汇" />
+          <ForestPath units={vocabulary} progress={progress} examGates={examGates} mistakeCounts={mistakeCounts} completedUnitIds={completedUnitIds} />
         </details>}
       </section>
     </div>

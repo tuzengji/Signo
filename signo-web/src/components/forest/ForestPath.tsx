@@ -28,11 +28,9 @@ type Props = {
   examGates?: Record<string, ExamGate>
   mistakeCounts?: Record<string, number>
   completedUnitIds?: string[]
-  /** 单元目录的名字 */
-  navLabel?: string
 }
 
-export function ForestPath({ units, progress, examGates, mistakeCounts = {}, completedUnitIds = [], navLabel = '选择学习主题' }: Props) {
+export function ForestPath({ units, progress, examGates, mistakeCounts = {}, completedUnitIds = [] }: Props) {
   const firstUnclearedLessonId = units
     .filter((unit) => !THEMED_CHAPTERS.has(unit.unit.id) && examGates?.[unit.unit.id]?.state !== 'locked-passed' && !completedUnitIds.includes(unit.unit.id))
     .flatMap((u) => u.lessons)
@@ -48,14 +46,6 @@ export function ForestPath({ units, progress, examGates, mistakeCounts = {}, com
   return (
     <div className="path">
       <UnitJump />
-      <nav aria-label="单元导航" className="unit-index">
-        <p className="unit-index-title">{navLabel} · <span className="num">{units.length}</span> 个单元</p>
-        <div className="unit-index-chips">
-          {units.map(({ unit }) => (
-            <a key={unit.id} href={`#unit-${unit.id}`} className="chip">{unit.title}</a>
-          ))}
-        </div>
-      </nav>
       <div className="units">
         {units.map((u, ui) => (
           <UnitPath
