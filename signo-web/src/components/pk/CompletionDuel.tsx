@@ -29,8 +29,8 @@ export function CompletionDuel({
   const title = reason === 'interrupted' ? '对局已中断' : selfQuit ? '你已退出'
     : oppQuit ? '对方退出，你获胜'
     : isDraw ? '平局'
-    : isWin ? '你先答完，获胜'
-    : reason === 'timeout' ? '时间到，惜败' : '对方先答完'
+    : isWin ? '获胜'
+    : '惜败'
   const mascot = isWin || oppQuit ? 'fox' : isDraw ? 'koala' : 'squirrel'
   return (
     <div className="finish" data-testid="duel-finished">

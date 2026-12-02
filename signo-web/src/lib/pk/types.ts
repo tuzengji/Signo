@@ -3,7 +3,7 @@
 export type PkTheme = '综合日常' | '常用语' | '数字' | '身体'
 export const PK_THEMES: PkTheme[] = ['综合日常', '常用语', '数字', '身体']
 
-/** 联机对战只有一种玩法：两人同时开始做同一组题，先答完的人获胜。 */
+/** 联机对战只有一种玩法：两人同时开始做同一组题，各做各的，最后比分数。 */
 export const PK_MODE = 'race'
 
 /** Hidden from clients during the match. */
@@ -23,13 +23,18 @@ export type PkQuestionPublic = {
 
 export type MatchPhase = 'countdown' | 'in-progress' | 'finished'
 
-/** 每个人已经答对的题数，也就是各自的进度。 */
+/** 每个人的得分。 */
 export type PkPlayerScores = Record<string, number>
 
 export const TOTAL_QUESTIONS = 15
 /** 开局前的倒计时。留够两边从房间跳到对局页的时间。 */
 export const COUNTDOWN_MS = 4000
-/** 答错后要停这么久才能再选，免得靠乱点抢时间。 */
-export const WRONG_LOCK_MS = 3000
-/** 一局最长时间。到点还没人答完，进度多的人获胜。 */
+/** 计分：答对加分，答错扣分；答对得越快，速度加分越多。 */
+export const CORRECT_POINTS = 10
+export const WRONG_POINTS = 5
+/** 速度加分的上限。题目出现后每过 1 秒少 1 分，扣完为止。 */
+export const SPEED_BONUS_MAX = 5
+/** 一局最长时间。到点没答的题不计分。 */
 export const MATCH_MAX_MS = 5 * 60_000
+/** 一方答完后，另一方最多还能答这么久，免得先答完的人久等。 */
+export const FINISH_GRACE_MS = 60_000

@@ -617,10 +617,15 @@ button.chip { cursor: pointer; }
 .race-meter { margin-top: 0; }
 .race-lane:not(.is-mine) .meter-fill { background: var(--color-butter); }
 .race-meter .meter-fill { transition-duration: .35s; }
-.race-count { min-width: 3.2em; text-align: right; font-size: 20px; }
+.race-count { position: relative; min-width: 4.2em; text-align: right; font-size: 22px; white-space: nowrap; }
+.race-count small { margin-left: 3px; font-family: var(--font-sans); font-size: 12.5px; color: var(--color-ink-3); }
+.race-gain { position: absolute; right: 100%; top: 50%; margin-right: 8px; padding: 0 8px; border-radius: 999px; font-size: 17px; line-height: 1.5; color: var(--color-leaf-deep); background: color-mix(in srgb, var(--color-leaf) 30%, var(--color-paper)); animation: gain 1.4s var(--ease-glide) both; pointer-events: none; }
+.race-gain.is-loss { color: var(--color-heart-deep); background: color-mix(in srgb, var(--color-heart) 24%, var(--color-paper)); }
+@keyframes gain { 0% { opacity: 0; transform: translate(6px, -50%) scale(.8); } 15% { opacity: 1; transform: translate(0, -50%) scale(1.08); } 25% { transform: translate(0, -50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(0, -50%); } }
+.duel-body { animation-duration: .18s; }
+.duel-grace { font-size: 64px; line-height: 1; color: var(--color-ink-2); }
+.duel-grace-note { text-align: center; font-size: 15px; font-weight: 600; color: var(--color-heart-deep); padding-top: 10px; }
 .duel-vs { font-size: 20px; color: var(--color-ink-3); }
-.duel-lock { min-height: 1.6em; text-align: center; font-size: 15px; font-weight: 600; color: var(--color-heart-deep); }
-.duel-lock.is-on { animation: pop .3s var(--ease-spring) both; }
 .duel-quit { align-self: center; margin-bottom: 20px; color: var(--color-ink-3); }
 .duel-final { display: flex; align-items: baseline; gap: 14px; font-size: 44px; line-height: 1; }
 .duel-final .num { font-size: 60px; }

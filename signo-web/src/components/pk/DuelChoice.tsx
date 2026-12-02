@@ -8,19 +8,14 @@ type Props = {
   videoUrl?: string
   choices: string[]
   questionIndex: number
-  /** 这道题上已经选错的选项 */
-  wrongChoices: number[]
   /** 刚点下去、还在等服务器判定的选项 */
   pending: number | null
-  /** 答错后罚停中，还剩几秒；0 表示可以作答 */
-  lockSeconds: number
   onPick: (i: number) => void
 }
 
-export function DuelChoice({ signId, videoUrl, choices, questionIndex, wrongChoices, pending, lockSeconds, onPick }: Props) {
-  const locked = lockSeconds > 0
+export function DuelChoice({ signId, videoUrl, choices, questionIndex, pending, onPick }: Props) {
   return (
-    <div className="quiz-body" key={questionIndex}>
+    <div className="quiz-body duel-body" key={questionIndex}>
       <SignMediaPair videoUrl={videoUrl}>
         <div className="sign-hero">
           <div className="sign-frame">
@@ -38,51 +33,55 @@ export function DuelChoice({ signId, videoUrl, choices, questionIndex, wrongChoi
         </div>
       </SignMediaPair>
       <ul className="choices">
-        {choices.map((c, i) => {
-          const wrong = wrongChoices.includes(i)
-          return (
-            <li key={i}>
-              <button
-                type="button"
-                className={cn('choice', wrong && 'is-wrong', pending === i && 'is-picked', !wrong && (locked || (pending !== null && pending !== i)) && 'is-dim')}
-                data-testid={`duel-choice-${i}`}
-                disabled={wrong || locked || pending !== null}
-                onClick={() => onPick(i)}
-              >
-                <span className="choice-letter num">{String.fromCharCode(65 + i)}</span>
-                <span className="choice-text">{c}</span>
-              </button>
-            </li>
-          )
-        })}
+        {choices.map((c, i) => (
+          <li key={i}>
+            <button
+              type="button"
+              className={cn('choice', pending === i && 'is-picked', pending !== null && pending !== i && 'is-dim')}
+              data-testid={`duel-choice-${i}`}
+              disabled={pending !== null}
+              onClick={() => onPick(i)}
+            >
+              <span className="choice-letter num">{String.fromCharCode(65 + i)}</span>
+              <span className="choice-text">{c}</span>
+            </button>
+          </li>
+        ))}
       </ul>
-      <p className={cn('duel-lock', locked && 'is-on')} role="status" data-testid="duel-lock">
-        {locked && <>答错了，<span className="num">{lockSeconds}</span> 秒后再选</>}
-      </p>
     </div>
   )
 }
 
-/** 两条跑道：自己和对手各答对了几题。 */
-export function DuelHud({ selfName, oppName, selfScore, oppScore, total }: {
-  selfName: string; oppName: string; selfScore: number; oppScore: number; total: number
+/** 两条跑道：进度条是各自答到第几题，右边的数字是各自的得分。 */
+export function DuelHud({ selfName, oppName, selfScore, oppScore, selfAnswered, oppAnswered, total, gain }: {
+  selfName: string; oppName: string; selfScore: number; oppScore: number
+  selfAnswered: number; oppAnswered: number; total: number
+  /** 自己刚答完的那一题加了或扣了多少分；key 每题不同，让提示重新弹一次 */
+  gain?: { key: number; delta: number } | null
 }) {
   return (
     <div className="race">
-      <Lane label={selfName} score={selfScore} total={total} testid="duel-score-self" mine />
-      <Lane label={oppName} score={oppScore} total={total} testid="duel-score-opponent" />
+      <Lane label={selfName} score={selfScore} answered={selfAnswered} total={total} testid="duel-score-self" mine gain={gain} />
+      <Lane label={oppName} score={oppScore} answered={oppAnswered} total={total} testid="duel-score-opponent" />
     </div>
   )
 }
 
-function Lane({ label, score, total, testid, mine }: { label: string; score: number; total: number; testid: string; mine?: boolean }) {
+function Lane({ label, score, answered, total, testid, mine, gain }: {
+  label: string; score: number; answered: number; total: number; testid: string; mine?: boolean
+  gain?: { key: number; delta: number } | null
+}) {
   return (
     <div className={cn('race-lane', mine && 'is-mine')}>
       <span className="race-name">{label}</span>
-      <span className="meter race-meter" role="progressbar" aria-label={`${label}的进度`} aria-valuemin={0} aria-valuemax={total} aria-valuenow={score}>
-        <span className="meter-fill" style={{ width: `${(score / total) * 100}%` }} />
+      <span className="meter race-meter" role="progressbar" aria-label={`${label}答到第几题`} aria-valuemin={0} aria-valuemax={total} aria-valuenow={answered}
+        data-testid={`${testid}-progress`} data-answered={answered}>
+        <span className="meter-fill" style={{ width: `${(answered / total) * 100}%` }} />
       </span>
-      <span className="race-count num" data-testid={testid}>{score}/{total}</span>
+      <span className="race-count">
+        {gain && <span key={gain.key} className={cn('race-gain num', gain.delta < 0 && 'is-loss')} data-testid="duel-gain">{gain.delta > 0 ? `+${gain.delta}` : gain.delta}</span>}
+        <span className="num" data-testid={testid}>{score}</span><small>分</small>
+      </span>
     </div>
   )
 }

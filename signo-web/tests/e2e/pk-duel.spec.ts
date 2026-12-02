@@ -6,7 +6,7 @@ async function onQuestion(page: Page, index: number) {
   await expect(page.getByTestId('duel-question').first()).toHaveAttribute('data-question-index', String(index), { timeout: 20_000 })
 }
 
-test('room race: A opens a room, B joins by code, both start together, the faster one wins', async ({ browser }) => {
+test('room race: A opens a room, B joins by code, both start together, the higher score wins', async ({ browser }) => {
   test.setTimeout(120_000)
 
   const ctxA = await browser.newContext()
@@ -50,25 +50,36 @@ test('room race: A opens a room, B joins by code, both start together, the faste
   const { answerKey } = (await keyRes.json()) as { answerKey: number[] }
   expect(answerKey.length).toBe(15)
 
-  // 乙答错一次：罚停，停完那个选项不能再选
-  const wrong = (answerKey[0] + 1) % 4
-  await b.getByTestId(`duel-choice-${wrong}`).click()
-  await expect(b.getByTestId('duel-lock')).toContainText('秒后再选')
-  await expect(b.getByTestId(`duel-choice-${answerKey[0]}`)).toBeDisabled()
-  await expect(b.getByTestId(`duel-choice-${answerKey[0]}`)).toBeEnabled({ timeout: 6000 })
-  await expect(b.getByTestId(`duel-choice-${wrong}`)).toBeDisabled()
+  // 乙答错第 1 题：扣分，直接进下一题
+  await b.getByTestId(`duel-choice-${(answerKey[0] + 1) % 4}`).click()
+  await onQuestion(b, 1)
+  await expect(b.getByTestId('duel-score-self')).toHaveText('-5')
+  await expect(b.getByTestId('duel-gain')).toHaveText('-5')
 
-  // 甲各做各的，不用等乙；乙那边实时看到甲的进度
-  for (let i = 0; i < 14; i++) {
+  // 甲各做各的，不用等乙；答对加分，答得快还有速度分。乙那边实时看到甲的进度和分数
+  await a.getByTestId(`duel-choice-${answerKey[0]}`).click()
+  await onQuestion(a, 1)
+  const first = Number(await a.getByTestId('duel-score-self').innerText())
+  expect(first).toBeGreaterThanOrEqual(10)
+  expect(first).toBeLessThanOrEqual(15)
+  await expect(b.getByTestId('duel-score-opponent')).toHaveText(String(first))
+  for (let i = 1; i < 15; i++) {
     await a.getByTestId(`duel-choice-${answerKey[i]}`).click()
-    await onQuestion(a, i + 1)
+    if (i < 14) await onQuestion(a, i + 1)
   }
-  await expect(b.getByTestId('duel-score-opponent')).toHaveText('14/15')
-  await a.getByTestId(`duel-choice-${answerKey[14]}`).click()
 
-  // 甲先答完，对局立刻结束
+  // 甲先答完：对局不结束，甲等乙；乙看到剩余时间，继续答
+  await expect(a.getByTestId('duel-waiting')).toBeVisible()
+  await expect(b.getByTestId('duel-grace')).toBeVisible()
+  await expect(b.getByTestId('duel-score-opponent-progress')).toHaveAttribute('data-answered', '15')
+  for (let i = 1; i < 15; i++) {
+    await b.getByTestId(`duel-choice-${answerKey[i]}`).click()
+    if (i < 14) await onQuestion(b, i + 1)
+  }
+
+  // 两人都答完，比总分：甲全对，乙错了一题
   await expect(a.getByTestId('duel-finished')).toContainText('获胜', { timeout: 10_000 })
-  await expect(b.getByTestId('duel-finished')).toContainText('对方先答完', { timeout: 10_000 })
+  await expect(b.getByTestId('duel-finished')).toContainText('惜败', { timeout: 10_000 })
 
   // 回房间再来一局：对手回来之前不能开始
   await a.getByTestId('duel-again').click()

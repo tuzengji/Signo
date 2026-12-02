@@ -10,7 +10,7 @@ import { Mascot, TIER_MASCOT } from '@/components/forest/Mascot'
 import { QuizStatus } from '@/components/learn/QuizChrome'
 import { DifficultyPicker } from '@/components/pk/DifficultyPicker'
 import { pkDifficulty, type PkDifficulty } from '@/lib/pk/difficulty'
-import { PK_THEMES, TOTAL_QUESTIONS, WRONG_LOCK_MS, type PkTheme } from '@/lib/pk/types'
+import { CORRECT_POINTS, PK_THEMES, TOTAL_QUESTIONS, WRONG_POINTS, type PkTheme } from '@/lib/pk/types'
 
 type Player = { id: string; nickname: string; tier: number }
 type Room = {
@@ -145,7 +145,7 @@ export default function PkRoomPage() {
         {isHost
           ? <Button size="lg" className="btn--block" onClick={start} disabled={busy || !guestHere} data-testid="room-start">{busy ? '正在开局…' : '开始'}</Button>
           : <p className="room-wait" role="status" data-testid="room-wait">等房主开始</p>}
-        <p className="room-rule">先答完 <span className="num">{TOTAL_QUESTIONS}</span> 题的人获胜，答错停 <span className="num">{WRONG_LOCK_MS / 1000}</span> 秒</p>
+        <p className="room-rule"><span className="num">{TOTAL_QUESTIONS}</span> 题比总分：答对 <span className="num">+{CORRECT_POINTS}</span>，答错 <span className="num">−{WRONG_POINTS}</span>，答得越快加分越多</p>
         <button type="button" onClick={leave} className="text-link room-leave" data-testid="room-leave">离开房间</button>
       </div>
     </div>

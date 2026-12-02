@@ -126,8 +126,8 @@ export async function getMatchView(userId: string, matchId: string) {
   const state = (live && viewFor(matchId, userId)) || {
     type: 'state' as const, seq: Number.MAX_SAFE_INTEGER, phase: 'finished' as const, total: TOTAL_QUESTIONS,
     scores: { [match.aId]: match.aScore, [match.bId]: match.bScore },
-    questionIndex: userId === match.aId ? match.aScore : match.bScore,
-    currentQuestion: null, wrongChoices: [], lockRemainingMs: 0, countdownRemainingMs: 0,
+    answered: { [match.aId]: TOTAL_QUESTIONS, [match.bId]: TOTAL_QUESTIONS },
+    questionIndex: TOTAL_QUESTIONS, currentQuestion: null, preloadSignId: null, graceRemainingMs: null, countdownRemainingMs: 0,
     endReason: match.endedReason, winnerId: match.winnerId,
   }
   return { ok: true as const, meta: {

@@ -17,13 +17,16 @@ export type MatchState = {
   phase: MatchCore['phase']
   total: number
   scores: PkPlayerScores
-  /** 自己当前的题号（等于自己答对的题数） */
+  /** 两人各答了几题 */
+  answered: Record<string, number>
+  /** 自己当前的题号；答完了就等于 total */
   questionIndex: number
+  /** 自己当前的题；自己已经答完时为 null */
   currentQuestion: PkQuestionPublic | null
-  /** 自己在当前题上已经选错的选项 */
-  wrongChoices: number[]
-  /** 自己还要罚停多少毫秒 */
-  lockRemainingMs: number
+  /** 自己下一题的图，浏览器可以提前取好，翻题时不占答题时间 */
+  preloadSignId: number | null
+  /** 有人先答完后，离收局还剩多少毫秒；没有人答完时为 null */
+  graceRemainingMs: number | null
   countdownRemainingMs: number
   endReason?: MatchCore['endReason']
   winnerId?: string | null
@@ -48,8 +51,9 @@ const shared = globalThis as unknown as { signoMatches?: Map<string, Slot> }
 const STORE = shared.signoMatches ??= new Map<string, Slot>()
 
 export function snapshot(core: MatchCore, userId: string, seq: number): MatchState {
-  const at = core.scores[userId] ?? 0
-  const q = core.phase === 'in-progress' ? core.questions[at] : undefined
+  const at = core.answered[userId] ?? 0
+  const playing = core.phase === 'in-progress'
+  const q = playing ? core.questions[at] : undefined
   const videoUrl = q ? getSignVideoUrl(q.signId) : undefined
   return {
     type: 'state',
@@ -57,10 +61,12 @@ export function snapshot(core: MatchCore, userId: string, seq: number): MatchSta
     phase: core.phase,
     total: TOTAL_QUESTIONS,
     scores: { ...core.scores },
+    answered: { ...core.answered },
     questionIndex: at,
     currentQuestion: q ? { signId: q.signId, choices: q.choices, ...(videoUrl ? { videoUrl } : {}) } : null,
-    wrongChoices: [...(core.wrongChoices[userId] ?? [])],
-    lockRemainingMs: core.phase === 'in-progress' ? Math.max(0, (core.lockedUntil[userId] ?? 0) - Date.now()) : 0,
+    // 倒计时的时候先把第 1 题的图取好
+    preloadSignId: core.phase === 'countdown' ? core.questions[0]?.signId ?? null : playing ? core.questions[at + 1]?.signId ?? null : null,
+    graceRemainingMs: playing && core.graceDeadline !== undefined ? Math.max(0, core.graceDeadline - Date.now()) : null,
     countdownRemainingMs: core.phase === 'countdown' ? Math.max(0, core.startedAt + COUNTDOWN_MS - Date.now()) : 0,
     endReason: core.endReason,
     winnerId: core.phase === 'finished' ? determineWinner(core) : null,
@@ -86,7 +92,9 @@ function runAction(slot: Slot, action: Action): ApplyResult {
   slot.core = result.state
   slot.seq += 1
 
-  if (before.phase === 'countdown' && slot.core.phase === 'in-progress') {
+  // 开局时按总时限定一个收局的钟；有人先答完后，钟拨到留给另一方的截止时间
+  if (slot.core.phase === 'in-progress' && (before.phase === 'countdown' || before.graceDeadline !== slot.core.graceDeadline)) {
+    if (slot.deadlineTimer) clearTimeout(slot.deadlineTimer)
     slot.deadlineTimer = setTimeout(() => {
       runAction(slot, { type: 'timeout', now: Date.now() })
     }, Math.max(0, matchDeadline(slot.core) - Date.now()))

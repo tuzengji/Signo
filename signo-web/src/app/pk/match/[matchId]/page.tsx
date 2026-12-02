@@ -9,16 +9,17 @@ import { DuelChoice, DuelHud } from '@/components/pk/DuelChoice'
 import { CompletionDuel } from '@/components/pk/CompletionDuel'
 import { difficultyFromConfig } from '@/lib/pk/difficulty'
 
-/** 服务器发来的、只属于自己的对局状态：两人同时开始，各做各的题。 */
+/** 服务器发来的、只属于自己的对局状态：两人同时开始，各做各的题，最后比分数。 */
 type MatchState = {
   seq: number
   phase: 'countdown' | 'in-progress' | 'finished'
   total: number
   scores: Record<string, number>
+  answered: Record<string, number>
   questionIndex: number
   currentQuestion: { signId: number; choices: string[]; videoUrl?: string } | null
-  wrongChoices: number[]
-  lockRemainingMs: number
+  preloadSignId: number | null
+  graceRemainingMs: number | null
   countdownRemainingMs: number
   endReason?: 'finished' | 'quit-a' | 'quit-b' | 'timeout' | 'interrupted'
   winnerId?: string | null
@@ -32,16 +33,17 @@ type Meta = {
 }
 
 /** 把服务器给的「还剩多少毫秒」换成本机时钟上的时刻，之后的倒数不依赖两边时钟一致。 */
-type Clock = { countdownEnd: number; lockEnd: number }
+type Clock = { countdownEnd: number; graceEnd: number | null }
 
 export default function PkMatchPage() {
   const { matchId } = useParams<{ matchId: string }>()
   const router = useRouter()
   const [meta, setMeta] = useState<Meta | null>(null)
   const [state, setState] = useState<MatchState | null>(null)
-  const [clock, setClock] = useState<Clock>({ countdownEnd: 0, lockEnd: 0 })
+  const [clock, setClock] = useState<Clock>({ countdownEnd: 0, graceEnd: null })
   const [now, setNow] = useState(0)
   const [pending, setPending] = useState<number | null>(null)
+  const [gain, setGain] = useState<{ key: number; delta: number } | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [oppNick, setOppNick] = useState<string>('对手')
   const submittingRef = useRef(false)
@@ -55,7 +57,7 @@ export default function PkMatchPage() {
     seqRef.current = next.seq
     const at = Date.now()
     setNow(at)
-    setClock({ countdownEnd: at + next.countdownRemainingMs, lockEnd: at + next.lockRemainingMs })
+    setClock({ countdownEnd: at + next.countdownRemainingMs, graceEnd: next.graceRemainingMs === null ? null : at + next.graceRemainingMs })
     setState((prev) => ({ ...next, selfXp: next.selfXp ?? prev?.selfXp, settled: next.settled ?? prev?.settled }))
   }, [])
 
@@ -84,13 +86,19 @@ export default function PkMatchPage() {
     return () => es.close()
   }, [live, matchId, accept])
 
-  // 倒计时和罚停期间，每 100 毫秒走一下本机的钟
-  const ticking = state?.phase === 'countdown' || (state?.phase === 'in-progress' && now < clock.lockEnd)
+  // 倒计时，以及有人先答完后的收局读秒：每 200 毫秒走一下本机的钟
+  const ticking = state?.phase === 'countdown' || (state?.phase === 'in-progress' && clock.graceEnd !== null)
   useEffect(() => {
     if (!ticking) return
-    const id = setInterval(() => setNow(Date.now()), 100)
+    const id = setInterval(() => setNow(Date.now()), 200)
     return () => clearInterval(id)
   }, [ticking])
+
+  // 提前取好下一题的图，翻题时不占答题时间
+  const preload = state?.preloadSignId
+  useEffect(() => {
+    if (preload) new window.Image().src = withBasePath(`/api/signs/image/${preload}`)
+  }, [preload])
 
   // 收局的推送可能比奖励入账早到
   useEffect(() => {
@@ -137,8 +145,12 @@ export default function PkMatchPage() {
   }
 
   const oppId = meta.selfId === meta.aId ? meta.bId : meta.aId
-  const selfScore = state.scores[meta.selfId] ?? 0
-  const oppScore = state.scores[oppId] ?? 0
+  const hud = (
+    <DuelHud selfName="你" oppName={oppNick} total={state.total} gain={gain}
+      selfScore={state.scores[meta.selfId] ?? 0} oppScore={state.scores[oppId] ?? 0}
+      selfAnswered={state.answered[meta.selfId] ?? 0} oppAnswered={state.answered[oppId] ?? 0} />
+  )
+  const graceSeconds = clock.graceEnd === null ? null : Math.ceil(Math.max(0, clock.graceEnd - now) / 1000)
   const config = (() => { try { return JSON.parse(meta.modeConfig) as { room?: string } } catch { return {} } })()
   const matchLabel = [meta.theme, difficultyFromConfig(meta.modeConfig)?.label].filter(Boolean).join(' · ')
 
@@ -177,9 +189,26 @@ export default function PkMatchPage() {
     )
   }
 
+  async function quit() {
+    try {
+      const response = await appFetch(`/api/pk/match/${matchId}/quit`, { method: 'POST' })
+      if (!response.ok) throw new Error('quit failed')
+    } catch { setActionError('退出未成功，请重试。') }
+  }
+
+  // 自己答完了，对手还在答
   const q = state.currentQuestion
   if (!q) {
-    return <QuizStatus loading>等待下一题…</QuizStatus>
+    return (
+      <div className="quiz quiz-screen duel">
+        {hud}
+        <div className="quiz-status" role="status" data-testid="duel-waiting">
+          <h2 className="status-title">你答完了，等对手</h2>
+          {graceSeconds !== null && <p className="duel-grace num">{graceSeconds}</p>}
+        </div>
+        {actionError && <p role="alert" className="notice notice--bad">{actionError}</p>}
+      </div>
+    )
   }
 
   async function pick(i: number) {
@@ -193,9 +222,12 @@ export default function PkMatchPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ qIndex: state.questionIndex, choice: i }),
       })
-      const data = await res.json().catch(() => ({})) as { state?: MatchState; error?: string }
-      if (res.ok && data.state) accept(data.state)
-      // 题号对不上、还在罚停、对局已结束：以服务器为准，重新取一次状态
+      const data = await res.json().catch(() => ({})) as { state?: MatchState; delta?: number; error?: string }
+      if (res.ok && data.state) {
+        setGain({ key: state.questionIndex, delta: data.delta ?? 0 })
+        accept(data.state)
+      }
+      // 题号对不上、对局已结束：以服务器为准，重新取一次状态
       else if (res.status === 409 || res.status === 410) {
         const fresh = await appFetch(`/api/pk/match/${matchId}/state`, { cache: 'no-store' })
         if (fresh.ok) accept((await fresh.json() as { state: MatchState }).state)
@@ -208,24 +240,16 @@ export default function PkMatchPage() {
     }
   }
 
-  async function quit() {
-    try {
-      const response = await appFetch(`/api/pk/match/${matchId}/quit`, { method: 'POST' })
-      if (!response.ok) throw new Error('quit failed')
-    } catch { setActionError('退出未成功，请重试。') }
-  }
-
   return (
     <div className="quiz quiz-screen duel">
-      <DuelHud selfName="你" oppName={oppNick} selfScore={selfScore} oppScore={oppScore} total={state.total} />
+      {hud}
+      {graceSeconds !== null && <p className="duel-grace-note" role="status" data-testid="duel-grace">对手已答完，还剩 <span className="num">{graceSeconds}</span> 秒</p>}
       <DuelChoice
         signId={q.signId}
         videoUrl={q.videoUrl}
         choices={q.choices}
         questionIndex={state.questionIndex}
-        wrongChoices={state.wrongChoices}
         pending={pending}
-        lockSeconds={Math.ceil(Math.max(0, clock.lockEnd - now) / 1000)}
         onPick={pick}
       />
       {actionError && <p role="alert" className="notice notice--bad">{actionError}</p>}

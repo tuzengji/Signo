@@ -1,4 +1,4 @@
-"""联机对战（房间 + 同步开始 + 比速度）验收。
+"""联机对战（房间 + 同步开始 + 计分比拼）验收。
 用法：python3 race.py <dev|qa> <截图目录>
   dev  本机开发服务 + 通行证替身（http://localhost:3000）
   qa   服务器上的验收实例，经 SSH 隧道和本机 edge.mjs（https://localhost:3443/signo）
@@ -33,19 +33,16 @@ async def answer_key(pg):
     r = await pg.request.get(f"{B}/api/pk/match/{mid}/answer-key")
     return (await r.json())["answerKey"] if r.ok else None
 
-async def solve_one(pg, key):
-    """答对当前这一题。知道答案就直接点；不知道就挨个试，答错等罚停结束。返回答错了几次。"""
-    i = await q_index(pg); wrong = 0
-    while True:
-        btns = pg.locator("[data-testid^=duel-choice-]:not([disabled])")
-        if key is not None: await pg.get_by_test_id(f"duel-choice-{key[i]}").click()
-        else: await btns.first.click()
-        try:
-            await pg.wait_for_function("(i) => { const f = document.querySelector('[data-testid=duel-finished]'); const q = document.querySelector('[data-testid=duel-question]'); return f || (q && Number(q.dataset.questionIndex) !== i) || document.querySelector('[data-testid=duel-lock]')?.textContent }", arg=i, timeout=6000)
-        except Exception: pass
-        if await pg.get_by_test_id("duel-finished").count() or await q_index(pg) != i: return wrong
-        wrong += 1
-        await pg.wait_for_function("() => !document.querySelector('[data-testid=duel-lock]')?.textContent", timeout=6000)
+async def answer_one(pg, key, right=True):
+    """答当前这一题（每题只能答一次）。知道答案时按 right 答对或故意答错；不知道就点第一个。返回这一题的加减分。"""
+    i = await q_index(pg)
+    choice = (key[i] if right else (key[i] + 1) % 4) if key is not None else 0
+    await pg.get_by_test_id(f"duel-choice-{choice}").click()
+    await pg.wait_for_function("(i) => { const q = document.querySelector('[data-testid=duel-question]'); return document.querySelector('[data-testid=duel-finished]') || document.querySelector('[data-testid=duel-waiting]') || (q && Number(q.dataset.questionIndex) !== i) }", arg=i, timeout=8000)
+    gain = pg.get_by_test_id("duel-gain")
+    return int((await gain.inner_text()).replace("+", "")) if await gain.count() else 0
+
+async def score(pg, who="self"): return int(await pg.get_by_test_id(f"duel-score-{who}").inner_text())
 
 async def finished(pg, label):
     box = pg.get_by_test_id("duel-finished"); await expect(box).to_be_visible(timeout=15000)
@@ -88,28 +85,33 @@ async def main():
         ta, tb = await asyncio.gather(first_q(a), first_q(b))
         log(f"3 两边都看到倒计时，第一题出现的时间差 {abs(ta - tb) * 1000:.0f} ms ok")
 
-        # 4 比速度：乙先故意答错一次看罚停；甲一路答完，乙那边实时看到甲的进度
+        # 4 计分：答对加分、答错扣分、速度加分；各做各的，两人都答完后比总分
         key = await answer_key(a)
-        log(f"    {'有标准答案（开发模式）' if key else '没有标准答案（正式构建），靠试'}")
-        if key:
-            wrong_choice = (key[0] + 1) % 4; await b.get_by_test_id(f"duel-choice-{wrong_choice}").click()
-            await expect(b.get_by_test_id("duel-lock")).to_contain_text("秒后再选", timeout=3000); t = time.monotonic()
-            await expect(b.get_by_test_id("duel-choice-0").or_(b.get_by_test_id("duel-choice-1")).first).to_be_disabled()
-            await b.screenshot(path=f"{OUT}/locked.png")
-            await b.wait_for_function("() => !document.querySelector('[data-testid=duel-lock]')?.textContent", timeout=6000); lock = time.monotonic() - t
-            await expect(b.get_by_test_id(f"duel-choice-{wrong_choice}")).to_be_disabled(); await expect(b.get_by_test_id(f"duel-choice-{key[0]}")).to_be_enabled()
-            log(f"    乙答错：全部选项停 {lock:.1f} 秒，之后那个错的选项不能再选")
-        else:
-            w = await solve_one(b, None); log(f"    乙答第 1 题，试错 {w} 次")
-        lat = []; mistakes = 0
+        log(f"    {'有标准答案（开发模式）' if key else '没有标准答案（正式构建），每题点第一个选项'}")
+        d = await answer_one(b, key, right=False); sb = await score(b)
+        if key: assert d == -5 and sb == -5, (d, sb)
+        log(f"    乙第 1 题{'故意答错' if key else '作答'}：{d:+d} 分，直接进第 2 题")
+        gains = []; lat = []
         for i in range(15):
-            before = await b.get_by_test_id("duel-score-opponent").inner_text(); mistakes += await solve_one(a, key); t = time.monotonic()
-            if i < 14:
-                await b.wait_for_function("(s) => document.querySelector('[data-testid=duel-score-opponent]')?.textContent !== s", arg=before, timeout=5000); lat.append((time.monotonic() - t) * 1000)
+            before = await b.get_by_test_id("duel-score-opponent-progress").get_attribute("data-answered"); g = await answer_one(a, key); gains.append(g); t0 = time.monotonic()
+            await b.wait_for_function("(s) => document.querySelector('[data-testid=duel-score-opponent-progress]')?.dataset.answered !== s", arg=before, timeout=5000); lat.append((time.monotonic() - t0) * 1000)
             if i == 6: await a.screenshot(path=f"{OUT}/race-a.png"); await b.screenshot(path=f"{OUT}/race-b.png")
+        total_a = await score(b, "opponent"); assert total_a == sum(gains), (total_a, gains)
+        assert all(g == -5 or 10 <= g <= 15 for g in gains), gains
+        if key: assert all(g >= 10 for g in gains), gains
+        log(f"    甲 15 题的加减分：{gains}，合计 {total_a}，乙那边看到的甲的分数一致")
+        # 甲先答完：对局不结束，甲等乙，乙看到剩余时间
+        await expect(a.get_by_test_id("duel-waiting")).to_be_visible(timeout=5000); await expect(b.get_by_test_id("duel-grace")).to_contain_text("还剩", timeout=5000)
+        await a.screenshot(path=f"{OUT}/waiting-a.png"); await b.screenshot(path=f"{OUT}/grace-b.png")
+        if key: await b.wait_for_timeout(2600)  # 乙慢一点，速度分应该变少
+        slow = await answer_one(b, key)
+        if key: assert 10 <= slow <= 13, slow
+        for i in range(2, 15): await answer_one(b, key)
         ra = await finished(a, "甲"); rb = await finished(b, "乙"); await a.screenshot(path=f"{OUT}/finish-a.png"); await b.screenshot(path=f"{OUT}/finish-b.png")
-        assert "获胜" in ra[0] and "对方先答完" in rb[0] and ra[1].startswith("15:") and rb[1].endswith(":15"), (ra, rb)
-        lat.sort(); log(f"4 甲先答完 15 题获胜（答错 {mistakes} 次），对局立刻结束；乙看到甲进度的延迟 中位 {lat[len(lat)//2]:.0f} ms，最大 {lat[-1]:.0f} ms ok")
+        sa = [int(x) for x in ra[1].split(":")]; sb2 = [int(x) for x in rb[1].split(":")]; assert sa == sb2[::-1] and sa[0] == total_a, (sa, sb2, total_a)
+        want = ("获胜", "惜败") if sa[0] > sa[1] else ("惜败", "获胜") if sa[0] < sa[1] else ("平局", "平局")
+        assert want[0] in ra[0] and want[1] in rb[0], (ra, rb)
+        lat.sort(); log(f"4 两人都答完后才收局，分数高的人获胜（{sa[0]}:{sa[1]}）；乙看到甲进度的延迟 中位 {lat[len(lat)//2]:.0f} ms，最大 {lat[-1]:.0f} ms ok")
 
         # 5 再来一局：只有甲回房间时不能开始；乙回来后开始。中途甲刷新，乙弃权
         await a.get_by_test_id("duel-again").click(); await a.wait_for_url(f"**/pk/room/{code}")
@@ -118,14 +120,15 @@ async def main():
         await expect(a.get_by_test_id("room-start")).to_be_enabled(timeout=5000); await expect(b.get_by_test_id("room-settings")).to_have_text("常用语 · 小树叶")
         await a.get_by_test_id("room-start").click(); await asyncio.gather(first_q(a), first_q(b))
         key = await answer_key(a)
-        for _ in range(3): await solve_one(a, key)
-        await solve_one(b, key)
+        for _ in range(3): await answer_one(a, key)
+        await answer_one(b, key)
+        mine, theirs = await score(a), await score(a, "opponent")
         await a.reload(wait_until="domcontentloaded"); await a.get_by_test_id("duel-question").first.wait_for(timeout=10000)
-        assert await q_index(a) == 3 and (await a.get_by_test_id("duel-score-opponent").inner_text()).startswith("1/"), "state after reload"
-        await solve_one(a, key); await expect(b.get_by_test_id("duel-score-opponent")).to_have_text("4/15", timeout=5000)
+        assert await q_index(a) == 3 and (await score(a), await score(a, "opponent")) == (mine, theirs), "state after reload"
+        await answer_one(a, key); await expect(b.get_by_test_id("duel-score-opponent-progress")).to_have_attribute("data-answered", "4", timeout=5000)
         await b.get_by_role("button", name="弃权").click()
         ra = await finished(a, "甲"); rb = await finished(b, "乙"); assert "对方退出" in ra[0] and "你已退出" in rb[0], (ra, rb)
-        log("5 回房间再来一局（对手没回来时不能开始）；刷新后回到原进度并继续收到推送；弃权后对方获胜 ok")
+        log("5 回房间再来一局（对手没回来时不能开始）；刷新后题号和双方分数都还在，并继续收到推送；弃权后对方获胜 ok")
 
         # 6 房主离开，房间关闭
         await a.get_by_test_id("duel-again").click(); await a.wait_for_url(f"**/pk/room/{code}"); await b.get_by_test_id("duel-again").click(); await b.wait_for_url(f"**/pk/room/{code}")
