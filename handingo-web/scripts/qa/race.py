@@ -42,7 +42,7 @@ async def answer_one(pg, key, right=True, wait_on_video=False):
     if untimed and wait_on_video: await pg.wait_for_timeout(1600)
     choice = (key[i] if right else (key[i] + 1) % 4) if key is not None else 0
     await pg.get_by_test_id(f"duel-choice-{choice}").click()
-    await pg.wait_for_function("(i) => { const q = document.querySelector('[data-testid=duel-question]'); return document.querySelector('[data-testid=duel-finished]') || document.querySelector('[data-testid=duel-waiting]') || (q && Number(q.dataset.questionIndex) !== i) }", arg=i, timeout=8000)
+    await pg.wait_for_function("(i) => { const q = document.querySelector('[data-testid=duel-question]'); const b = document.querySelector('[data-testid^=duel-choice-]'); return document.querySelector('[data-testid=duel-finished]') || document.querySelector('[data-testid=duel-waiting]') || (q && Number(q.dataset.questionIndex) !== i && b && !b.disabled) }", arg=i, timeout=8000)
     gain = pg.get_by_test_id("duel-gain")
     delta = int((await gain.inner_text()).replace("+", "")) if await gain.count() else 0
     UNTIMED.append((untimed, delta))

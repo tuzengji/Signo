@@ -25,28 +25,31 @@ async def main():
             pg.on("response", lambda r: issues.append(f"[{w}] {r.status} {r.request.method} {r.url[len(B):][:90]}") if r.status >= 400 else None)
             await sign_in(ctx, pg, f"p{w}", "验收猫")
             await pg.goto(B + "/me", wait_until="networkidle")
-            await expect(pg.locator(".profile .avatar")).to_have_attribute("data-avatar", "orange")
+            await expect(pg.locator(".profile .avatar")).to_have_attribute("data-avatar", "cat-orange")
             assert await pg.locator(".profile .avatar img").evaluate("i => i.complete && i.naturalWidth > 0"), "avatar image did not load"
             await pg.get_by_test_id("me-edit").click(); await pg.wait_for_url(B + "/me/edit")
-            await pg.get_by_test_id("avatar-siamese").click(); await pg.get_by_test_id("profile-nickname").fill("验收小猫"); await pg.get_by_test_id("profile-bio").fill("每天学会一个手语")
+            await expect(pg.get_by_test_id("avatar-cat-orange")).to_have_attribute("aria-pressed", "true")
+            await pg.get_by_test_id("avatar-species-dog").click(); await pg.get_by_test_id("avatar-dog-shiba").click(); await expect(pg.get_by_test_id("avatar-current")).to_have_text("柴犬")
+            assert await pg.locator(".avatar-picker .avatar img").evaluate_all("els => els.length >= 8 && els.every(i => i.complete && i.naturalWidth > 0)"), "breed pictures did not load"
+            await pg.get_by_test_id("profile-nickname").fill("验收小猫"); await pg.get_by_test_id("profile-bio").fill("每天学会一个手语")
             await pg.screenshot(path=f"{OUT}/edit-{w}.png", full_page=True)
             await pg.get_by_test_id("profile-save").click(); await pg.wait_for_url(B + "/me")
             await expect(pg.get_by_test_id("me-nickname")).to_have_text("验收小猫"); await expect(pg.get_by_test_id("me-bio")).to_have_text("每天学会一个手语")
-            await expect(pg.locator(".profile .avatar")).to_have_attribute("data-avatar", "siamese")
-            if w >= 900: await expect(pg.locator(".topbar .avatar")).to_have_attribute("data-avatar", "siamese")
+            await expect(pg.locator(".profile .avatar")).to_have_attribute("data-avatar", "dog-shiba")
+            if w >= 900: await expect(pg.locator(".topbar .avatar")).to_have_attribute("data-avatar", "dog-shiba")
             await pg.screenshot(path=f"{OUT}/me-{w}.png")
             code = (await pg.locator(".code").first.inner_text()).strip()
             guest_ctx = await br.new_context(ignore_https_errors=True, viewport={"width": w, "height": h}); guest = await guest_ctx.new_page()
             await guest.goto(B + f"/profile/{code}", wait_until="networkidle")
             await expect(guest.locator(".profile-name")).to_have_text("验收小猫"); await expect(guest.get_by_test_id("profile-bio-text")).to_have_text("每天学会一个手语")
-            await expect(guest.locator(".profile .avatar")).to_have_attribute("data-avatar", "siamese"); await guest.screenshot(path=f"{OUT}/public-{w}.png")
+            await expect(guest.locator(".profile .avatar")).to_have_attribute("data-avatar", "dog-shiba"); await guest.screenshot(path=f"{OUT}/public-{w}.png")
             r = await guest.request.patch(B + "/api/me/profile", data={"nickname": "游客"}); assert r.status == 401, r.status
             await guest_ctx.close()
             r = await pg.request.patch(B + "/api/me/profile", data={"avatar": "dog"}); assert r.status == 400, r.status
             r = await pg.request.patch(B + "/api/me/profile", data={"nickname": "字" * 21}); assert r.status == 400, r.status
             issues[:] = [i for i in issues if "/api/me/profile" not in i]
             over = await pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"); assert over <= 1, over
-            log(f"{w}: 默认橘猫；改头像、昵称、签名后个人页和公开主页都更新；游客和不合法的输入被拒绝 ok")
+            log(f"{w}: 默认橘猫；换动物、选品种（柴犬），改昵称和签名后个人页和公开主页都更新；游客和不合法的输入被拒绝 ok")
             await ctx.close()
         await br.close()
     log("ISSUES", len(issues)); [log("  ", i) for i in issues[:20]]

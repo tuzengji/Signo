@@ -6,13 +6,15 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button, buttonClass } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/Avatar'
-import { AVATARS, type AvatarKey } from '@/lib/profile/avatars'
+import { AVATARS, AVATAR_SPECIES, avatarInfo, type AvatarKey, type AvatarSpecies } from '@/lib/profile/avatars'
 import { BIO_MAX, NICKNAME_MAX } from '@/lib/profile/profile.schema'
 
-/** 改头像、昵称和个人签名。 */
+/** 改头像、昵称和个人签名。头像先选动物，再选品种。 */
 export function ProfileForm({ initial }: { initial: { nickname: string; bio: string; avatar: AvatarKey } }) {
   const router = useRouter()
   const [avatar, setAvatar] = useState<AvatarKey>(initial.avatar)
+  // 头像按动物分页，先停在自己现在这只所在的那一页
+  const [species, setSpecies] = useState<AvatarSpecies>(avatarInfo(initial.avatar).species)
   const [nickname, setNickname] = useState(initial.nickname)
   const [bio, setBio] = useState(initial.bio)
   const [busy, setBusy] = useState(false)
@@ -43,8 +45,18 @@ export function ProfileForm({ initial }: { initial: { nickname: string; bio: str
     <form onSubmit={save} className="stack-lg" noValidate>
       <fieldset className="fieldset">
         <legend className="legend">头像</legend>
-        <div className="avatar-picker">
-          {AVATARS.map((item) => (
+        <div className="avatar-now">
+          <Avatar avatar={avatar} className="h-20 w-20" />
+          <p className="avatar-now-name" data-testid="avatar-current">{avatarInfo(avatar).label}</p>
+        </div>
+        <div className="avatar-species" role="group" aria-label="动物">
+          {AVATAR_SPECIES.map((item) => (
+            <button key={item.key} type="button" className="chip" aria-pressed={species === item.key}
+              onClick={() => setSpecies(item.key)} data-testid={`avatar-species-${item.key}`}>{item.label}</button>
+          ))}
+        </div>
+        <div className="avatar-picker" key={species}>
+          {AVATARS.filter((item) => item.species === species).map((item) => (
             <button key={item.key} type="button" className="avatar-option" aria-pressed={avatar === item.key} aria-label={item.label}
               onClick={() => setAvatar(item.key)} data-testid={`avatar-${item.key}`}>
               <Avatar avatar={item.key} className="h-16 w-16" />

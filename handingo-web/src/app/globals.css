@@ -248,9 +248,15 @@ button.chip:active { transform: scale(.94); }
 .mascot img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .avatar { position: relative; display: inline-block; flex: none; isolation: isolate; border-radius: 26%; background: color-mix(in srgb, var(--plate) 46%, #fff); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--plate) 80%, #fff); }
 .avatar img { display: block; width: 100%; height: 100%; padding: 9%; image-rendering: pixelated; }
+.avatar-now { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.avatar-now .avatar { animation: squish .4s var(--ease-spring); }
+.avatar-now-name { font-family: var(--font-display); font-weight: 800; font-size: 19px; }
+.avatar-species { display: flex; gap: 8px; margin: 0 -16px 14px; padding: 2px 16px 6px; overflow-x: auto; scrollbar-width: none; }
+.avatar-species::-webkit-scrollbar { display: none; }
 .avatar-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-@media (min-width: 560px) { .avatar-picker { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.avatar-option { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-card); box-shadow: 0 4px 0 var(--color-line); font-size: 13.5px; font-weight: 700; color: var(--color-ink-2); transition: transform .09s ease-out, box-shadow .09s ease-out, border-color .15s, background-color .15s; }
+.avatar-picker .avatar-option { animation: pop .3s var(--ease-spring) both; }
+@media (min-width: 560px) { .avatar-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); } .avatar-species { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; } }
+.avatar-option { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 12px 4px 10px; white-space: nowrap; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-card); box-shadow: 0 4px 0 var(--color-line); font-size: 13.5px; font-weight: 700; color: var(--color-ink-2); transition: transform .09s ease-out, box-shadow .09s ease-out, border-color .15s, background-color .15s; }
 .avatar-option:active { transform: translateY(4px); box-shadow: 0 0 0 var(--color-line); }
 .avatar-option[aria-pressed="true"] { border-color: var(--color-sky); background: color-mix(in srgb, var(--color-sky) 14%, #fff); box-shadow: 0 4px 0 var(--color-sky); color: var(--color-sky-deep); }
 .avatar-option[aria-pressed="true"] .avatar { animation: squish .4s var(--ease-spring); }
