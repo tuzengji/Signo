@@ -211,7 +211,6 @@ export function ExamFlow({
         </SignMediaPair>}
         <div className="quiz-prompt" data-testid={choicesAreImages || sentence ? 'exam-question' : undefined}>
           <h2>{sentence ? q.promptText : choicesAreImages ? <>找出手语：<em>{q.promptText}</em></> : '这是哪一个？'}</h2>
-          <p>{sentence ? '选出这句手语的意思' : choicesAreImages ? '从下面 4 张图里选一张' : '请选择对应的词语'}</p>
         </div>
         <ul className={cn('choices', choicesAreImages ? 'choices--pictures quiz-choice-grid' : 'quiz-choice-list')}>
           {q.choices.map((c, i) => {

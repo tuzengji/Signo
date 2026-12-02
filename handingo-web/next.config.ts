@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: Boolean(process.env.NEXT_PUBLIC_BASE_PATH),
   // Keep the desktop build separate from development previews.
   distDir: localPreview ? ".next-local" : ".next",
+  // 头像和小动物的图不常换：让浏览器存一天，过期后先用旧的再去查新的（改图后最迟一天生效）
+  async headers() {
+    return [{ source: "/art/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] }];
+  },
   allowedDevOrigins: ["localhost", "127.0.0.1", ...localAddresses],
   ...(serialBuild ? { experimental: { cpus: 1 } } : {}),
   webpack(config, { dev }) {

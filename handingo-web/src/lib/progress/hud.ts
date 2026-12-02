@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { prisma } from '@/lib/db'
 import { beijingIsoDate } from '@/lib/date'
 
@@ -11,7 +12,9 @@ export type Hud = {
 }
 
 /** 顶栏和首页用的几项数字。库里的连胜天数要到下次通关才会清零，这里按日期算出实际还连着几天。 */
-export async function getHud(userId: string): Promise<Hud | null> {
+export const getHud = cache(readHud)
+
+async function readHud(userId: string): Promise<Hud | null> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { currentStreak: true, lastClearDate: true, leaves: true, totalXp: true },

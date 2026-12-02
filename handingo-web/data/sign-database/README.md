@@ -1,6 +1,6 @@
 # Sign Language Database (backend-only)
 
-This directory is the runtime home of the 手语词典 data used by 手语多林国 · Handingo.
+This directory is the runtime home of the 手语词典 data used by 手语多邻国 · Handingo.
 
 ## Contents
 

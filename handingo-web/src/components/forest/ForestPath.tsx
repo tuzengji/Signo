@@ -1,17 +1,16 @@
-import Link from 'next/link'
-import type { CSSProperties } from 'react'
 import type { LessonTreeItem } from '@/lib/curriculum/types'
 import type { LessonProgressMap } from '@/lib/progress/service'
 import type { ExamGate } from '@/lib/progress/finalExam'
-import { cn } from '@/lib/utils'
-import { Riso } from '@/components/ui/Riso'
-import { FinalExamGate } from './FinalExamGate'
 import { UnitJump } from './UnitJump'
+import { UnitSection, type LessonState, type UnitData } from './UnitSection'
 import chapters from '../../../prisma/seed-data/authorized-expansion.json'
 import { sentenceChapters } from '@/lib/sentences/chapters'
 
 /* 森林之路：每个单元是一条彩色横幅，点开是一段小路。关卡是一颗颗圆按键，沿一串圆点左右错开排列：
- * 没开的是灰的，正在学的是这个单元的颜色（外面有一圈光环，上下轻轻跳），学完的变成金色。 */
+ * 没开的是灰的，正在学的是这个单元的颜色（外面有一圈光环，上下轻轻跳），学完的变成金色。
+ *
+ * 这里（服务端）只把每个单元要画的东西算成一份数据；画的部分在 UnitSection（浏览器端）。
+ * 四十多个单元里只有展开的那一个会画出里面的关卡，其余的点开时才画，首页因此小了一个数量级。 */
 
 const X_POSITIONS = [20, 76, 28, 72, 22, 78, 32, 70]
 const STEP_Y = 116
@@ -19,8 +18,6 @@ const TOP = 50
 const CURATED_TOPICS = new Map(chapters.map((chapter) => [`dict-ext-unit-${chapter.key}`, chapter.key]))
 const THEMED_CHAPTERS = new Map(sentenceChapters.map((chapter) => [chapter.mainUnitId, chapter]))
 const PLATES = ['var(--color-leaf)', 'var(--color-butter)', 'var(--color-sky)', 'var(--color-peach)', 'var(--color-lilac)', 'var(--color-heart)']
-
-type LessonState = 'cleared' | 'current' | 'locked'
 
 type Props = {
   units: LessonTreeItem[]
@@ -48,19 +45,20 @@ export function ForestPath({ units, progress, examGates, mistakeCounts = {}, com
       <UnitJump />
       <div className="units">
         {units.map((u, ui) => (
-          <UnitPath
+          <UnitSection
             key={u.unit.id}
-            unit={u.unit}
-            lessons={u.lessons}
-            progress={progress}
-            unitIndex={ui}
-            open={u.unit.id === open?.unit.id}
-            examGate={examGates?.[u.unit.id]}
-            mistakeCount={mistakeCounts[u.unit.id] ?? 0}
-            completedUnit={completedUnitIds.includes(u.unit.id)}
-            firstUnclearedLessonId={THEMED_CHAPTERS.has(u.unit.id)
-              ? u.lessons.find((lesson) => !progress[lesson.id])?.id ?? null
-              : firstUnclearedLessonId}
+            unit={unitData({
+              item: u,
+              progress,
+              index: ui,
+              open: u.unit.id === open?.unit.id,
+              examGate: examGates?.[u.unit.id],
+              mistakeCount: mistakeCounts[u.unit.id] ?? 0,
+              completedUnit: completedUnitIds.includes(u.unit.id),
+              firstUnclearedLessonId: THEMED_CHAPTERS.has(u.unit.id)
+                ? u.lessons.find((lesson) => !progress[lesson.id])?.id ?? null
+                : firstUnclearedLessonId,
+            })}
           />
         ))}
       </div>
@@ -68,102 +66,52 @@ export function ForestPath({ units, progress, examGates, mistakeCounts = {}, com
   )
 }
 
-function UnitPath({
-  unit, lessons, progress, unitIndex, open, examGate, mistakeCount, completedUnit, firstUnclearedLessonId,
-}: {
-  unit: LessonTreeItem['unit']
-  lessons: LessonTreeItem['lessons']
+function unitData({ item, progress, index, open, examGate, mistakeCount, completedUnit, firstUnclearedLessonId }: {
+  item: LessonTreeItem
   progress: LessonProgressMap
-  unitIndex: number
+  index: number
   open: boolean
   examGate?: ExamGate
   mistakeCount: number
   completedUnit: boolean
   firstUnclearedLessonId: string | null
-}) {
+}): UnitData {
+  const { unit, lessons } = item
   const nodes = lessons.map((lesson, i) => {
     const state: LessonState = progress[lesson.id]
       ? 'cleared'
       : lesson.id === firstUnclearedLessonId || completedUnit || examGate?.state === 'locked-passed'
         ? 'current'
         : 'locked'
-    return { lesson, state, x: X_POSITIONS[i % X_POSITIONS.length], y: TOP + i * STEP_Y }
+    return {
+      id: lesson.id, title: lesson.title, questionCount: lesson.questionCount, state,
+      stars: progress[lesson.id]?.stars ?? 0, next: lesson.id === firstUnclearedLessonId,
+      x: X_POSITIONS[i % X_POSITIONS.length], y: TOP + i * STEP_Y,
+    }
   })
-  const height = nodes.length === 0 ? 0 : TOP + (nodes.length - 1) * STEP_Y + 62
-  const cleared = lessons.filter((l) => progress[l.id]).length
   const chapter = THEMED_CHAPTERS.get(unit.id)
-  const done = lessons.length > 0 && cleared === lessons.length
-  const plate = PLATES[unitIndex % PLATES.length]
-
-  return (
-    <details id={`unit-${unit.id}`} className="unit" open={open} style={{ '--plate': plate } as CSSProperties}>
-      <summary className="unit-head">
-        <span className="unit-no num" aria-hidden>{unitIndex + 1}</span>
-        <h3 className="unit-title">{unit.title}</h3>
-        <span className={cn('unit-count', done && 'is-done')} aria-label={`已完成 ${cleared} / ${lessons.length}`}>
-          {done && <Riso name="check" size={16} plain />}
-          <span className="num">{cleared}/{lessons.length}</span>
-        </span>
-        <Riso name="chevronDown" size={20} plain className="unit-caret" />
-      </summary>
-
-      <div className="unit-body">
-        {nodes.length > 0 && (
-          <div className="route" style={{ height }}>
-            <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="route-line" aria-hidden>
-              <path d={buildPath(nodes, () => true)} className="route-ahead" vectorEffect="non-scaling-stroke" />
-              <path d={buildPath(nodes, (i) => nodes[i].state !== 'locked')} className="route-done" vectorEffect="non-scaling-stroke" />
-            </svg>
-            {nodes.map((n, i) => (
-              <LessonNode
-                key={n.lesson.id}
-                x={n.x}
-                y={n.y}
-                order={i + 1}
-                lesson={n.lesson}
-                stars={progress[n.lesson.id]?.stars ?? 0}
-                state={n.state}
-                next={n.lesson.id === firstUnclearedLessonId}
-                delayMs={i * 70}
-              />
-            ))}
-          </div>
-        )}
-
-        <div className="unit-extras">
-          <Link href={`/review?unitId=${encodeURIComponent(unit.id)}`} data-testid={`chapter-review-${unit.id}`} className="card card--tight row-link">
-            <div>
-              <p className="row-title">错题复习</p>
-              {mistakeCount > 0 && <p className="row-note"><span className="num">{mistakeCount}</span> 项</p>}
-            </div>
-            <Riso name="arrowRight" size={20} plain className="go" />
-          </Link>
-          {CURATED_TOPICS.has(unit.id) && (
-            <Link href={`/dictionary?${new URLSearchParams({ topic: CURATED_TOPICS.get(unit.id)! })}`} className="text-link">
-              <Riso name="book" size={20} /> 先看看本章词语
-            </Link>
-          )}
-
-          <FinalExamGate unitId={unit.id} gate={examGate ?? { state: 'available' }} />
-
-          {chapter && <div className="electives">
-            <h4 className="electives-title">进阶选修</h4>
-            {[chapter.advanced, ...chapter.advancedAlternatives ?? []].map((overview) => (
-              <Link key={overview.file} href={`/learn/dialogues/${chapter.id}${overview.dialogueId ? '?dialogue=' + overview.dialogueId : ''}`}
-                className="card card--tight row-link">
-                <Riso name="chat" size={30} />
-                <div className="grow">
-                  <p className="row-title">{overview.title}</p>
-                  <p className="row-note">{overview.durationLabel}</p>
-                </div>
-                <Riso name="arrowRight" size={20} plain className="go" />
-              </Link>
-            ))}
-          </div>}
-        </div>
-      </div>
-    </details>
-  )
+  return {
+    id: unit.id,
+    title: unit.title,
+    index,
+    plate: PLATES[index % PLATES.length],
+    cleared: lessons.filter((lesson) => progress[lesson.id]).length,
+    total: lessons.length,
+    open,
+    height: nodes.length === 0 ? 0 : TOP + (nodes.length - 1) * STEP_Y + 62,
+    pathAhead: buildPath(nodes, () => true),
+    pathDone: buildPath(nodes, (i) => nodes[i].state !== 'locked'),
+    nodes,
+    mistakeCount,
+    topic: CURATED_TOPICS.get(unit.id) ?? null,
+    gate: examGate ?? { state: 'available' },
+    electives: chapter ? [chapter.advanced, ...chapter.advancedAlternatives ?? []].map((overview) => ({
+      key: overview.file,
+      href: `/learn/dialogues/${chapter.id}${overview.dialogueId ? '?dialogue=' + overview.dialogueId : ''}`,
+      title: overview.title,
+      duration: overview.durationLabel,
+    })) : [],
+  }
 }
 
 /** 把相邻两关连成一条蜿蜒的线；`keep(i)` 决定第 i-1 关到第 i 关这一段画不画。 */
@@ -177,58 +125,4 @@ function buildPath(nodes: { x: number; y: number }[], keep: (index: number) => b
     d += `M${p.x} ${p.y}C${p.x} ${midY + 22} ${c.x} ${midY - 22} ${c.x} ${c.y}`
   }
   return d
-}
-
-function LessonNode({
-  x, y, order, lesson, stars, state, next, delayMs,
-}: {
-  x: number
-  y: number
-  order: number
-  lesson: LessonTreeItem['lessons'][number]
-  stars: number
-  state: LessonState
-  next: boolean
-  delayMs: number
-}) {
-  const content = (
-    <>
-      <span className="node-core">
-        <span className="node-ring" aria-hidden />
-        <span className="node-face">
-          {state === 'cleared' ? <Riso name="check" size={32} plain />
-            : state === 'locked' ? <Riso name="lock" size={28} plain />
-            : <span className="num">{order}</span>}
-        </span>
-      </span>
-      <span className="node-label">
-        {next && <span className="node-next">开始</span>}
-        <span className="node-title">{lesson.title}</span>
-        {state === 'cleared' ? (
-          <span className="node-stars" aria-label={`${stars} 星`}>
-            {[1, 2, 3].map((s) => <Riso key={s} name="star" size={18} plain={s > stars} className={cn(s > stars && 'is-off')} />)}
-          </span>
-        ) : state === 'current' ? (
-          <span className="node-meta">
-            <span className="num">{lesson.questionCount}</span> 题
-          </span>
-        ) : null}
-      </span>
-    </>
-  )
-  const style = { left: `${x}%`, top: y, '--d': `${delayMs}ms` } as CSSProperties
-  const className = cn('node', `node--${state}`, x > 50 && 'node--right', next && 'node--next')
-
-  if (state === 'locked') {
-    return (
-      <span data-testid="lesson-locked" aria-label={`第 ${order} 关未解锁：${lesson.title}`} aria-disabled="true" className={className} style={style}>
-        {content}
-      </span>
-    )
-  }
-  return (
-    <Link href={`/learn/${lesson.id}`} data-testid="lesson-link" aria-label={`第 ${order} 关：${lesson.title}`} className={className} style={style}>
-      {content}
-    </Link>
-  )
 }

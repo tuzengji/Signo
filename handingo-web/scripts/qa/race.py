@@ -130,6 +130,8 @@ async def main():
         key = await answer_key(a)
         for _ in range(3): await answer_one(a, key)
         await answer_one(b, key)
+        # 等乙这一题的进度推到甲这边，再记下两边的分数
+        await expect(a.get_by_test_id("duel-score-opponent-progress")).to_have_attribute("data-answered", "1", timeout=5000)
         mine, theirs = await score(a), await score(a, "opponent")
         await a.reload(wait_until="domcontentloaded"); await a.get_by_test_id("duel-question").first.wait_for(timeout=10000)
         assert await q_index(a) == 3 and (await score(a), await score(a, "opponent")) == (mine, theirs), "state after reload"

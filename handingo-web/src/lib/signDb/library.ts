@@ -1,4 +1,5 @@
 import { signDb, signDbImagesRoot } from './db'
+import { tidyDescription } from './text'
 import { getSign, getMeanings } from './service'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -107,6 +108,6 @@ export function getLibraryEntry(id: number) {
   const sign = getSign(id)
   const content = sign ? sourceContent(id) : null
   return sign ? { ...sign, sourceEntry: content?.title ?? sign.sourceEntry,
-    description: content?.description ?? sign.description,
+    description: tidyDescription(content?.description) ?? sign.description,
     meanings: getMeanings(id), source: getDictionarySource(id), illustrations: getDictionaryIllustrations(id) } : null
 }

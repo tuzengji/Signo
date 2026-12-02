@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-**手语多林国 · Handingo** is a sign language learning web app: a Duolingo-style answer loop with forest tiers, badges, leaves currency, a daily quest, team bonuses and a quiz arena (知识竞赛). It runs at <https://shouyulove.cn/Handingo/>. The user-facing overview is `handingo-web/README.md`; this file is the working guide for changing the code.
+**手语多邻国 · Handingo** is a sign language learning web app: a Duolingo-style answer loop with forest tiers, badges, leaves currency, a daily quest, team bonuses and a quiz arena (知识竞赛). It runs at <https://shouyulove.cn/Handingo/>. The user-facing overview is `handingo-web/README.md`; this file is the working guide for changing the code.
 
 ## Repo layout
 
@@ -169,6 +169,13 @@ The interface is 「林间积木」, a tactile game-style system: everything pre
 - **Feedback is visual first.** Many users are deaf or hard of hearing, so colour, movement and counting numbers carry every piece of feedback; sound and vibration (`src/lib/feel.ts`, synthesised with Web Audio, switch on `/me` stored in `localStorage`) are an extra layer. `prefers-reduced-motion` stops all motion.
 - The moment-to-moment loop is where the feedback lives (`QuestionCard`, `QuizChrome`): the choice turns green and squishes or turns red and shakes, a result sheet slides up from the bottom in the same colour with a rotating word of praise, a 连对 (combo) counter appears from the second right answer in a row and resets on a miss, a sheen sweeps the progress bar, and the pitch of the chime rises with the combo. `CompletionScreen` then stages confetti, stars, counting stat tiles (XP, accuracy, leaves, best combo), the level bar growing from its old to its new position, a level-up banner, and news rows (streak, daily chest, team bonus, badges).
 - Home (`(home)/page.tsx`): the header HUD (`getHud` in `lib/progress/hud.ts`: live streak and leaves), the daily chest (`DailyQuestBanner`), the path, then `StreakCard` (this week's seven days, `getWeekActivity`) and `LevelCard`. On phones the chest sits above the path and the other cards below it so the node marked 开始 is on the first screen.
+- The home path is computed on the server and drawn on the client: `ForestPath` turns each unit into a plain `UnitData` object and `UnitSection` (client) renders the nodes only for the unit that is open, and for the others when their `<details>` is first opened. With 40-odd units this took the home page HTML from about 800 KB to about 115 KB. Keep heavy lookups (the chapter JSON files) in `ForestPath`, not in the client component.
+- Every `:hover` rule sits inside `@media (hover: hover)`. On touch screens a tapped element keeps its hover style, which made the next question's choice in the same position look selected.
+- Leaving a quiz after answering at least one question asks first (`QuizTop`, `<dialog class="sheet leave">`).
+- `Confetti` (`components/ui/Confetti.tsx`) is shared by the lesson completion screen, a won duel and a passed unit exam.
+- Sign descriptions pass through `tidyDescription()` (`lib/signDb/text.ts`) on their way out: about 500 dictionary entries contain an empty pair of quotes where the printed book had a small picture of a hand shape, and that reads as 「如图所示的形状」 instead.
+- `getSessionUser()` and `getHud()` are wrapped in React `cache()`, so the layout and the page share one lookup per request.
+- `next.config.ts` gives `/art/*` (avatars and mascots) a one-day browser cache with stale-while-revalidate; redrawn art under the same file name takes up to a day to show for returning visitors.
 - Levels (`lib/progress/level.ts`): `User.tier` is a level driven by total XP (`LEVEL_XP`), one animal per level. `getSessionUser()` corrects the stored value whenever the signed-in user's XP has crossed a threshold; other people's lists read the stored value.
 - `components/forest/`: `ForestPath` (collapsible units on the home page), `Mascot` (`TIER_MASCOT[1..7]` maps tier to one of seven animals in `public/art/mascots/`), `TierBadge`.
 - Navigation (`components/nav/`): four tabs (主线, 知识竞赛, 词语本, 个人), top bar at 900 px and wider, bottom bar below. `routeChrome.ts` decides which routes hide the chrome (lessons, exams, review).
@@ -177,7 +184,7 @@ The interface is 「林间积木」, a tactile game-style system: everything pre
 
 ## Testing notes
 
-- **Vitest** unit tests in `tests/unit/` (98 cases in 14 files), all pure functions except `signDb.service` and `pk.questionBank`, which read `data/sign-database/`.
+- **Vitest** unit tests in `tests/unit/` (100 cases in 15 files), all pure functions except `signDb.service` and `pk.questionBank`, which read `data/sign-database/`.
 - **Playwright** e2e in `tests/e2e/` (5 cases): `login.spec.ts`, `happy-path.spec.ts`, `profile.spec.ts`, `pk-duel.spec.ts`. The config starts the passport stub on port 3000 and the dev server on port 3001; tests talk to port 3000. A global setup (`tests/e2e/support/warm-up.ts`) requests every route the specs use before they run, because the dev server reloads open pages the first time it compiles a route and that drops in-page state such as a player waiting in a room. Add new routes to that list when a spec starts using them. `NEXT_PUBLIC_BASE_PATH` must be unset. Determinism comes from test-only routes that return answer keys (`/api/test/lesson-answers`, `/api/test/exam-answer-key`, `/api/pk/match/[id]/answer-key`); they answer 404 when `NODE_ENV=production`. The passport stub also relays a browser disconnect to the dev server; room presence depends on that.
 - `scripts/qa/race.py` drives the whole 联机对战 flow with three accounts on two screen widths. `scripts/qa/profile.py` does the same for the profile page, and `scripts/qa/lesson.py` plays the first lesson as a new user (answer feedback, combo, completion, the home page afterwards, the sound switch). `race.py dev <dir>` runs against the e2e setup above; `race.py qa <dir>` runs against a production build started with `PASSPORT_URL` pointing at `scripts/qa/qa-stub.cjs`, behind `scripts/qa/edge.mjs` (a local HTTPS front that strips `/Handingo` like the production proxy). Without the answer key it always picks the first choice.
 - Web changes should be checked at desktop and phone widths (1440, 390 and 320 px).

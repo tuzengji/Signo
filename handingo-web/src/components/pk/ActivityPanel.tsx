@@ -20,7 +20,8 @@ const subscribe = () => () => {}
 function restoredRound(): ActivityRound | null {
   try {
     const parsed = ActivityRound.safeParse(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'))
-    return parsed.success ? parsed.data : null
+    // 只接着没打完的一轮；已经出了结果的不再弹出来
+    return parsed.success && !parsed.data.finished ? parsed.data : null
   } catch { return null }
 }
 
@@ -46,7 +47,7 @@ function ActivityClient() {
   const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
-    try { if (round) localStorage.setItem(STORAGE_KEY, JSON.stringify(round)); else localStorage.removeItem(STORAGE_KEY) } catch {}
+    try { if (round && !round.finished) localStorage.setItem(STORAGE_KEY, JSON.stringify(round)); else localStorage.removeItem(STORAGE_KEY) } catch {}
   }, [round])
   useEffect(() => { if (zoom && dialog.current && !dialog.current.open) dialog.current.showModal() }, [zoom])
 
@@ -110,7 +111,7 @@ function ActivityClient() {
     <div className="stage-inner">
       <header className="stage-head">
         <div>
-          <p className="stage-brand">手语多林国 · 现场知识竞赛</p>
+          <p className="stage-brand">手语多邻国 · 现场知识竞赛</p>
           <p className="stage-level"><Riso name={DIFFICULTY_ICON[level.key]} size={26} /> {level.label}<span className="muted">{round.finished?'本轮完成':<>第 <span className="num">{round.index+1} / {round.questions.length}</span> 题</>}</span></p>
         </div>
         <div className="btn-row"><Button variant="ink" size="sm" onClick={fullscreen}><Riso name="expand" size={16} plain /> 全屏 / 退出全屏</Button><Button variant="ghost" size="sm" onClick={()=>setLeaving(true)}>结束本轮</Button></div>

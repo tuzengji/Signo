@@ -46,7 +46,7 @@ export default function PkMatchPage() {
   const [pending, setPending] = useState<number | null>(null)
   const [gain, setGain] = useState<{ key: number; delta: number } | null>(null)
   const [err, setErr] = useState<string | null>(null)
-  const [oppNick, setOppNick] = useState<string>('对手')
+  const [oppNick, setOppNick] = useState<string | null>(null)
   const submittingRef = useRef(false)
   const seqRef = useRef(-1)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -147,7 +147,7 @@ export default function PkMatchPage() {
 
   const oppId = meta.selfId === meta.aId ? meta.bId : meta.aId
   const hud = (
-    <DuelHud selfName="你" oppName={oppNick} total={state.total} gain={gain}
+    <DuelHud selfName="你" oppName={oppNick ?? '对手'} total={state.total} gain={gain}
       selfScore={state.scores[meta.selfId] ?? 0} oppScore={state.scores[oppId] ?? 0}
       selfAnswered={state.answered[meta.selfId] ?? 0} oppAnswered={state.answered[oppId] ?? 0} />
   )
@@ -184,7 +184,7 @@ export default function PkMatchPage() {
           <div className="countdown-number" key={sec}>
             {sec > 0 ? <span className="num">{sec}</span> : '开始'}
           </div>
-          <p className="muted">对手：{oppNick}</p>
+          <p className="muted countdown-opp">{oppNick ? <>对手：{oppNick}</> : ' '}</p>
         </div>
       </QuizStatus>
     )

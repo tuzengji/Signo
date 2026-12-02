@@ -3,7 +3,7 @@ import { SentencePractice } from '@/components/sentences/SentencePractice'
 import { getSentenceChapter, sentenceChapters } from '@/lib/sentences/chapters'
 import { getSentenceDialogue } from '@/lib/sentences/library'
 
-export const metadata = { title: '长对话 · 手语多林国' }
+export const metadata = { title: '长对话 · 手语多邻国' }
 
 export default async function SentenceDialoguePage({ params }: { params: Promise<{ sceneId: string }> }) {
   const { sceneId } = await params

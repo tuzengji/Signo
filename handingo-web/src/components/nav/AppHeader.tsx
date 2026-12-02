@@ -22,9 +22,9 @@ export function AppHeader({ user, hud = null }: { user: HeaderUser; hud?: Header
 
   return (
     <header className={cn('topbar', user && 'topbar--user')}>
-      <Link href="/" className="brand" aria-label="手语多林国 Handingo 首页">
+      <Link href="/" className="brand" aria-label="手语多邻国 Handingo 首页">
         <BrandMark size={38} />
-        <span className="brand-name">手语多林国<span className="latin">Handingo</span></span>
+        <span className="brand-name">手语多邻国<span className="latin">Handingo</span></span>
       </Link>
       {!auth && (
         <nav className="topnav" aria-label="主导航">

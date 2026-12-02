@@ -47,6 +47,7 @@ export type TeamInviteForMe = {
   teamId: string
   teamName: string
   inviterNickname: string
+  inviterAvatar: string
   currentMemberCount: number
   createdAt: Date
 }

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Mascot, MASCOT_LABEL, TIER_MASCOT, type MascotName } from '@/components/forest/Mascot'
 import { Riso } from '@/components/ui/Riso'
 import { CountUp } from '@/components/ui/CountUp'
+import { Confetti } from '@/components/ui/Confetti'
 import { cn } from '@/lib/utils'
 import { feel } from '@/lib/feel'
 import { levelProgress } from '@/lib/progress/level'
@@ -20,20 +21,6 @@ type Props = {
   /** 这一关里最长连对了几题 */
   bestCombo?: number
 }
-
-/* 彩纸：24 片，位置是定好的（不用随机数，服务端和浏览器渲染出来一样） */
-const COLOURS = ['var(--color-butter)', 'var(--color-leaf)', 'var(--color-heart)', 'var(--color-sky)', 'var(--color-lilac)', 'var(--color-peach)']
-const CONFETTI = Array.from({ length: 24 }, (_, i) => {
-  const angle = (i / 24) * Math.PI * 2 + (i % 3) * 0.21
-  const reach = 90 + ((i * 53) % 110)
-  return {
-    x: Math.round(Math.cos(angle) * reach * 1.25),
-    y: Math.round(Math.sin(angle) * reach - 70),
-    turn: (i % 2 ? 1 : -1) * (160 + ((i * 37) % 240)),
-    colour: COLOURS[i % COLOURS.length],
-    delay: 80 + (i % 6) * 35,
-  }
-})
 
 export function CompletionScreen({
   result,
@@ -73,11 +60,7 @@ export function CompletionScreen({
   return (
     <div className="quiz quiz-screen">
       <div className="finish" data-testid="lesson-complete">
-        <div className="confetti" aria-hidden>
-          {CONFETTI.map((piece, i) => (
-            <i key={i} style={{ '--x': `${piece.x}px`, '--y': `${piece.y}px`, '--r': `${piece.turn}deg`, '--c': piece.colour, '--d': `${piece.delay}ms` } as CSSProperties} />
-          ))}
-        </div>
+        <Confetti />
 
         <Mascot name={mascot} className="h-32 w-32 bob" />
         <h1 className="finish-title">{perfect ? perfectTitle : passingTitle}</h1>

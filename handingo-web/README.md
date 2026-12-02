@@ -1,4 +1,4 @@
-# 手语多林国 · Handingo
+# 手语多邻国 · Handingo
 
 > 一个温柔安静的手语练习场，森林里的小动物用动作与姿态彼此说话。
 
@@ -10,7 +10,7 @@
 
 **主线**
 
-- `/` 首页是一条森林之路。每个单元是一条彩色横幅，点开是一段小路；关卡是圆按键，没开的灰色，正在学的是单元的颜色并标着「开始」，学完的变成金色。顶栏常驻连胜天数和落叶数；页面上还有今日宝箱、这一周的连胜格子和等级进度。
+- `/` 首页是一条森林之路（四十多个单元里只画出展开的那一个，其余点开时才画）。每个单元是一条彩色横幅，点开是一段小路；关卡是圆按键，没开的灰色，正在学的是单元的颜色并标着「开始」，学完的变成金色。顶栏常驻连胜天数和落叶数；页面上还有今日宝箱、这一周的连胜格子和等级进度。
 - `/learn/[lessonId]` 答题。三种题型：看手语选词（`sign2word`）、看词选手语（`word2sign`）、看短句视频选句意（`sentence-meaning`）。每题当场判分并给出打法说明，答错的题会排到队尾，全部答对才算通关。键盘 1 到 4 或 A 到 D 选择，回车进下一题。
 - `/exam/[unitId]` 综合考验：从本单元抽 20 题，全部答对才算通过。
 - `/learn/dialogues/[chapterId]`、`/sentences/...` 主题章节的短句练习和对话学习：先看完整对话，再逐句学。
@@ -45,15 +45,15 @@
 
 ## 登录
 
-登录用手语分社统一通行证（<https://shouyulove.cn/auth/>，手机号加短信验证码，没注册的自动注册）。手语多林国自己不再有用户名和密码。
+登录用手语分社统一通行证（<https://shouyulove.cn/auth/>，手机号加短信验证码，没注册的自动注册）。手语多邻国自己不再有用户名和密码。
 
 - 登录页 `src/app/(auth)/login/page.tsx` 加载同域的 `/auth/sdk.js`，在当前页弹出通行证登录框。`/register` 会跳到 `/login`。
-- 后端在 `src/lib/auth/passport.ts`：把浏览器带来的通行证 Cookie 转给通行证服务核验，拿回用户 UUID 和打了码的手机号。手语多林国不保存手机号。
-- 一个通行证用户对应一个手语多林国用户（`User.passportId`）。第一次来的用户起一个昵称就建档。
+- 后端在 `src/lib/auth/passport.ts`：把浏览器带来的通行证 Cookie 转给通行证服务核验，拿回用户 UUID 和打了码的手机号。手语多邻国不保存手机号。
+- 一个通行证用户对应一个手语多邻国用户（`User.passportId`）。第一次来的用户起一个昵称就建档。
 - 接口：`POST /api/auth/passport`（登录；第一次来时带上 `nickname` 建档）、`POST /api/auth/passport/claim`（把接入通行证之前的旧账号接到当前通行证上）、`POST /api/auth/logout`。
-- 手语多林国的登录态（`handingo_session` Cookie）和当时那次通行证会话绑在一起。通行证退出或换了账号，手语多林国的登录态跟着失效。手语多林国的「退出登录」会同时退出通行证。
+- 手语多邻国的登录态（`handingo_session` Cookie）和当时那次通行证会话绑在一起。通行证退出或换了账号，手语多邻国的登录态跟着失效。手语多邻国的「退出登录」会同时退出通行证。
 
-这套登录要求手语多林国和通行证在同一个域名下。本机开发时用下面「本机运行」里的通行证替身。
+这套登录要求手语多邻国和通行证在同一个域名下。本机开发时用下面「本机运行」里的通行证替身。
 
 ## 本机运行
 
@@ -70,7 +70,7 @@ printf 'JWT_SECRET="dev-only-secret-change-in-prod-must-be-32-chars-long-x"\n' >
 pnpm prisma migrate dev      # 建表并生成 Prisma Client
 pnpm prisma db seed          # 导入课程和徽章
 
-# 两个终端。3000 端口是通行证替身兼同域入口，3001 端口是手语多林国
+# 两个终端。3000 端口是通行证替身兼同域入口，3001 端口是手语多邻国
 node tests/e2e/support/passport-stub.mjs
 PASSPORT_URL=http://127.0.0.1:3000/auth pnpm exec next dev --webpack --port 3001
 ```
@@ -90,7 +90,7 @@ PASSPORT_URL=http://127.0.0.1:3000/auth pnpm exec next dev --webpack --port 3001
 | 变量 | 说明 |
 | --- | --- |
 | `DATABASE_URL` | SQLite 路径，例如 `file:./dev.db` |
-| `JWT_SECRET` | 手语多林国登录态的签名密钥，至少 32 个字符 |
+| `JWT_SECRET` | 手语多邻国登录态的签名密钥，至少 32 个字符 |
 | `NEXT_PUBLIC_BASE_PATH` | 部署在子路径时填，例如 `/Handingo`。构建和运行时都要有 |
 | `PASSPORT_URL` | 通行证服务的内部地址，默认 `http://127.0.0.1:8767` |
 | `PASSPORT_PROJECT` | 在通行证里登记的项目标识，默认 `handingo` |
@@ -100,14 +100,14 @@ PASSPORT_URL=http://127.0.0.1:3000/auth pnpm exec next dev --webpack --port 3001
 ## 测试
 
 ```bash
-pnpm test                           # Vitest 单元测试，14 个文件 98 个用例
+pnpm test                           # Vitest 单元测试，15 个文件 100 个用例
 pnpm playwright install chromium    # 第一次运行端到端测试前
 pnpm e2e                            # Playwright 端到端测试，5 个用例
 ```
 
 - 单元测试里 `signDb.service` 和 `pk.questionBank` 两个文件要读 `data/sign-database/` 里的词典库和图片。
 - 端到端测试会自己启动通行证替身和开发服务，要求 `.env` 里没有设置 `NEXT_PUBLIC_BASE_PATH`。四个文件：
-  - `login.spec.ts`：通行证登录、起昵称、退出、再次登录，以及通行证退出后手语多林国登录态失效。
+  - `login.spec.ts`：通行证登录、起昵称、退出、再次登录，以及通行证退出后手语多邻国登录态失效。
   - `happy-path.spec.ts`：新用户打通第一关，一路检查连对数；结算页有 XP、最高连对和等级条；回到首页后连胜变成 1 天、今天那一格亮了、第一关变成已通过。
   - `profile.spec.ts`：默认头像是橘猫；换一种动物、选一个品种，改昵称和个人签名后，个人页、页眉和公开主页都跟着变。
   - `pk-duel.spec.ts`：甲开房间，乙凭房间号进入，两边同时开始；乙答错扣分，甲先答完后等乙，两人都答完比总分；回房间再来一局，房主离开后房间关闭。
@@ -183,7 +183,7 @@ handingo-web/
 - 构建和运行时都设置 `NEXT_PUBLIC_BASE_PATH=/Handingo`。代码里的站内地址用 `src/lib/basePath.ts` 的 `withBasePath` 和 `appFetch`。
 - 反向代理如果会去掉 `/Handingo` 前缀，用 `gateway.cjs` 把前缀补回来再转给 `next start`。
 - 发布新版本：`pnpm prisma migrate deploy`，再 `pnpm build`（即 `next build --webpack`），然后 `next start`。
-- 通行证服务要和手语多林国在同一个域名下，并在通行证里登记项目 `handingo`。
+- 通行证服务要和手语多邻国在同一个域名下，并在通行证里登记项目 `handingo`。
 
 ## 数据来源与许可
 

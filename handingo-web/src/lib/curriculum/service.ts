@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db'
+import { tidyDescription } from '@/lib/signDb/text'
 import type { LearnQuestion, LessonTreeItem, MistakeItem, QuestionType, SentenceFeedback } from './types'
 import { getDictionaryIllustrations, type DictionaryIllustration } from '@/lib/signDb/library'
 import { getSignImageVideoUrl } from '@/lib/signDb/video'
@@ -243,7 +244,7 @@ export async function gradeQuestionDetailed(
   return {
     isCorrect: q.answerIndex === choiceIndex,
     correctIndex: q.answerIndex,
-    explanation: q.explanation,
+    explanation: tidyDescription(q.explanation),
     illustrations: signId ? getDictionaryIllustrations(Number(signId)) : [],
     ...(answerVideoUrl ? { answerVideoUrl } : {}),
     ...(sentence ? { sentence } : {}),

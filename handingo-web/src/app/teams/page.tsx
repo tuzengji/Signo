@@ -4,6 +4,7 @@ import { buttonClass } from '@/components/ui/button'
 import { Riso } from '@/components/ui/Riso'
 import { PageHead, RowLink, Section } from '@/components/ui/blocks'
 import { Mascot } from '@/components/forest/Mascot'
+import { Avatar } from '@/components/ui/Avatar'
 import { getSessionUser } from '@/lib/auth/session'
 import { listMyTeams, pendingInvitesForUser } from '@/lib/teams/service'
 import { teamBonusBps } from '@/lib/teams/bonus'
@@ -27,7 +28,7 @@ export default async function TeamsPage() {
           <ul className="list">
             {invites.map((iv) => (
               <li key={iv.id} className="card card--tight card--plate invite-card" style={{ '--plate': 'var(--color-butter)' } as React.CSSProperties}>
-                <Mascot name="firefly" bare className="h-11 w-11" />
+                <Avatar avatar={iv.inviterAvatar} className="h-11 w-11" />
                 <div className="grow min-w-0">
                   <p className="row-title">{iv.inviterNickname} 邀你加入</p>
                   <p className="row-note">《{iv.teamName}》 · 当前 {iv.currentMemberCount} 人</p>

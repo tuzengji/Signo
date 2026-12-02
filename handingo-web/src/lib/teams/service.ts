@@ -256,14 +256,15 @@ export async function pendingInvitesForUser(userId: string): Promise<TeamInviteF
   const inviterIds = Array.from(new Set(invites.map((i) => i.inviterId)))
   const inviters = await prisma.user.findMany({
     where: { id: { in: inviterIds } },
-    select: { id: true, nickname: true },
+    select: { id: true, nickname: true, avatarSeed: true },
   })
-  const inviterMap = new Map(inviters.map((u) => [u.id, u.nickname]))
+  const inviterMap = new Map(inviters.map((u) => [u.id, u]))
   return invites.map((i) => ({
     id: i.id,
     teamId: i.teamId,
     teamName: i.team.name,
-    inviterNickname: inviterMap.get(i.inviterId) ?? '？',
+    inviterNickname: inviterMap.get(i.inviterId)?.nickname ?? '？',
+    inviterAvatar: inviterMap.get(i.inviterId)?.avatarSeed ?? 'default',
     currentMemberCount: i.team.members.length,
     createdAt: i.createdAt,
   }))

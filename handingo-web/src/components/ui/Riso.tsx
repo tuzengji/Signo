@@ -142,7 +142,7 @@ export function Riso({ name, size = 24, className, plain = false, title }: Props
   )
 }
 
-/** 手语多林国的标识：以手予爱的那只手，掌心上方托着一片叶子。 */
+/** 手语多邻国的标识：以手予爱的那只手，掌心上方托着一片叶子。 */
 export function BrandMark({ size = 40, className }: { size?: number; className?: string }) {
   const hand = 'M56 159C75 145 84 143 97 148C108 154 119 162 131 167H165C171 167 176 170 178 175L205 154C213 147 224 155 219 165C216 172 199 185 188 194L151 219C138 227 124 226 109 221C91 217 73 211 56 205Z'
   const leaf = 'M100 124C92 86 116 52 170 46C176 92 152 126 100 124Z'

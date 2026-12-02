@@ -7,7 +7,7 @@ import { AppHeader } from '@/components/nav/AppHeader'
 import { AppMain } from '@/components/nav/AppMain'
 
 export const metadata: Metadata = {
-  title: '手语多林国 · Handingo',
+  title: '手语多邻国 · Handingo',
   description: '每天几分钟，一关一关学手语。',
 }
 

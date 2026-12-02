@@ -9,10 +9,10 @@ import { Riso, Scribble } from '@/components/ui/Riso'
 import { errorText } from '@/lib/errorText'
 
 /* 登录和注册都交给手语分社统一通行证（同域的 /auth/）。
- * 通行证登录以后：已经有手语多林国进度的直接进去；第一次来的起个昵称；
+ * 通行证登录以后：已经有手语多邻国进度的直接进去；第一次来的起个昵称；
  * 接入通行证之前用用户名注册过的，可以在这里把旧进度接过来。 */
 
-const APP_NAME = '手语多林国'
+const APP_NAME = '手语多邻国'
 const PROJECT = 'handingo'
 const SDK_SRC = '/auth/sdk.js'
 
@@ -62,7 +62,7 @@ export default function LoginPage() {
     router.refresh()
   }, [router])
 
-  /** 问手语多林国：带着的通行证能不能直接进去。返回是否已经处理完（成功或已切到下一步）。 */
+  /** 问手语多邻国：带着的通行证能不能直接进去。返回是否已经处理完（成功或已切到下一步）。 */
   const enter = useCallback(async (body: { nickname?: string } = {}): Promise<string | null> => {
     let res: Response
     try {
@@ -190,7 +190,7 @@ export default function LoginPage() {
         </form>
 
         <details className="fold auth-legacy rise-3">
-          <summary>以前用用户名注册过手语多林国？</summary>
+          <summary>以前用用户名注册过手语多邻国？</summary>
           <form onSubmit={submitLegacy} className="stack" noValidate>
             <label className="field">
               <span className="field-label">原来的用户名</span>

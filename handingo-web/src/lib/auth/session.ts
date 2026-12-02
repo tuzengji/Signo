@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+import { cache } from 'react'
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { signSession, verifySession } from './jwt'
@@ -10,13 +11,16 @@ import { transaction } from '@/lib/transaction'
 
 export const SESSION_COOKIE = 'handingo_session'
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+/** 当前登录的人。同一次页面渲染里（布局、页面各问一遍）只查一次库。 */
+export const getSessionUser = cache(readSessionUser)
+
+async function readSessionUser(): Promise<SessionUser | null> {
   const store = await cookies()
   const token = store.get(SESSION_COOKIE)?.value
   if (!token) return null
   const payload = await verifySession(token)
   if (!payload) return null
-  // 通行证退出或换了账号以后，原来的手语多林国登录态跟着失效
+  // 通行证退出或换了账号以后，原来的手语多邻国登录态跟着失效
   if (payload.pk !== await currentPassportKey()) return null
   const u = await prisma.user.findUnique({ where: { id: payload.uid } })
   if (!u) return null
@@ -34,7 +38,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   }
 }
 
-/** 登录成功的应答：写入手语多林国的登录态，并和这次通行证会话绑在一起。 */
+/** 登录成功的应答：写入手语多邻国的登录态，并和这次通行证会话绑在一起。 */
 export async function sessionResponse(req: Request, user: SessionUser, passportKey: string): Promise<NextResponse> {
   const token = await signSession({ uid: user.id, pk: passportKey })
   const res = NextResponse.json({ id: user.id, nickname: user.nickname })

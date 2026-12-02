@@ -4,7 +4,7 @@ import { ProfileForm } from '@/components/profile/ProfileForm'
 import { getSessionUser } from '@/lib/auth/session'
 import { getMyProfile } from '@/lib/profile/service'
 
-export const metadata = { title: '编辑资料 · 手语多林国' }
+export const metadata = { title: '编辑资料 · 手语多邻国' }
 
 export default async function EditProfilePage() {
   const user = await getSessionUser()

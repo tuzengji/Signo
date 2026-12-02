@@ -1,6 +1,6 @@
 import type { AvatarKey } from '@/lib/profile/avatars'
 
-/** uid 是手语多林国用户；pk 是登录时那次通行证会话的指纹（见 passport.ts） */
+/** uid 是手语多邻国用户；pk 是登录时那次通行证会话的指纹（见 passport.ts） */
 export type SessionPayload = { uid: string; pk: string }
 
 export type SessionUser = {

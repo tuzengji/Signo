@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto'
 import { cookies } from 'next/headers'
 
 /* 手语分社统一通行证（https://shouyulove.cn/auth/）。
- * 手语多林国和通行证在同一个域名下，浏览器会把通行证的会话 Cookie 一起带过来。
- * 这里把它转给本机的通行证服务核验，拿回用户 UUID 和打了码的手机号；手语多林国自己不保存手机号。 */
+ * 手语多邻国和通行证在同一个域名下，浏览器会把通行证的会话 Cookie 一起带过来。
+ * 这里把它转给本机的通行证服务核验，拿回用户 UUID 和打了码的手机号；手语多邻国自己不保存手机号。 */
 
 const PASSPORT_URL = (process.env.PASSPORT_URL ?? 'http://127.0.0.1:8767').replace(/\/+$/, '')
 export const PASSPORT_PROJECT = process.env.PASSPORT_PROJECT ?? 'handingo'
@@ -19,7 +19,7 @@ export type Passport = {
   id: string
   /** 形如 138****8000，只用来给人看 */
   phoneMasked: string
-  /** 当前通行证会话的指纹，手语多林国的登录态跟它绑在一起 */
+  /** 当前通行证会话的指纹，手语多邻国的登录态跟它绑在一起 */
   key: string
 }
 

@@ -28,6 +28,16 @@ test('sign up -> home -> play first lesson -> see XP', async ({ page }) => {
     await page.getByTestId(`choice-${correct}`).click()
     await expect(page.getByTestId('answer-feedback')).toBeVisible({ timeout: 5000 })
     // 连着答对：从第 2 题起，结果条和进度条旁边都亮出连对数
+    // 答过题之后点叉：先问一句，选「接着答」留在原地
+    if (i === 0) {
+      await page.getByTestId('next-question').click()
+      await page.getByTestId('quiz-close').click()
+      await expect(page.getByTestId('quiz-leave')).toBeVisible()
+      await page.getByTestId('quiz-stay').click()
+      await expect(page.getByTestId('quiz-leave')).toHaveCount(0)
+      await expect(page).toHaveURL(/\/learn\//)
+      continue
+    }
     if (i >= 1) {
       await expect(page.getByTestId('verdict-combo')).toContainText(String(i + 1))
       await expect(page.getByTestId('combo')).toContainText(String(i + 1))
@@ -46,4 +56,10 @@ test('sign up -> home -> play first lesson -> see XP', async ({ page }) => {
   await expect(page.getByTestId('hud')).toContainText('1')
   await expect(page.locator('.week li.is-today')).toHaveClass(/is-lit/)
   await expect(page.locator('.node--cleared')).toHaveCount(1)
+
+  // 其他单元点开时才画出里面的关卡
+  const second = page.locator('details.unit').nth(1)
+  await expect(second.locator('.node')).toHaveCount(0)
+  await second.locator('summary').click()
+  await expect(second.locator('.node').first()).toBeVisible()
 })

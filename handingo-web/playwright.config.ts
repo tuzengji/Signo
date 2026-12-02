@@ -1,8 +1,8 @@
 import { defineConfig } from '@playwright/test'
 
-/* 登录走手语分社统一通行证，线上它和手语多林国在同一个域名下。
+/* 登录走手语分社统一通行证，线上它和手语多邻国在同一个域名下。
  * 测试时 3000 端口是通行证替身兼同域入口（tests/e2e/support/passport-stub.mjs），
- * 它把 /auth/ 以外的请求转给 3001 端口上的手语多林国开发服务。 */
+ * 它把 /auth/ 以外的请求转给 3001 端口上的手语多邻国开发服务。 */
 const reuseExistingServer = !process.env.CI
 
 export default defineConfig({

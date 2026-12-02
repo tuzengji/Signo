@@ -5,9 +5,9 @@ import { appFetch, withBasePath } from '@/lib/basePath'
 import { Button } from '@/components/ui/button'
 import { Riso } from '@/components/ui/Riso'
 
-/* 退出登录：先退出手语分社统一通行证，再清掉手语多林国自己的登录态。
- * 只清手语多林国的那一半没有用，通行证还在的话回到登录页就又进来了。
- * 没有脚本时表单照常提交，至少清掉手语多林国这一半。 */
+/* 退出登录：先退出手语分社统一通行证，再清掉手语多邻国自己的登录态。
+ * 只清手语多邻国的那一半没有用，通行证还在的话回到登录页就又进来了。
+ * 没有脚本时表单照常提交，至少清掉手语多邻国这一半。 */
 export function LogoutButton() {
   const [busy, setBusy] = useState(false)
 
@@ -19,7 +19,7 @@ export function LogoutButton() {
     try {
       await (await fetch('/auth/api/session', { credentials: 'same-origin' })).text()
       await (await fetch('/auth/api/logout', { method: 'POST', credentials: 'same-origin', headers: json, body: JSON.stringify({ allDevices: false }) })).text()
-    } catch { /* 通行证连不上也继续退出手语多林国 */ }
+    } catch { /* 通行证连不上也继续退出手语多邻国 */ }
     try {
       await (await appFetch('/api/auth/logout', { method: 'POST', headers: { Accept: 'application/json' } })).text()
     } catch { /* 下面整页跳转，登录页会重新核对 */ }

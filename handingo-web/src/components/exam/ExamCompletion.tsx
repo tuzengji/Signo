@@ -1,6 +1,7 @@
 'use client'
 import { useEffect } from 'react'
 import { feel } from '@/lib/feel'
+import { Confetti } from '@/components/ui/Confetti'
 import { Button } from '@/components/ui/button'
 import { Mascot } from '@/components/forest/Mascot'
 import { Riso } from '@/components/ui/Riso'
@@ -21,6 +22,7 @@ export function ExamCompletion({
   useEffect(() => { feel.levelUp() }, [])
   return (
     <div className="finish" data-testid="exam-pass">
+      <Confetti />
       <Mascot name="deer" className="h-32 w-32 bob" />
       <h2 className="finish-title">综合复习通过 · {unitTitle}</h2>
       {lessonsCleared > 0 ? (

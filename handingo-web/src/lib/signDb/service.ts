@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { tidyDescription } from './text'
 import { join } from 'node:path';
 import { signDb, signDbImagesRoot } from './db';
 import type { Meaning, Sign, Theme } from './types';
@@ -31,7 +32,7 @@ function toSign(r: SignRow): Sign {
   return {
     id: r.id,
     imagePath: r.image_path,
-    description: r.description,
+    description: tidyDescription(r.description),
     sourceEntry: r.source_entry,
     letter: r.letter,
     volume: r.volume,
