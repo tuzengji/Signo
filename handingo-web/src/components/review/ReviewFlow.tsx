@@ -27,6 +27,8 @@ export function ReviewFlow({ query, chapter }: { query: string; chapter: boolean
   const [title, setTitle] = useState('今日复习')
   const [done, setDone] = useState<ClearLessonResult | null>(null)
   const [err, setErr] = useState<string | null>(null)
+  const [combo, setCombo] = useState(0)
+  const [bestCombo, setBestCombo] = useState(0)
 
   useEffect(() => {
     let cancel = false
@@ -102,7 +104,8 @@ export function ReviewFlow({ query, chapter }: { query: string; chapter: boolean
     return (
       <CompletionScreen
         result={done}
-        onBack={() => router.push('/')}
+        bestCombo={bestCombo}
+        onBack={() => { router.push('/'); router.refresh() }}
         perfectTitle="把所有叶子捡回来了"
         passingTitle="又拾起一些叶子"
         backLabel="回到森林"
@@ -128,7 +131,7 @@ export function ReviewFlow({ query, chapter }: { query: string; chapter: boolean
 
   return (
     <div className="quiz quiz-screen">
-      <QuizTop backLabel="回到森林" onBack={() => router.push('/')} total={total} completed={completed} context={title} />
+      <QuizTop backLabel="回到森林" onBack={() => router.push('/')} total={total} completed={completed} context={title} combo={combo} />
       <QuestionCard
         key={`${q.id}-${turn}`}
         questionId={q.id}
@@ -143,6 +146,12 @@ export function ReviewFlow({ query, chapter }: { query: string; chapter: boolean
         questionIndex={completed}
         totalCount={total}
         onAnswered={onAnswered}
+        combo={combo}
+        onGraded={(isCorrect) => {
+          const next = isCorrect ? combo + 1 : 0
+          setBestCombo((best) => Math.max(best, next))
+          setCombo(next)
+        }}
       />
     </div>
   )

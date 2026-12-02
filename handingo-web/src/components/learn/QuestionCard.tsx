@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Riso } from '@/components/ui/Riso'
 import { cn } from '@/lib/utils'
 import { createClientId } from '@/lib/clientId'
+import { feel } from '@/lib/feel'
 import { SignMediaPair } from './SignMediaPair'
 import { SentenceClip } from './SentenceClip'
 import { WordLinks, WordStudyModal } from '@/components/sentences/SentencePractice'
@@ -20,6 +21,8 @@ type Feedback = {
   illustrations?: { url: string; label: string }[]
   answerVideoUrl?: string
   sentence?: SentenceFeedback
+  /** 答完这一题之后连对了几题（判分那一刻记下来；之后外面传进来的 combo 已经是更新过的了） */
+  streak: number
 }
 
 type Props = {
@@ -35,9 +38,14 @@ type Props = {
   questionIndex: number
   totalCount: number
   onAnswered: (choiceIdx: number, isCorrect: boolean) => void
+  /** 这一题之前已经连着答对了几题 */
+  combo?: number
+  /** 判分一出来就调用（早于点「下一题」），用来更新连对数 */
+  onGraded?: (isCorrect: boolean) => void
 }
 
 const LETTERS = ['A', 'B', 'C', 'D']
+const PRAISE = ['答对了！', '漂亮！', '就是这个！', '很稳！', '好眼力！']
 
 export function QuestionCard({
   questionId,
@@ -52,6 +60,8 @@ export function QuestionCard({
   questionIndex,
   totalCount,
   onAnswered,
+  combo = 0,
+  onGraded,
 }: Props) {
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [pending, setPending] = useState(false)
@@ -89,8 +99,12 @@ export function QuestionCard({
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data?.error ?? 'grade failed')
-      setFeedback({ picked: i, ...data })
+      setFeedback({ picked: i, ...data, streak: data.isCorrect ? combo + 1 : 0 })
       setFailedPick(null)
+      // 手感：先有声音和震动，再更新连对数（这一下是这位同学自己点出来的，浏览器允许发声）
+      if (data.isCorrect) feel.correct(combo + 1)
+      else feel.wrong()
+      onGraded?.(Boolean(data.isCorrect))
     } catch {
       setFailedPick(i)
     } finally {
@@ -141,6 +155,7 @@ export function QuestionCard({
     return 'is-dim'
   }
 
+  const hasNotes = !!feedback && (!!feedback.sentence || !!feedback.explanation || !!feedback.illustrations?.length)
   const correctLabel = feedback
     ? choicesAreImages && feedback.correctIndex >= 0 ? LETTERS[feedback.correctIndex] : choices[feedback.correctIndex] ?? '?'
     : ''
@@ -232,21 +247,8 @@ export function QuestionCard({
           <Button variant="heart" onClick={() => send(failedPick)} disabled={pending} className="btn--block mt-3">{pending ? '正在重试…' : '重新提交'}</Button>
         </div>}
 
-        {feedback && (
-          <div
-            ref={feedbackBox}
-            data-testid="answer-feedback"
-            role="status"
-            className={cn('feedback quiz-feedback', feedback.isCorrect ? 'feedback--good' : 'feedback--bad')}
-          >
-            <p className="feedback-head">
-              <span className="feedback-mark"><Riso name={feedback.isCorrect ? 'check' : 'cross'} size={20} plain /></span>
-              <span>
-                {feedback.isCorrect
-                  ? sentence ? `答对了 · ${choices[feedback.correctIndex]}` : '答对了'
-                  : `答错了，正解是 ${correctLabel}`}
-              </span>
-            </p>
+        {feedback && hasNotes && (
+          <div ref={feedbackBox} className="feedback quiz-feedback">
             {feedback.sentence && <p className="feedback-text"><strong>这句手语的意思</strong>{feedback.sentence.translation}</p>}
             {feedback.explanation && <p className="feedback-text quiz-feedback-explanation">{sentence && <strong>句意解释</strong>}{feedback.explanation}</p>}
             {feedback.sentence && <WordLinks title="复习句中的词语" words={feedback.sentence.words} onWord={setSelectedWord} />}
@@ -266,9 +268,21 @@ export function QuestionCard({
       </div>
 
       {feedback && (
-        <div className="quiz-action">
-          <Button variant={feedback.isCorrect ? 'primary' : 'secondary'} size="lg" onClick={onNext} data-testid="next-question" className="btn--block quiz-next-button">
-            {feedback.isCorrect ? '下一题' : '记住了，继续'} <Riso name="arrowRight" size={20} plain />
+        <div className={cn('quiz-action', feedback.isCorrect ? 'is-good' : 'is-bad')} data-testid="answer-feedback" role="status">
+          <div className="verdict">
+            <span className="verdict-mark"><Riso name={feedback.isCorrect ? 'check' : 'cross'} size={26} plain /></span>
+            <div className="verdict-text">
+              <p className="verdict-title">{feedback.isCorrect ? PRAISE[(questionIndex + feedback.streak) % PRAISE.length] : '答错了'}</p>
+              {feedback.isCorrect
+                ? sentence && <p className="verdict-note">{choices[feedback.correctIndex]}</p>
+                : <p className="verdict-note">正确答案：{correctLabel}</p>}
+            </div>
+            {feedback.streak >= 2 && (
+              <span className="verdict-combo" data-testid="verdict-combo"><Riso name="flame" size={22} /><small>连对</small><span className="num">{feedback.streak}</span></span>
+            )}
+          </div>
+          <Button variant={feedback.isCorrect ? 'good' : 'heart'} size="lg" onClick={onNext} data-testid="next-question" className="btn--block quiz-next-button">
+            {feedback.isCorrect ? '继续' : '记住了，继续'}
           </Button>
         </div>
       )}

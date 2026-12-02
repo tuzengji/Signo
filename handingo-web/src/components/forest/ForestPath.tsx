@@ -10,12 +10,12 @@ import { UnitJump } from './UnitJump'
 import chapters from '../../../prisma/seed-data/authorized-expansion.json'
 import { sentenceChapters } from '@/lib/sentences/chapters'
 
-/* 森林之路：每个单元是一段可以折叠的小路。关卡沿一条手画的虚线左右错开排列，
- * 走过的路段变成实线；正在学的那一关外面有一圈蜡笔线。 */
+/* 森林之路：每个单元是一条彩色横幅，点开是一段小路。关卡是一颗颗圆按键，沿一串圆点左右错开排列：
+ * 没开的是灰的，正在学的是这个单元的颜色（外面有一圈光环，上下轻轻跳），学完的变成金色。 */
 
 const X_POSITIONS = [20, 76, 28, 72, 22, 78, 32, 70]
-const STEP_Y = 108
-const TOP = 46
+const STEP_Y = 116
+const TOP = 50
 const CURATED_TOPICS = new Map(chapters.map((chapter) => [`dict-ext-unit-${chapter.key}`, chapter.key]))
 const THEMED_CHAPTERS = new Map(sentenceChapters.map((chapter) => [chapter.mainUnitId, chapter]))
 const PLATES = ['var(--color-leaf)', 'var(--color-butter)', 'var(--color-sky)', 'var(--color-peach)', 'var(--color-lilac)', 'var(--color-heart)']
@@ -89,7 +89,7 @@ function UnitPath({
         : 'locked'
     return { lesson, state, x: X_POSITIONS[i % X_POSITIONS.length], y: TOP + i * STEP_Y }
   })
-  const height = nodes.length === 0 ? 0 : TOP + (nodes.length - 1) * STEP_Y + 58
+  const height = nodes.length === 0 ? 0 : TOP + (nodes.length - 1) * STEP_Y + 62
   const cleared = lessons.filter((l) => progress[l.id]).length
   const chapter = THEMED_CHAPTERS.get(unit.id)
   const done = lessons.length > 0 && cleared === lessons.length
@@ -98,7 +98,7 @@ function UnitPath({
   return (
     <details id={`unit-${unit.id}`} className="unit" open={open} style={{ '--plate': plate } as CSSProperties}>
       <summary className="unit-head">
-        <span className="unit-no num" aria-hidden>{String(unitIndex + 1).padStart(2, '0')}</span>
+        <span className="unit-no num" aria-hidden>{unitIndex + 1}</span>
         <h3 className="unit-title">{unit.title}</h3>
         <span className={cn('unit-count', done && 'is-done')} aria-label={`已完成 ${cleared} / ${lessons.length}`}>
           {done && <Riso name="check" size={16} plain />}
@@ -194,25 +194,19 @@ function LessonNode({
   const content = (
     <>
       <span className="node-core">
-        {state === 'current' && (
-          <svg className="node-ring boil" viewBox="0 0 100 100" aria-hidden>
-            <path d="M50 6C76 4 95 24 94 50C93 77 74 95 49 94C23 93 5 75 6 49C7 24 25 8 50 6" />
-            <path d="M51 5C75 6 96 26 93 52C91 76 73 96 48 93C24 91 4 73 7 48C9 25 27 5 51 5" />
-            <path d="M49 7C77 5 94 27 95 49C95 78 72 94 50 95C22 94 6 72 5 50C6 23 26 9 49 7" />
-          </svg>
-        )}
+        <span className="node-ring" aria-hidden />
         <span className="node-face">
-          {state === 'cleared' ? <Riso name="check" size={28} plain />
-            : state === 'locked' ? <Riso name="lock" size={24} />
+          {state === 'cleared' ? <Riso name="check" size={32} plain />
+            : state === 'locked' ? <Riso name="lock" size={28} plain />
             : <span className="num">{order}</span>}
         </span>
       </span>
       <span className="node-label">
-        {next && <span className="tag tag--butter node-next">从这里继续</span>}
+        {next && <span className="node-next">开始</span>}
         <span className="node-title">{lesson.title}</span>
         {state === 'cleared' ? (
           <span className="node-stars" aria-label={`${stars} 星`}>
-            {[1, 2, 3].map((s) => <Riso key={s} name="star" size={15} plain={s > stars} className={cn(s > stars && 'is-off')} />)}
+            {[1, 2, 3].map((s) => <Riso key={s} name="star" size={18} plain={s > stars} className={cn(s > stars && 'is-off')} />)}
           </span>
         ) : state === 'current' ? (
           <span className="node-meta">

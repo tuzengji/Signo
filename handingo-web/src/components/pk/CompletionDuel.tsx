@@ -1,4 +1,6 @@
 'use client'
+import { useEffect } from 'react'
+import { feel } from '@/lib/feel'
 import { Button } from '@/components/ui/button'
 import { Mascot } from '@/components/forest/Mascot'
 
@@ -32,6 +34,8 @@ export function CompletionDuel({
     : isWin ? '获胜'
     : '惜败'
   const mascot = isWin || oppQuit ? 'fox' : isDraw ? 'koala' : 'squirrel'
+  const won = isWin || oppQuit
+  useEffect(() => { if (won) feel.finish() }, [won])
   return (
     <div className="finish" data-testid="duel-finished">
       <Mascot name={mascot} className="h-32 w-32 bob" />

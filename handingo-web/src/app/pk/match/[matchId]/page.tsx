@@ -8,6 +8,7 @@ import { QuizStatus } from '@/components/learn/QuizChrome'
 import { DuelChoice, DuelHud } from '@/components/pk/DuelChoice'
 import { CompletionDuel } from '@/components/pk/CompletionDuel'
 import { difficultyFromConfig } from '@/lib/pk/difficulty'
+import { feel } from '@/lib/feel'
 
 /** 服务器发来的、只属于自己的对局状态：两人同时开始，各做各的题，最后比分数。 */
 type MatchState = {
@@ -225,6 +226,8 @@ export default function PkMatchPage() {
       const data = await res.json().catch(() => ({})) as { state?: MatchState; delta?: number; error?: string }
       if (res.ok && data.state) {
         setGain({ key: state.questionIndex, delta: data.delta ?? 0 })
+        if ((data.delta ?? 0) > 0) feel.correct(1)
+        else feel.wrong()
         accept(data.state)
       }
       // 题号对不上、对局已结束：以服务器为准，重新取一次状态

@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """Subset the display fonts for Handingo into src/app/fonts/.
 
-Headings use Noto Serif SC SemiBold (SIL OFL 1.1). The app shows dictionary words nobody can list by
-hand, so the font is cut into three slices by where a character comes from, and the browser fetches a
-slice only when a heading on the page needs it (unicode-range):
+Headings, buttons and labels use Noto Sans SC ExtraBold (SIL OFL 1.1). The app shows dictionary words
+nobody can list by hand, so the font is cut into three slices by where a character comes from, and the
+browser fetches a slice only when a heading on the page needs it (unicode-range):
 
-  song-ui       characters in the interface text and in unit and lesson titles
-  song-content  the rest of the lesson content (prompts, choices, explanations, scenes)
-  song-dict     the rest of the sign dictionary
+  hei-ui       characters in the interface text and in unit and lesson titles
+  hei-content  the rest of the lesson content (prompts, choices, explanations, scenes)
+  hei-dict     the rest of the sign dictionary
 
-The Latin wordmark and numerals use Cormorant Garamond Medium Italic (SIL OFL 1.1).
+Numbers and the Latin wordmark use Rubik ExtraBold (SIL OFL 1.1).
 Body text uses the system sans-serif, so nothing is downloaded for it.
 
-    python3 scripts/build-fonts.py <folder with NotoSerifSC[wght].ttf and CormorantGaramond-Italic[wght].ttf>
+    python3 scripts/build-fonts.py <folder with NotoSansSC[wght].ttf and Rubik[wght].ttf>
 
-Run it again after changing interface text or lesson content; it prints the @font-face rules to paste
-into src/app/globals.css when the ranges change.
+Both source files are in https://github.com/google/fonts (ofl/notosanssc, ofl/rubik).
+Run it again after changing interface text or lesson content; it rewrites src/app/fonts/ranges.css.
 """
 import pathlib
 import sqlite3
@@ -89,13 +89,12 @@ def main():
     slices = collect()
     rules = []
     for key, characters in slices.items():
-        font = instancer.instantiateVariableFont(TTFont(SOURCES / "NotoSerifSC[wght].ttf"), {"wght": 600})
-        size = cut(font, characters, f"song-{key}.woff2")
-        print(f"song-{key}.woff2  {len(characters)} characters  {size // 1024} KB")
-        rules.append(f'@font-face {{ font-family: HandingoSong; font-weight: 600; font-display: swap; src: url("./song-{key}.woff2") format("woff2"); unicode-range: {ranges(characters)}; }}')
-    latin = instancer.instantiateVariableFont(TTFont(SOURCES / "CormorantGaramond-Italic[wght].ttf"), {"wght": 500})
-    # lining figures (lnum) so numbers stand as tall as the Chinese text beside them
-    size = cut(latin, set(map(chr, range(0x20, 0x7f))) | set("·×→←↑↓—–’“”…"), "latin.woff2", ("kern", "liga", "lnum", "pnum", "tnum"))
+        font = instancer.instantiateVariableFont(TTFont(SOURCES / "NotoSansSC[wght].ttf"), {"wght": 800})
+        size = cut(font, characters, f"hei-{key}.woff2")
+        print(f"hei-{key}.woff2  {len(characters)} characters  {size // 1024} KB")
+        rules.append(f'@font-face {{ font-family: HandingoHei; font-weight: 800; font-display: swap; src: url("./hei-{key}.woff2") format("woff2"); unicode-range: {ranges(characters)}; }}')
+    latin = instancer.instantiateVariableFont(TTFont(SOURCES / "Rubik[wght].ttf"), {"wght": 800})
+    size = cut(latin, set(map(chr, range(0x20, 0x7f))) | set("·×→←↑↓—–’“”…−+"), "latin.woff2", ("kern", "liga", "tnum"))
     print(f"latin.woff2  {size // 1024} KB")
     (OUT / "ranges.css").write_text("\n".join(rules) + "\n", encoding="utf-8")
     print("wrote", OUT / "ranges.css")

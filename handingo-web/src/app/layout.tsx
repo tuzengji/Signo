@@ -1,32 +1,35 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { getSessionUser } from '@/lib/auth/session'
+import { getHud } from '@/lib/progress/hud'
 import { BottomNav } from '@/components/nav/BottomNav'
 import { AppHeader } from '@/components/nav/AppHeader'
 import { AppMain } from '@/components/nav/AppMain'
 
 export const metadata: Metadata = {
   title: '手语多林国 · Handingo',
-  description: '一个温柔安静的手语练习场。',
+  description: '每天几分钟，一关一关学手语。',
 }
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#fffdfa',
+  themeColor: '#fffdf8',
 }
 
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await getSessionUser()
+  const hud = user ? await getHud(user.id) : null
 
   return (
     <html lang="zh-CN">
       <body>
         <div className="app">
-          <AppHeader user={user ? { friendCode: user.friendCode, tier: user.tier, avatar: user.avatar } : null} />
+          <AppHeader user={user ? { friendCode: user.friendCode, tier: user.tier, avatar: user.avatar } : null}
+            hud={hud ? { streak: hud.streak, streakLit: hud.streakLit, leaves: hud.leaves } : null} />
           <AppMain>{children}</AppMain>
           <BottomNav />
         </div>

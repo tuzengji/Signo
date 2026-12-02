@@ -5,6 +5,8 @@ import { signSession, verifySession } from './jwt'
 import { currentPassportKey } from './passport'
 import type { SessionUser } from './types'
 import { avatarKey } from '@/lib/profile/avatars'
+import { levelForXp } from '@/lib/progress/level'
+import { transaction } from '@/lib/transaction'
 
 export const SESSION_COOKIE = 'handingo_session'
 
@@ -18,12 +20,15 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   if (payload.pk !== await currentPassportKey()) return null
   const u = await prisma.user.findUnique({ where: { id: payload.uid } })
   if (!u) return null
+  // 等级跟着累计 XP 走：攒够了就升一级，并把库里的值改过来（别人在名单里看到的是库里的值）
+  const level = levelForXp(u.totalXp)
+  if (level !== u.tier) void transaction((db) => db.user.updateMany({ where: { id: u.id }, data: { tier: level } })).catch(() => {})
   return {
     id: u.id,
     username: u.username,
     nickname: u.nickname,
     friendCode: u.friendCode,
-    tier: u.tier,
+    tier: level,
     avatar: avatarKey(u.avatarSeed),
     role: u.role === 'admin' ? 'admin' : 'user',
   }

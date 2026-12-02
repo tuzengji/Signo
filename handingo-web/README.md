@@ -2,7 +2,7 @@
 
 > 一个温柔安静的手语练习场，森林里的小动物用动作与姿态彼此说话。
 
-手语学习 Web 应用：多邻国式的答题闭环，加上森林段位、落叶、每日任务、组队和知识竞赛。线上地址 <https://shouyulove.cn/Handingo/>。
+手语学习 Web 应用：一关一关闯的答题闭环，加上连对、连胜、等级、落叶、每日宝箱、组队和知识竞赛。线上地址 <https://shouyulove.cn/Handingo/>。
 
 ## 功能
 
@@ -10,7 +10,7 @@
 
 **主线**
 
-- `/` 首页是一条森林之路。每个单元是一段可以折叠的小路，默认展开正在学的那一段，上面有每日任务进度。
+- `/` 首页是一条森林之路。每个单元是一条彩色横幅，点开是一段小路；关卡是圆按键，没开的灰色，正在学的是单元的颜色并标着「开始」，学完的变成金色。顶栏常驻连胜天数和落叶数；页面上还有今日宝箱、这一周的连胜格子和等级进度。
 - `/learn/[lessonId]` 答题。三种题型：看手语选词（`sign2word`）、看词选手语（`word2sign`）、看短句视频选句意（`sentence-meaning`）。每题当场判分并给出打法说明，答错的题会排到队尾，全部答对才算通关。键盘 1 到 4 或 A 到 D 选择，回车进下一题。
 - `/exam/[unitId]` 综合考验：从本单元抽 20 题，全部答对才算通过。
 - `/learn/dialogues/[chapterId]`、`/sentences/...` 主题章节的短句练习和对话学习：先看完整对话，再逐句学。
@@ -29,7 +29,7 @@
 
 **个人**
 
-- `/me` 头像、昵称、个人签名、段位、好友码、各项统计、退出登录。`/me/edit` 改头像、昵称（最多 20 字）和个人签名（最多 40 字，可以留空）。头像是六只像素小猫里选一只，没选过的人是橘猫。
+- `/me` 头像、昵称、个人签名、等级进度、好友码、各项统计、音效开关、退出登录。`/me/edit` 改头像、昵称（最多 20 字）和个人签名（最多 40 字，可以留空）。头像是六只像素小猫里选一只，没选过的人是橘猫。
 - `/badges` 徽章馆，`/friends` 林友，`/teams` 2 到 4 人的小队，`/profile/[code]` 公开主页。
 
 **进度与奖励**
@@ -40,7 +40,8 @@
 - 每日任务：当天 XP 满 100，自动领 20 XP 和 50 片落叶。
 - 小队加成：全队当天都完成每日任务时结算，2 人加 19%，3 人加 20%，4 人加 21%，同一支队伍每天只结算一次。
 - 联机对战：胜 20 XP，负 15 XP，平 10 XP，每天前 3 场计入。
-- 徽章 5 枚，段位 7 级，各对应一只小动物。
+- 徽章 5 枚。等级 7 级，各对应一只小动物，按累计 XP 升级（0、50、150、400、900、1800、3500，见 `src/lib/progress/level.ts`）。
+- 答题时连着答对会累计「连对」，进度条旁边亮一团火，答错清零；结算页显示这一关的最高连对。
 
 ## 登录
 
@@ -99,7 +100,7 @@ PASSPORT_URL=http://127.0.0.1:3000/auth pnpm exec next dev --webpack --port 3001
 ## 测试
 
 ```bash
-pnpm test                           # Vitest 单元测试，13 个文件 94 个用例
+pnpm test                           # Vitest 单元测试，14 个文件 97 个用例
 pnpm playwright install chromium    # 第一次运行端到端测试前
 pnpm e2e                            # Playwright 端到端测试，5 个用例
 ```
@@ -107,7 +108,7 @@ pnpm e2e                            # Playwright 端到端测试，5 个用例
 - 单元测试里 `signDb.service` 和 `pk.questionBank` 两个文件要读 `data/sign-database/` 里的词典库和图片。
 - 端到端测试会自己启动通行证替身和开发服务，要求 `.env` 里没有设置 `NEXT_PUBLIC_BASE_PATH`。四个文件：
   - `login.spec.ts`：通行证登录、起昵称、退出、再次登录，以及通行证退出后手语多林国登录态失效。
-  - `happy-path.spec.ts`：新用户打通第一关，看到 XP。
+  - `happy-path.spec.ts`：新用户打通第一关，一路检查连对数；结算页有 XP、最高连对和等级条；回到首页后连胜变成 1 天、今天那一格亮了、第一关变成已通过。
   - `profile.spec.ts`：默认头像是橘猫；改头像、昵称和个人签名后，个人页、页眉和公开主页都跟着变。
   - `pk-duel.spec.ts`：甲开房间，乙凭房间号进入，两边同时开始；乙答错扣分，甲先答完后等乙，两人都答完比总分；回房间再来一局，房主离开后房间关闭。
 - 后两个用例靠只在非生产环境开放的接口拿到正确答案（`/api/test/lesson-answers`、`/api/pk/match/[matchId]/answer-key`），生产环境返回 404。它们用的是第一关和「常用语」主题的题，需要完整的课程数据。
@@ -123,7 +124,7 @@ handingo-web/
 │  └─ seed-data/               # 各章节的选词；authorized-expansion.json 是扩充章节的目录
 ├─ public/art/mascots/         # 七只段位小动物
 ├─ scripts/
-│  ├─ build-fonts.py           # 生成标题字体子集
+│  ├─ build-fonts.py           # 生成标题和数字的字体子集
 │  ├─ install-themed-chapters.ts
 │  └─ bootstrap-sign-db.ts
 ├─ src/
@@ -134,7 +135,7 @@ handingo-web/
 │  │  ├─ fonts/                # 自托管的字体子集
 │  │  └─ globals.css           # 设计系统
 │  ├─ components/
-│  │  ├─ ui/                   # Riso（图标和手画线）、button、blocks、AppImage
+│  │  ├─ ui/                   # Riso（图标）、button、blocks、Avatar、CountUp、SoundSwitch、AppImage
 │  │  ├─ nav/                  # 顶栏、底部导航
 │  │  ├─ forest/               # 森林之路、小动物、段位徽记
 │  │  └─ auth、learn、exam、review、sentences、pk、social、teams、home
@@ -159,15 +160,17 @@ handingo-web/
 
 ## 界面
 
-二维套印风格：暖白底、墨绿线条，颜色版从线条版下面错开露出，按下时对齐。
+「林间积木」：每个能按的东西都是一块有厚度的积木，上面是颜色面，下面露出一道深色的边，按下去沉到底。
 
-- 设计系统在 `src/app/globals.css`，新页面直接用里面的类名，不要引入渐变、模糊阴影和外部字体。
-- 图标、标识和手画线在 `src/components/ui/Riso.tsx`，加图标就在 `ICONS` 里加一项。
-- 标题用思源宋体中粗，数字和西文用 Cormorant Garamond 斜体，都是自托管的子集（`src/app/fonts/`）。正文用系统黑体。
-- 改了界面文字或课程内容之后要重新生成字体子集，否则新出现的字会退回系统字体：
+- 颜色分工固定：金色是「去做」和奖励，绿色是答对和进度，红色是答错，蓝色是选中，橙色是连胜。
+- 设计系统在 `src/app/globals.css`，新页面直接用里面的类名。一种颜色的浅底和深边用 `color-mix` 从 `--plate` 推出来。
+- 图标和标识在 `src/components/ui/Riso.tsx`（粗墨线加实色，组件名沿用早先套印风格时的名字），加图标就在 `ICONS` 里加一项。
+- 标题和按钮用思源黑体特粗，数字和西文用 Rubik 特粗，都是自托管的子集（`src/app/fonts/`）。正文用系统黑体。
+- 反馈以看得见的为主：使用者里有听不见声音的人，所以颜色、位移、数字跳动是第一层，声音和震动（`src/lib/feel.ts`，Web Audio 现场合成，「个人」页可以关）只是再加一层。系统开启「减少动态效果」时动效全部停下。
+- 改了界面文字或课程内容之后要重新生成字体子集，否则新出现的字会退回系统字体。两个源字体在 <https://github.com/google/fonts> 的 `ofl/notosanssc` 和 `ofl/rubik`：
 
   ```bash
-  python3 -B scripts/build-fonts.py <放有 NotoSerifSC 和 CormorantGaramond 源字体的目录>
+  python3 -B scripts/build-fonts.py <放有 NotoSansSC[wght].ttf 和 Rubik[wght].ttf 的目录>
   ```
 
 - 测试用的 `data-testid` 改动时要同步更新 `tests/e2e/`。
@@ -185,7 +188,7 @@ handingo-web/
 ## 数据来源与许可
 
 - 手语图示和释义改编自《国家通用手语词典》，仅用于非商业的教学和无障碍用途。公开部署时要保留出处。
-- 标题字体思源宋体和 Cormorant Garamond 均为 SIL OFL 1.1 许可。
+- 标题字体思源黑体（Noto Sans SC）和数字字体 Rubik 均为 SIL OFL 1.1 许可。
 
 ## 立项时的设计稿
 

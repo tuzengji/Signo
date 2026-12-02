@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils'
 
-/* 套印小图标：每个图标是几笔墨线（48 格画布），其中闭合的形状可以带一块颜色。
- * 画的时候颜色一版、线条一版，颜色向右下错开一点，和以手予爱主站的作品图标是同一种印法。 */
+/* 小图标：每个图标是几笔粗墨线（48 格画布），其中闭合的形状可以填一块颜色。
+ * 线条跟着文字颜色走（放在彩色积木上时就是白线），颜色直接铺在线里。组件名沿用早先套印风格时的 Riso。 */
 
 const INK = {
   leaf: 'var(--color-leaf)',
@@ -71,6 +71,18 @@ const ICONS = {
     ['M24 23.500L26 28L31 28.600L27.300 32L28.300 36.800L24 34.300L19.700 36.800L20.700 32L17 28.600L22 28Z'],
   ],
   plus: [['M24 10V38M10 24H38']],
+  chest: [
+    ['M8 22H40V37C40 39.2 38.2 41 36 41H12C9.8 41 8 39.2 8 37Z', 'butter'],
+    ['M12 9H36C38.2 9 40 10.8 40 13V22H8V13C8 10.8 9.8 9 12 9Z', 'peach'],
+    ['M20 18H28V27H20Z', 'soft'],
+  ],
+  chestOpen: [
+    ['M8 24H40V37C40 39.2 38.2 41 36 41H12C9.8 41 8 39.2 8 37Z', 'butter'],
+    ['M10 24L14 11H34L38 24Z', 'peach'],
+    ['M24 3V7M13 5L15 8M35 5L33 8'],
+  ],
+  sound: [['M7 19H15L24 11V37L15 29H7Z', 'sky'], ['M30 18C33 21 33 27 30 30M35 13C41 19 41 29 35 35']],
+  soundOff: [['M7 19H15L24 11V37L15 29H7Z', 'soft'], ['M31 19L41 29M41 19L31 29']],
   pencil: [['M9 39L11 30L31 10L38 17L18 37Z', 'butter'], ['M27 14L34 21']],
   logout: [['M20 8H12C10 8 8 10 8 12V36C8 38 10 40 12 40H20'], ['M18 24H40M31 15L40 24L31 33']],
   video: [
@@ -115,15 +127,12 @@ type Props = {
 
 export function Riso({ name, size = 24, className, plain = false, title }: Props) {
   const shapes: Shape[] = ICONS[name]
-  const line = (size >= 56 ? 2.2 : size >= 34 ? 1.9 : 1.7) * 48 / size
-  const slip = (size >= 56 ? 3.4 : size >= 34 ? 2.6 : 1.7) * 48 / size
+  const line = (size >= 56 ? 3.2 : size >= 30 ? 2.7 : size >= 20 ? 2.4 : 2.1) * 48 / size
   return (
     <svg viewBox="0 0 48 48" width={size} height={size} className={cn('riso', className)} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
       {!plain && (
-        <g transform={`translate(${slip.toFixed(2)} ${(slip * 0.8).toFixed(2)})`}>
-          <g className="riso-colour">
-            {shapes.map(([d, colour], i) => colour ? <path key={i} d={d} fill={INK[colour]} /> : null)}
-          </g>
+        <g className="riso-colour">
+          {shapes.map(([d, colour], i) => colour ? <path key={i} d={d} fill={INK[colour]} /> : null)}
         </g>
       )}
       <g className="riso-line" strokeWidth={line.toFixed(2)}>
@@ -140,14 +149,12 @@ export function BrandMark({ size = 40, className }: { size?: number; className?:
   const sleeve = 'M32 151H60V217H32Z'
   return (
     <svg viewBox="0 12 256 232" width={size} height={size * 232 / 256} className={cn('riso', className)} aria-hidden>
-      <g transform="translate(11 9)">
-        <g className="riso-colour">
-          <path d={leaf} fill="var(--color-leaf)" />
-          <path d={hand} fill="var(--color-palm)" />
-          <path d={sleeve} fill="var(--color-sage)" />
-        </g>
+      <g className="riso-colour">
+        <path d={leaf} fill="var(--color-leaf)" />
+        <path d={hand} fill="var(--color-palm)" />
+        <path d={sleeve} fill="var(--color-butter)" />
       </g>
-      <g className="riso-line" strokeWidth={size >= 56 ? 8 : 10.5}>
+      <g className="riso-line" strokeWidth={size >= 56 ? 10 : 13}>
         <path d={leaf} />
         <path d="M100 124C120 104 140 84 156 66" />
         <path d={hand} />

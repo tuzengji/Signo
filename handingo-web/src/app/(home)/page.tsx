@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { buttonClass } from '@/components/ui/button'
-import { Riso, Scribble } from '@/components/ui/Riso'
+import { Riso } from '@/components/ui/Riso'
 import { getCompletedUnitIds, getLessonTree } from '@/lib/curriculum/service'
 import { getSessionUser } from '@/lib/auth/session'
 import { getLessonProgressMap, getUserProgress } from '@/lib/progress/service'
@@ -14,17 +14,20 @@ import { ECONOMY } from '@/config/economy'
 import { ForestPath } from '@/components/forest/ForestPath'
 import { Mascot } from '@/components/forest/Mascot'
 import { DailyQuestBanner } from '@/components/home/DailyQuestBanner'
+import { StreakCard } from '@/components/home/StreakCard'
+import { LevelCard } from '@/components/home/LevelCard'
+import { getHud, getWeekActivity } from '@/lib/progress/hud'
 import { getChapterMistakeCounts } from '@/lib/vocabulary/service'
 import { sentenceChapters } from '@/lib/sentences/chapters'
 
 export default async function Home() {
   const [tree, user] = await Promise.all([getLessonTree(), getSessionUser()])
-  const [progress, userProgress, mistakeCounts, completedUnitIds, passes] = user
+  const [progress, userProgress, mistakeCounts, completedUnitIds, passes, hud, week] = user
     ? await Promise.all([
       getLessonProgressMap(user.id), getUserProgress(user.id), getChapterMistakeCounts(user.id),
-      getCompletedUnitIds(user.id), listUnitPasses(user.id),
+      getCompletedUnitIds(user.id), listUnitPasses(user.id), getHud(user.id), getWeekActivity(user.id),
     ])
-    : [{}, null, {}, [], []]
+    : [{}, null, {}, [], [], null, []]
   const themedIds = new Set(sentenceChapters.map((chapter) => chapter.mainUnitId))
   const themed = tree.filter((entry) => themedIds.has(entry.unit.id))
   const vocabulary = tree.filter((entry) => !themedIds.has(entry.unit.id))
@@ -44,7 +47,7 @@ export default async function Home() {
 
   return (
     <div className="home rise">
-      <aside className="home-aside stack">
+      <div className="home-top stack">
         {user && userProgress && (
           <DailyQuestBanner
             todayXp={userProgress.todayXp}
@@ -54,21 +57,12 @@ export default async function Home() {
             bonusLeaves={ECONOMY.DAILY_QUEST_BONUS_LEAVES}
           />
         )}
-
         {!user && <GuestInvite />}
-
-        <Link href="/dictionary" className="card card--tight row-link" data-testid="home-dictionary-link">
-          <Riso name="book" size={34} />
-          <div className="grow">
-            <p className="row-title">手语词库</p>
-          </div>
-          <Riso name="arrowRight" size={20} plain className="go" />
-        </Link>
-      </aside>
+      </div>
 
       <section className="home-main">
         <div className="page-head">
-          <h1 className="page-title">森林之路<Scribble draw /></h1>
+          <h1 className="page-title">森林之路</h1>
         </div>
 
         {tree.length === 0 ? (
@@ -85,6 +79,18 @@ export default async function Home() {
           <ForestPath units={vocabulary} progress={progress} examGates={examGates} mistakeCounts={mistakeCounts} completedUnitIds={completedUnitIds} />
         </details>}
       </section>
+
+      <aside className="home-more stack">
+        {user && hud && <StreakCard streak={hud.streak} lit={hud.streakLit} week={week} />}
+        {user && hud && <LevelCard totalXp={hud.totalXp} />}
+        <Link href="/dictionary" className="card card--tight row-link" data-testid="home-dictionary-link">
+          <Riso name="book" size={34} />
+          <div className="grow">
+            <p className="row-title">手语词库</p>
+          </div>
+          <Riso name="arrowRight" size={20} plain className="go" />
+        </Link>
+      </aside>
     </div>
   )
 }
@@ -94,9 +100,9 @@ function GuestInvite() {
     <div className="card card--plate invite" style={{ '--plate': 'var(--color-leaf)' } as CSSProperties}>
       <Mascot name="squirrel" className="h-24 w-24 bob" />
       <div>
-        <h2 className="invite-title">林子里留一把椅子给你</h2>
+        <h2 className="invite-title">一关一关，学会手语</h2>
         <div className="btn-row">
-          <Link href="/login" className={buttonClass('primary')}>用统一通行证进入</Link>
+          <Link href="/login" className={buttonClass('primary', 'lg')}>开始学习</Link>
         </div>
       </div>
     </div>

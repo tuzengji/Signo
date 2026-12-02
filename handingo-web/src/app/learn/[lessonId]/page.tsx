@@ -29,6 +29,9 @@ export default function LessonPage() {
   const [done, setDone] = useState<ClearLessonResult | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [settling, setSettling] = useState<'idle' | 'busy' | 'failed'>('idle')
+  // 连对：现在连着答对了几题，以及这一关里最长连了几题
+  const [combo, setCombo] = useState(0)
+  const [bestCombo, setBestCombo] = useState(0)
 
   useEffect(() => {
     let cancel = false
@@ -81,7 +84,7 @@ export default function LessonPage() {
   }
   if (!queue) return <QuizStatus loading>林叶正在翻开…</QuizStatus>
   if (total === 0) return <QuizStatus><p>这关还没有叶子。</p><Button onClick={() => router.push('/')}>回到森林</Button></QuizStatus>
-  if (done) return <CompletionScreen result={done} onBack={() => router.push('/')} />
+  if (done) return <CompletionScreen result={done} bestCombo={bestCombo} onBack={() => { router.push('/'); router.refresh() }} />
 
   async function settle() {
     if (submittingRef.current) return
@@ -143,7 +146,7 @@ export default function LessonPage() {
 
   return (
     <div className="quiz quiz-screen">
-      <QuizTop backLabel="回到森林" onBack={() => router.push('/')} total={total} completed={completed} />
+      <QuizTop backLabel="回到森林" onBack={() => router.push('/')} total={total} completed={completed} combo={combo} />
       {sentenceCount > 0 && (
         <p className="tag tag--leaf quiz-stage" data-testid="lesson-stage">
           {q.type === 'sentence-meaning' ? '2 / 2　短句理解' : '1 / 2　词语练习'}
@@ -162,6 +165,12 @@ export default function LessonPage() {
         questionIndex={completed}
         totalCount={total}
         onAnswered={onAnswered}
+        combo={combo}
+        onGraded={(isCorrect) => {
+          const next = isCorrect ? combo + 1 : 0
+          setBestCombo((best) => Math.max(best, next))
+          setCombo(next)
+        }}
       />
     </div>
   )

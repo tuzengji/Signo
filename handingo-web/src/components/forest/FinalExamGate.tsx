@@ -20,7 +20,7 @@ export function FinalExamGate({
 
   return (
     <div className="exam-gate" data-testid={`exam-gate-${unitId}-available`}>
-      <Link href={`/exam/${unitId}`} className={buttonClass('secondary', 'md')}>
+      <Link href={`/exam/${unitId}`} className={buttonClass('ink', 'md')}>
         <Riso name="scroll" size={22} /> 综合复习考验
       </Link>
     </div>

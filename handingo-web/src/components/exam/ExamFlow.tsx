@@ -13,6 +13,7 @@ import { EXAM_QUESTION_COUNT } from '@/config/exam'
 import { createClientId } from '@/lib/clientId'
 import { SignMediaPair } from '@/components/learn/SignMediaPair'
 import { SentenceClip } from '@/components/learn/SentenceClip'
+import { feel } from '@/lib/feel'
 
 type Phase = 'idle' | 'fetching' | 'asking' | 'wrong' | 'submitting' | 'submit-failed' | 'done' | 'error'
 type PassResult = { clearedLessonIds: string[]; lessonsCleared: number; xpDelta: number; leavesDelta: number }
@@ -98,6 +99,7 @@ export function ExamFlow({
       const data = await res.json()
       if (!res.ok) throw new Error('grade failed')
       if (data.isCorrect) {
+        feel.correct(Math.min(index + 1, 8))
         setFeedback('correct')
         answersRef.current = [...answersRef.current, { questionId: q.id, choice: i }]
         await new Promise((r) => setTimeout(r, 500))
@@ -110,6 +112,7 @@ export function ExamFlow({
           setIndex(nextIndex)
         }
       } else {
+        feel.wrong()
         setFeedback('wrong')
         setPhase('wrong')
         await new Promise((r) => setTimeout(r, 1100))
@@ -192,7 +195,7 @@ export function ExamFlow({
 
   return (
     <div className="quiz quiz-screen">
-      <QuizTop backLabel="回到森林" onBack={() => router.push('/')} total={EXAM_QUESTION_COUNT} completed={index + (feedback === 'correct' ? 1 : 0)} current={index + 1}
+      <QuizTop backLabel="回到森林" onBack={() => router.push('/')} total={EXAM_QUESTION_COUNT} completed={index + (feedback === 'correct' ? 1 : 0)} current={index + 1} combo={index + (feedback === 'correct' ? 1 : 0)}
         context={`${unitTitle} · 综合复习`} countTestId="exam-progress" />
       <div data-testid="exam-current-qid" data-qid={q.id} hidden />
 

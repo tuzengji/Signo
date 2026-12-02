@@ -22,14 +22,28 @@ test('sign up -> home -> play first lesson -> see XP', async ({ page }) => {
   expect(answersRes.ok()).toBeTruthy()
   const answers: Record<string, number> = await answersRes.json()
 
-  for (const q of questions) {
+  for (const [i, q] of questions.entries()) {
     const correct = answers[q.id]
     await expect(page.getByTestId(`choice-${correct}`)).toBeVisible({ timeout: 5000 })
     await page.getByTestId(`choice-${correct}`).click()
     await expect(page.getByTestId('answer-feedback')).toBeVisible({ timeout: 5000 })
+    // 连着答对：从第 2 题起，结果条和进度条旁边都亮出连对数
+    if (i >= 1) {
+      await expect(page.getByTestId('verdict-combo')).toContainText(String(i + 1))
+      await expect(page.getByTestId('combo')).toContainText(String(i + 1))
+    }
     await page.getByTestId('next-question').click()
   }
 
   await expect(page.getByTestId('lesson-complete')).toBeVisible({ timeout: 10_000 })
   await expect(page.getByTestId('xp-gain')).toContainText(/\+\d+ XP/)
+  await expect(page.getByTestId('best-combo')).toContainText(String(questions.length))
+  await expect(page.getByTestId('level-progress')).toBeVisible()
+
+  // 回到首页：顶栏的连胜变成 1 天，这一周里今天那一格亮了，第一关变成已通过，「开始」移到下一关
+  await page.getByRole('button', { name: '继续' }).click()
+  await page.waitForURL('/')
+  await expect(page.getByTestId('hud')).toContainText('1')
+  await expect(page.locator('.week li.is-today')).toHaveClass(/is-lit/)
+  await expect(page.locator('.node--cleared')).toHaveCount(1)
 })

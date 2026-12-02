@@ -7,6 +7,9 @@ import { RowLink, Section, Stat, Streak } from '@/components/ui/blocks'
 import { TIER_MASCOT, MASCOT_LABEL } from '@/components/forest/Mascot'
 import { Avatar } from '@/components/ui/Avatar'
 import { getMyProfile } from '@/lib/profile/service'
+import { getHud } from '@/lib/progress/hud'
+import { LevelCard } from '@/components/home/LevelCard'
+import { SoundSwitch } from '@/components/ui/SoundSwitch'
 import { getSessionUser } from '@/lib/auth/session'
 import { readPassport } from '@/lib/auth/passport'
 import { getUserProgress } from '@/lib/progress/service'
@@ -17,15 +20,16 @@ export default async function MePage() {
   const user = await getSessionUser()
   if (!user) redirect('/login')
 
-  const [progress, friends, teams, passport, profile] = await Promise.all([
+  const [progress, friends, teams, passport, profile, hud] = await Promise.all([
     getUserProgress(user.id),
     listFriends(user.id),
     listMyTeams(user.id),
     readPassport().catch(() => null),
     getMyProfile(user.id),
+    getHud(user.id),
   ])
 
-  const mascot = TIER_MASCOT[Math.min(Math.max(progress.tier, 1), 7)]
+  const mascot = TIER_MASCOT[Math.min(Math.max(user.tier, 1), 7)]
 
   return (
     <div className="me">
@@ -34,7 +38,7 @@ export default async function MePage() {
           <Avatar avatar={user.avatar} className="h-24 w-24" />
           <div className="min-w-0">
             <h1 className="profile-name" data-testid="me-nickname">{user.nickname}</h1>
-            <p className="profile-tier">{MASCOT_LABEL[mascot]} · <span className="num">L{progress.tier}</span></p>
+            <p className="profile-tier">{MASCOT_LABEL[mascot]} · <span className="num">L{user.tier}</span></p>
           </div>
         </div>
         {profile?.bio && <p className="profile-bio" data-testid="me-bio">{profile.bio}</p>}
@@ -43,11 +47,12 @@ export default async function MePage() {
           <span className="chip chip--static">好友码 <span className="code">{user.friendCode}</span></span>
           <span className="chip chip--static"><Riso name="leaf" size={18} /> <span className="num">{progress.leaves}</span> 落叶</span>
         </div>
+        <LevelCard totalXp={progress.totalXp} />
         <div className="stats-grid">
           <Stat label="今日" value={`+${progress.todayXp}`} unit="XP" accent />
           <Stat label="累计" value={progress.totalXp} unit="XP" />
           <Stat label="本周" value={progress.weeklyXp} unit="XP" />
-          <Stat label="连胜"><Streak days={progress.currentStreak} /></Stat>
+          <Stat label="连胜"><Streak days={hud?.streak ?? 0} /></Stat>
           <Stat label="最长" value={progress.bestStreak} unit="天" />
           <Stat label="通关" value={progress.lessonsClearedTotal} unit="次" />
         </div>
@@ -61,6 +66,14 @@ export default async function MePage() {
             <li><RowLink href="/review" icon="sprout" title="今日复习" testId="me-review-link" /></li>
             <li><RowLink href="/badges" icon="medal" title="徽章馆" /></li>
           </ul>
+        </Section>
+
+        <Section title="设置">
+          <div className="card card--tight setting">
+            <Riso name="sound" size={30} />
+            <p className="row-title grow">音效和震动</p>
+            <SoundSwitch />
+          </div>
         </Section>
 
         <Section title="团队协作" hint={`${teams.length} 支`} href="/teams" hrefLabel="管理团队">

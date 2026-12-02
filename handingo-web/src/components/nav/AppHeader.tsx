@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { TierBadge } from '@/components/forest/TierBadge'
-import { BrandMark, Riso, Scribble } from '@/components/ui/Riso'
+import { BrandMark, Riso } from '@/components/ui/Riso'
 import { cn } from '@/lib/utils'
 import { AUTH_ROUTES, isImmersiveRoute, TABS } from './routeChrome'
 
@@ -13,13 +13,15 @@ type HeaderUser = {
   avatar: string
 } | null
 
-export function AppHeader({ user }: { user: HeaderUser }) {
+type HeaderHud = { streak: number; streakLit: boolean; leaves: number } | null
+
+export function AppHeader({ user, hud = null }: { user: HeaderUser; hud?: HeaderHud }) {
   const pathname = usePathname() ?? '/'
   if (isImmersiveRoute(pathname)) return null
   const auth = AUTH_ROUTES.has(pathname)
 
   return (
-    <header className="topbar">
+    <header className={cn('topbar', user && 'topbar--user')}>
       <Link href="/" className="brand" aria-label="手语多林国 Handingo 首页">
         <BrandMark size={38} />
         <span className="brand-name">手语多林国<span className="latin">Handingo</span></span>
@@ -31,7 +33,6 @@ export function AppHeader({ user }: { user: HeaderUser }) {
             return (
               <Link key={tab.href} href={tab.href} aria-current={active ? 'page' : undefined} className={cn(active && 'is-on')}>
                 {tab.label}
-                <Scribble />
               </Link>
             )
           })}
@@ -39,9 +40,17 @@ export function AppHeader({ user }: { user: HeaderUser }) {
       )}
       <div className="topbar-end">
         {user ? (
-          <Link href={`/profile/${user.friendCode}`} aria-label="我的公开主页" className="tier-link">
-            <TierBadge tier={user.tier} avatar={user.avatar} />
-          </Link>
+          <>
+            {hud && (
+              <Link href="/me" className="hud" aria-label={`连胜 ${hud.streak} 天，落叶 ${hud.leaves} 片`} data-testid="hud">
+                <span className={cn('hud-item hud-item--streak', !hud.streakLit && 'is-cold')}><Riso name="flame" size={24} plain={!hud.streakLit} /><span className="num">{hud.streak}</span></span>
+                <span className="hud-item hud-item--leaves"><Riso name="leaf" size={22} /><span className="num">{hud.leaves}</span></span>
+              </Link>
+            )}
+            <Link href="/me" aria-label="个人" className="tier-link">
+              <TierBadge tier={user.tier} avatar={user.avatar} />
+            </Link>
+          </>
         ) : !auth && (
           <Link href="/login" className="text-link">
             进入森林 <Riso name="arrowRight" size={18} plain />
