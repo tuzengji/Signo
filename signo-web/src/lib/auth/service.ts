@@ -1,17 +1,15 @@
 import { randomBytes } from 'node:crypto'
 import { prisma } from '@/lib/db'
-import { hashPassword, verifyPassword } from './password'
+import { verifyPassword } from './password'
 import type { SessionUser } from './types'
-import type { LoginInput, RegisterInput } from './auth.schema'
 
-export type AuthError =
-  | { ok: false; code: 'USERNAME_TAKEN' }
-  | { ok: false; code: 'INVALID_CREDENTIALS' }
-
-export type AuthSuccess = { ok: true; user: SessionUser }
-export type AuthResult = AuthSuccess | AuthError
+/* 账号由手语分社统一通行证管理：一个通行证用户对应一个手诺用户（User.passportId）。
+ * 接入通行证之前用用户名和密码注册的旧账号，passportId 为空，可以由本人接到自己的通行证上。 */
 
 const CODE_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+
+/** 通行证用户没有手诺密码。这个值不是合法的哈希，任何密码都对不上。 */
+const NO_PASSWORD = '!passport'
 
 /** 6 位好友码。固定长度，用系统随机源生成。 */
 function friendCode(): string {
@@ -45,42 +43,52 @@ function toSessionUser(u: {
   }
 }
 
-export async function registerUser(input: RegisterInput): Promise<AuthResult> {
-  const exists = await prisma.user.findUnique({
-    where: { username: input.username },
-  })
-  if (exists) return { ok: false, code: 'USERNAME_TAKEN' }
+export async function findPassportUser(passportId: string): Promise<SessionUser | null> {
+  const u = await prisma.user.findUnique({ where: { passportId } })
+  return u ? toSessionUser(u) : null
+}
 
-  const passwordHash = await hashPassword(input.password)
-  // 两个人同时注册同一个名字，或好友码恰好撞上已有的：前者告诉用户换名字，后者换一个码再试。
+/** 通行证用户第一次来手诺：起个昵称，建一份新的进度。 */
+export async function createPassportUser(passportId: string, nickname: string): Promise<SessionUser> {
+  // 两个标签页同时提交，或好友码恰好撞上已有的：前者直接用已经建好的那份，后者换一个码再试。
   for (let attempt = 0; ; attempt++) {
     try {
       const created = await prisma.user.create({
         data: {
-          username: input.username,
-          nickname: input.nickname,
-          passwordHash,
+          passportId,
+          username: `syl_${passportId.replace(/-/g, '')}`,
+          nickname,
+          passwordHash: NO_PASSWORD,
           friendCode: friendCode(),
         },
       })
-      return { ok: true, user: toSessionUser(created) }
+      return toSessionUser(created)
     } catch (error) {
       const conflict = uniqueConflict(error)
       if (conflict === null) throw error
-      if (conflict.includes('username')) return { ok: false, code: 'USERNAME_TAKEN' }
-      if (attempt >= 4) {
-        const taken = await prisma.user.findUnique({ where: { username: input.username } })
-        if (taken) return { ok: false, code: 'USERNAME_TAKEN' }
-        throw error
-      }
+      const existing = await findPassportUser(passportId)
+      if (existing) return existing
+      if (attempt >= 4) throw error
     }
   }
 }
 
-export async function authenticateUser(input: LoginInput): Promise<AuthResult> {
-  const u = await prisma.user.findUnique({ where: { username: input.username } })
-  if (!u) return { ok: false, code: 'INVALID_CREDENTIALS' }
-  const okPw = await verifyPassword(input.password, u.passwordHash)
-  if (!okPw) return { ok: false, code: 'INVALID_CREDENTIALS' }
+export type ClaimResult =
+  | { ok: true; user: SessionUser }
+  | { ok: false; code: 'INVALID_CREDENTIALS' | 'ALREADY_LINKED' | 'PASSPORT_IN_USE' }
+
+/** 把接入通行证之前的旧账号接到当前通行证上，原来的进度、好友和队伍都跟着过来。 */
+export async function claimLegacyUser(passportId: string, username: string, password: string): Promise<ClaimResult> {
+  if (await prisma.user.findUnique({ where: { passportId } })) return { ok: false, code: 'PASSPORT_IN_USE' }
+  const u = await prisma.user.findUnique({ where: { username } })
+  if (!u || !(await verifyPassword(password, u.passwordHash).catch(() => false))) return { ok: false, code: 'INVALID_CREDENTIALS' }
+  if (u.passportId) return { ok: false, code: 'ALREADY_LINKED' }
+  try {
+    const linked = await prisma.user.updateMany({ where: { id: u.id, passportId: null }, data: { passportId } })
+    if (linked.count !== 1) return { ok: false, code: 'ALREADY_LINKED' }
+  } catch (error) {
+    if (uniqueConflict(error) === null) throw error
+    return { ok: false, code: 'PASSPORT_IN_USE' }
+  }
   return { ok: true, user: toSessionUser(u) }
 }

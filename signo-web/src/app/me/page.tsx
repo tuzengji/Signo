@@ -1,11 +1,12 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { withBasePath } from '@/lib/basePath'
-import { Button, buttonClass } from '@/components/ui/button'
+import { buttonClass } from '@/components/ui/button'
 import { Riso } from '@/components/ui/Riso'
+import { LogoutButton } from '@/components/auth/LogoutButton'
 import { RowLink, Section, Stat, Streak } from '@/components/ui/blocks'
 import { Mascot, TIER_MASCOT, MASCOT_LABEL } from '@/components/forest/Mascot'
 import { getSessionUser } from '@/lib/auth/session'
+import { readPassport } from '@/lib/auth/passport'
 import { getUserProgress } from '@/lib/progress/service'
 import { listFriends } from '@/lib/social/service'
 import { listMyTeams } from '@/lib/teams/service'
@@ -14,10 +15,11 @@ export default async function MePage() {
   const user = await getSessionUser()
   if (!user) redirect('/login')
 
-  const [progress, friends, teams] = await Promise.all([
+  const [progress, friends, teams, passport] = await Promise.all([
     getUserProgress(user.id),
     listFriends(user.id),
     listMyTeams(user.id),
+    readPassport().catch(() => null),
   ])
 
   const mascot = TIER_MASCOT[Math.min(Math.max(progress.tier, 1), 7)]
@@ -97,9 +99,11 @@ export default async function MePage() {
 
       <div className="me-foot rise-3">
         <Link href={`/profile/${user.friendCode}`} className={buttonClass('ink', 'md', 'btn--block')}>公开主页</Link>
-        <form action={withBasePath('/api/auth/logout')} method="post">
-          <Button type="submit" variant="danger" className="btn--block"><Riso name="logout" size={18} plain /> 退出登录</Button>
-        </form>
+        <LogoutButton />
+        <p className="me-pass">
+          <span>{passport?.phoneMasked ? <>通行证 <span className="num">{passport.phoneMasked}</span></> : '手语分社统一通行证'}</span>
+          <a href="/auth/" className="text-link">管理通行证</a>
+        </p>
       </div>
     </div>
   )

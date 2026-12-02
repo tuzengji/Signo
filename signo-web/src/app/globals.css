@@ -480,6 +480,13 @@ a.node:active .node-face { transform: translate(3px, 3px); box-shadow: 1px 1px 0
 .auth-head { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; animation: rise .7s var(--ease-glide) both; }
 .auth-head .page-title { position: relative; display: inline-block; }
 .auth-switch { text-align: center; font-size: 15px; color: var(--color-ink-2); }
+.auth-switch .text-link { margin-left: 4px; }
+.auth-note { font-size: 14px; line-height: 1.75; color: var(--color-ink-3); }
+.auth-wait { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; font-size: 15px; color: var(--color-ink-2); }
+.auth-legacy { border-top: 1px solid var(--hair); padding-top: 6px; }
+.auth-legacy > form { padding: 6px 0 4px; animation: rise .5s var(--ease-glide) both; }
+.me-pass { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--color-ink-3); }
+.me-pass .text-link { font-size: 14px; }
 
 /* ───────── 个人、林友、队伍、排行这些列表页 ───────── */
 .section { display: flex; flex-direction: column; gap: 12px; }

@@ -16,6 +16,7 @@ model User {
   passwordHash   String
   nickname       String
   friendCode     String        @unique
+  passportId     String?       @unique          // 手语分社统一通行证的用户 UUID；旧的用户名账号在接过来之前为空
   avatarSeed     String        @default("default")
   role           String        @default("user") // user | admin
   tier           Int           @default(1)      // 1..7 森林段位

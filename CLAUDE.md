@@ -4,6 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **手诺 · Signo** — sign language learning web app (Duolingo-style answer loop + forest tier/badges/PK gamification + leaves currency, daily quest, team-bonus co-op).
 
+> **Status note (2026-12-02).** Parts of this file describe the May 2026 codebase and are out of date:
+> the forest UI primitives were replaced by the riso design system in `signo-web/src/app/globals.css` and `src/components/ui/`,
+> and username/password auth was replaced by 手语分社统一通行证 login (`src/lib/auth/passport.ts`, `POST /api/auth/passport`).
+> The e2e specs still use the old register form. See 「当前状态」 at the top of `signo-web/README.md` first.
+
 ## Repo layout
 
 ```

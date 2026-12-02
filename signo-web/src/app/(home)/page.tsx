@@ -100,8 +100,7 @@ function GuestInvite() {
           起个名字，就能看见属于你的小动物。每学会一个手语，就有一片叶子为你落下。
         </p>
         <div className="btn-row">
-          <Link href="/register" className={buttonClass('primary')}>创建小屋</Link>
-          <Link href="/login" className={buttonClass('ink')}>已经有名字</Link>
+          <Link href="/login" className={buttonClass('primary')}>用统一通行证进入</Link>
         </div>
       </div>
     </div>

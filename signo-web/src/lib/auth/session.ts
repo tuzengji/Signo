@@ -1,6 +1,8 @@
 import { cookies } from 'next/headers'
+import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
-import { verifySession } from './jwt'
+import { signSession, verifySession } from './jwt'
+import { currentPassportKey } from './passport'
 import type { SessionUser } from './types'
 
 export const SESSION_COOKIE = 'signo_session'
@@ -11,6 +13,8 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   if (!token) return null
   const payload = await verifySession(token)
   if (!payload) return null
+  // 通行证退出或换了账号以后，原来的手诺登录态跟着失效
+  if (payload.pk !== await currentPassportKey()) return null
   const u = await prisma.user.findUnique({ where: { id: payload.uid } })
   if (!u) return null
   return {
@@ -21,4 +25,19 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     tier: u.tier,
     role: u.role === 'admin' ? 'admin' : 'user',
   }
+}
+
+/** 登录成功的应答：写入手诺的登录态，并和这次通行证会话绑在一起。 */
+export async function sessionResponse(req: Request, user: SessionUser, passportKey: string): Promise<NextResponse> {
+  const token = await signSession({ uid: user.id, pk: passportKey })
+  const res = NextResponse.json({ id: user.id, nickname: user.nickname })
+  res.cookies.set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    // 经 HTTPS 访问时只在加密连接上发送；本机开发走 HTTP，保持原样
+    secure: req.headers.get('x-forwarded-proto') === 'https',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 60 * 60 * 24 * 30,
+  })
+  return res
 }

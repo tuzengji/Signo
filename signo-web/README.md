@@ -8,6 +8,42 @@
 
 ---
 
+## 当前状态（2026-12-02）
+
+线上地址：<https://shouyulove.cn/signo/>。这一节是最新情况，后面各节写于 2026 年 5 月，其中界面、登录和目录结构的描述已经过时，以这一节和代码为准。
+
+**界面**：全部页面换成以手予爱的二维套印风格（暖白底、墨绿线条、错版色块，思源宋体标题）。
+
+- 设计系统在 `src/app/globals.css`，图标和手画线在 `src/components/ui/Riso.tsx`，页面通用块在 `src/components/ui/blocks.tsx`。
+- 标题字体是自托管的子集（`src/app/fonts/`），由 `scripts/build-fonts.py` 生成。改了界面文字或课程内容之后要重新生成，否则新出现的字会退回系统字体。
+- 旧的森林装饰组件、`Card` 组件和从 jsDelivr 加载的字体已经去掉；七只段位小动物保留（`public/art/mascots/`）。
+- 电脑端是顶部导航加宽栏，手机端是底部导航。所有 `data-testid` 保留。
+
+**登录**：改用手语分社统一通行证（<https://shouyulove.cn/auth/>），原来的用户名密码注册和登录已经去掉。
+
+- 登录页 `src/app/(auth)/login/page.tsx` 加载同域的 `/auth/sdk.js`，在当前页弹出通行证登录框；`/register` 跳到 `/login`。
+- 后端在 `src/lib/auth/passport.ts`：把浏览器带来的通行证 Cookie 转给本机的通行证服务核验，拿回用户 UUID 和打了码的手机号，手诺不保存手机号。
+- 用户表多了一列 `User.passportId`（迁移 `20261202010000_passport_login`）。接口是 `POST /api/auth/passport`（登录，第一次来时带 `nickname` 建档）和 `POST /api/auth/passport/claim`（把接入前的旧账号接到当前通行证上）。
+- 通行证退出或换了账号，手诺的登录态跟着失效；手诺的「退出登录」会同时退出通行证。
+- 这套登录依赖和通行证部署在同一个域名下。在自己的电脑上开发时，需要在本机起一份通行证服务，并在前面放一个同域代理，把 `/auth/` 转给它、其余转给手诺。
+
+**环境变量**
+
+| 变量 | 说明 |
+| --- | --- |
+| `DATABASE_URL` | SQLite 路径，例如 `file:./dev.db` |
+| `JWT_SECRET` | 手诺登录态的签名密钥，至少 32 个字符 |
+| `NEXT_PUBLIC_BASE_PATH` | 部署在子路径时填，例如 `/signo`；构建和运行时都要有 |
+| `PASSPORT_URL` | 通行证服务的内部地址，默认 `http://127.0.0.1:8767` |
+| `PASSPORT_PROJECT` | 在通行证里登记的项目标识，默认 `signo` |
+| `SIGNO_LIBRARY_HOST`、`SIGNO_LIBRARY_AUTH` | 原始视频库的地址和口令，两个都配了才提供词条的原始视频 |
+
+**仓库里没有的数据**：主题章节用到的句子视频（`public/sentence-clips/`）、扩充后的词典库和新增图片（`data/sign-database/`）没有放进这个公开仓库。仓库里的 `data/sign-database/` 仍是 5 月的版本，和现在的代码不完全匹配，主题章节、对话学习和部分词条会缺内容。
+
+**测试**：`pnpm test` 的单元测试已随登录改动更新。`tests/e2e/` 的两个 Playwright 用例还是走旧的注册表单，接入通行证之后需要改写才能运行。
+
+---
+
 ## 快速开始
 
 环境要求：Node ≥ 20.19（已在 Node 25 验证），pnpm 10+。
@@ -25,7 +61,7 @@ pnpm prisma migrate dev
 pnpm prisma db seed
 
 pnpm dev
-# 打开 http://localhost:3000，先去 /register 创建账号。
+# 打开 http://localhost:3000。登录需要同域的统一通行证，见上面「当前状态」一节。
 ```
 
 ## 测试
