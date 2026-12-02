@@ -3,7 +3,7 @@ import type { FullConfig } from '@playwright/test'
 /* 开发服务第一次编译某个路由时，会让已经打开的页面整页重载，页面里的状态（比如正在房间里等对手）
  * 就丢了。所以在跑用例之前把用到的页面和接口都请求一遍，让它们先编译好。只管触发编译，不看结果。 */
 const GET = [
-  '/', '/login', '/register', '/me', '/friends', '/pk', '/pk/room/0000', '/pk/match/warm-up', '/learn/warm-up',
+  '/', '/login', '/register', '/me', '/me/edit', '/profile/WARMUP', '/friends', '/pk', '/pk/room/0000', '/pk/match/warm-up', '/learn/warm-up',
   '/api/learn/lesson/warm-up', '/api/test/lesson-answers?lessonId=warm-up',
   '/api/pk/room/0000/events', '/api/pk/who',
   '/api/pk/match/warm-up/state', '/api/pk/match/warm-up/events', '/api/pk/match/warm-up/answer-key',

@@ -26,7 +26,7 @@ export default async function RootLayout({
     <html lang="zh-CN">
       <body>
         <div className="app">
-          <AppHeader user={user ? { friendCode: user.friendCode, tier: user.tier } : null} />
+          <AppHeader user={user ? { friendCode: user.friendCode, tier: user.tier, avatar: user.avatar } : null} />
           <AppMain>{children}</AppMain>
           <BottomNav />
         </div>

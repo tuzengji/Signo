@@ -73,7 +73,7 @@ export async function getRecentMatches(userId: string, limit = 10) {
   const otherIds = rows.map((r) => (r.aId === userId ? r.bId : r.aId))
   const others = await prisma.user.findMany({
     where: { id: { in: otherIds } },
-    select: { id: true, nickname: true, friendCode: true, tier: true },
+    select: { id: true, nickname: true, friendCode: true, tier: true, avatarSeed: true },
   })
   const byId = new Map(others.map((o) => [o.id, o]))
   return rows.map((r): {
@@ -87,7 +87,7 @@ export async function getRecentMatches(userId: string, limit = 10) {
     winnerId: string | null
     endedReason: string | null
     endedAt: Date | null
-    opponent: { id: string; nickname: string; friendCode: string; tier: number } | undefined
+    opponent: { id: string; nickname: string; friendCode: string; tier: number; avatarSeed: string } | undefined
   } => {
     const isA = r.aId === userId
     return {

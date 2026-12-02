@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db'
 import { signSession, verifySession } from './jwt'
 import { currentPassportKey } from './passport'
 import type { SessionUser } from './types'
+import { avatarKey } from '@/lib/profile/avatars'
 
 export const SESSION_COOKIE = 'handingo_session'
 
@@ -23,6 +24,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     nickname: u.nickname,
     friendCode: u.friendCode,
     tier: u.tier,
+    avatar: avatarKey(u.avatarSeed),
     role: u.role === 'admin' ? 'admin' : 'user',
   }
 }

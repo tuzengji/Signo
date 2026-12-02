@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { buttonClass } from '@/components/ui/button'
 import { PageHead } from '@/components/ui/blocks'
-import { Mascot, TIER_MASCOT } from '@/components/forest/Mascot'
+import { Avatar } from '@/components/ui/Avatar'
 import { getSessionUser } from '@/lib/auth/session'
 import { getWeeklyLeaders } from '@/lib/progress/service'
 import { cn } from '@/lib/utils'
@@ -28,13 +28,12 @@ export default async function LeaderboardPage() {
         <ol className="ranks">
           {leaders.map((row, i) => {
             const isMe = user?.id === row.userId
-            const mascot = TIER_MASCOT[Math.min(Math.max(row.tier, 1), 7)]
             return (
               <li key={row.userId} className={cn('rank', isMe && 'is-me')} style={{ '--d': `${Math.min(i, 12) * 45}ms` } as CSSProperties}>
                 <span className={cn('rank-no num', row.rank <= 3 && 'is-top')} style={row.rank <= 3 ? { '--plate': TOP_PLATES[row.rank - 1] } as CSSProperties : undefined}>
                   {row.rank}
                 </span>
-                <Mascot name={mascot} bare className="h-11 w-11" />
+                <Avatar avatar={row.avatar} className="h-11 w-11" />
                 <div className="grow min-w-0">
                   <p className="rank-name">
                     {row.nickname}

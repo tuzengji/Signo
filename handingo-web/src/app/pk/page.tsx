@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Riso } from '@/components/ui/Riso'
 import { PageHead, Section } from '@/components/ui/blocks'
-import { Mascot, TIER_MASCOT } from '@/components/forest/Mascot'
+import { Avatar } from '@/components/ui/Avatar'
 import { RoomEntry } from '@/components/pk/RoomEntry'
 import { getSessionUser } from '@/lib/auth/session'
 import { getRecentMatches } from '@/lib/pk/service'
@@ -48,10 +48,9 @@ export default async function PkHub() {
                       const isDraw = m.winnerId === null && (m.endedReason === 'finished' || m.endedReason === 'timeout')
                       const tag = m.endedReason === 'interrupted' ? '中断' : isDraw ? '平' : isWin ? '胜' : '负'
                       const opp = m.opponent
-                      const oppMascot = opp ? TIER_MASCOT[Math.min(Math.max(opp.tier, 1), 7)] : 'firefly'
                       return (
                         <li key={m.id} className="rank">
-                          <Mascot name={oppMascot} bare className="h-10 w-10" />
+                          <Avatar avatar={opp?.avatarSeed} className="h-10 w-10" />
                           <div className="grow min-w-0">
                             <p className="rank-name">{opp?.nickname ?? '未知对手'}</p>
                             <p className="small muted">

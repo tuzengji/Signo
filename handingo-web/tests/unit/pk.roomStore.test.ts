@@ -4,9 +4,9 @@ import {
   setRoomMatch, subscribeRoom, type RoomEvent,
 } from '@/lib/pk/roomStore'
 
-const host = { id: 'h', nickname: '房主', tier: 1 }
-const guest = { id: 'g', nickname: '客人', tier: 2 }
-const other = { id: 'x', nickname: '路人', tier: 1 }
+const host = { id: 'h', nickname: '房主', tier: 1, avatar: 'orange' }
+const guest = { id: 'g', nickname: '客人', tier: 2, avatar: 'black' }
+const other = { id: 'x', nickname: '路人', tier: 1, avatar: 'white' }
 
 beforeEach(() => __resetRooms())
 

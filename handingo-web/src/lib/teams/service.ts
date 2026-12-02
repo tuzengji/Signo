@@ -179,7 +179,7 @@ export async function getTeam(
     where: { id: teamId },
     include: {
       members: {
-        include: { user: { select: { id: true, nickname: true, friendCode: true, tier: true } } },
+        include: { user: { select: { id: true, nickname: true, friendCode: true, tier: true, avatarSeed: true } } },
         orderBy: { joinedAt: 'asc' },
       },
       invites: {
@@ -205,6 +205,7 @@ export async function getTeam(
     nickname: m.user.nickname,
     friendCode: m.user.friendCode,
     tier: m.user.tier,
+    avatar: m.user.avatarSeed,
     joinedAt: m.joinedAt,
     completedDailyQuestToday: claimedSet.has(m.userId),
   }))

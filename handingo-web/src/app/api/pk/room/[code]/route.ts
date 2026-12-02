@@ -17,7 +17,7 @@ async function enter(ctx: Ctx) {
 export async function POST(_req: Request, ctx: Ctx) {
   const at = await enter(ctx)
   if (at.error) return at.error
-  const result = joinRoom(at.code, { id: at.user.id, nickname: at.user.nickname, tier: at.user.tier })
+  const result = joinRoom(at.code, { id: at.user.id, nickname: at.user.nickname, tier: at.user.tier, avatar: at.user.avatar })
   if (!result.ok) return NextResponse.json({ error: result.code }, { status: result.code === 'NOT_FOUND' ? 404 : 409 })
   return NextResponse.json({ room: result.room, selfId: at.user.id })
 }

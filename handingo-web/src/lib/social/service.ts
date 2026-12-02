@@ -6,6 +6,7 @@ export type FriendSummary = {
   nickname: string
   friendCode: string
   tier: number
+  avatar: string
   totalXp: number
   weeklyXp: number
   currentStreak: number
@@ -16,6 +17,8 @@ export type PublicProfile = {
   nickname: string
   friendCode: string
   tier: number
+  avatar: string
+  bio: string
   totalXp: number
   bestStreak: number
   currentStreak: number
@@ -75,12 +78,12 @@ export async function listFriends(userId: string): Promise<FriendSummary[]> {
   const users = await prisma.user.findMany({
     where: { id: { in: ids } },
     select: {
-      id: true, nickname: true, friendCode: true, tier: true,
+      id: true, nickname: true, friendCode: true, tier: true, avatarSeed: true,
       totalXp: true, weeklyXp: true, currentStreak: true,
     },
   })
   const weekly = await getWeeklyXpByUser(ids)
-  return users.map((u) => ({ ...u, weeklyXp: weekly.get(u.id) ?? 0 }))
+  return users.map(({ avatarSeed, ...u }) => ({ ...u, avatar: avatarSeed, weeklyXp: weekly.get(u.id) ?? 0 }))
 }
 
 export async function isFriend(userId: string, otherId: string): Promise<boolean> {
@@ -103,6 +106,8 @@ export async function getPublicProfileByCode(
       nickname: true,
       friendCode: true,
       tier: true,
+      avatarSeed: true,
+      bio: true,
       totalXp: true,
       bestStreak: true,
       currentStreak: true,
@@ -125,8 +130,10 @@ export async function getPublicProfileByCode(
     else if (await isFriend(viewerId, user.id)) relation = 'friend'
   }
 
+  const { avatarSeed, ...rest } = user
   return {
-    ...user,
+    ...rest,
+    avatar: avatarSeed,
     lessonsClearedTotal: clearsCount,
     badges: badgeRows.map((r) => ({
       slug: r.badge.slug,

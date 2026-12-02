@@ -6,13 +6,14 @@ import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { Button, buttonClass } from '@/components/ui/button'
 import { Riso, Scribble } from '@/components/ui/Riso'
-import { Mascot, TIER_MASCOT } from '@/components/forest/Mascot'
+import { Mascot } from '@/components/forest/Mascot'
+import { Avatar } from '@/components/ui/Avatar'
 import { QuizStatus } from '@/components/learn/QuizChrome'
 import { DifficultyPicker } from '@/components/pk/DifficultyPicker'
 import { pkDifficulty, type PkDifficulty } from '@/lib/pk/difficulty'
 import { CORRECT_POINTS, PK_THEMES, TOTAL_QUESTIONS, WRONG_POINTS, type PkTheme } from '@/lib/pk/types'
 
-type Player = { id: string; nickname: string; tier: number }
+type Player = { id: string; nickname: string; tier: number; avatar: string }
 type Room = {
   code: string
   theme: PkTheme
@@ -155,7 +156,7 @@ export default function PkRoomPage() {
 function Seat({ player, tag, self, away, testid }: { player: Player; tag?: string; self?: boolean; away?: boolean; testid?: string }) {
   return (
     <div className={`room-seat${away ? ' is-away' : ''}`} data-testid={testid}>
-      <Mascot name={TIER_MASCOT[Math.min(Math.max(player.tier, 1), 7)]} bare className="h-16 w-16" />
+      <Avatar avatar={player.avatar} className="h-16 w-16" />
       <p className="room-name">{player.nickname}{self && <span className="tag tag--butter ml-2">你</span>}</p>
       {(tag || away) && <p className="small muted">{away ? '还没回到房间' : tag}</p>}
     </div>

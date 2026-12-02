@@ -17,7 +17,8 @@ model User {
   nickname       String
   friendCode     String        @unique
   passportId     String?       @unique          // 手语分社统一通行证的用户 UUID；旧的用户名账号在接过来之前为空
-  avatarSeed     String        @default("default")
+  avatarSeed     String        @default("default") // 头像：像素小猫的名字，见 src/lib/profile/avatars.ts；"default" 是橘猫
+  bio            String        @default("")        // 个人签名，一行
   role           String        @default("user") // user | admin
   tier           Int           @default(1)      // 1..7 森林段位
   pkScore        Int           @default(1000)

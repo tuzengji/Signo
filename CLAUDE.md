@@ -82,6 +82,7 @@ Pages and routes should not import `prisma`. Three test and helper routes still 
 | `pk/` | `PkInvite/PkMatch/PkDailyXp` | `activity.ts` (single-device 现场竞赛), `roomStore.ts` (in-process rooms), `service.ts` (starts a match from a room), `matchEngine.ts` (pure reducer), `matchStore.ts` (in-process state, per-player snapshots), `questionBank.ts`, `difficulty.ts`, `awardXp.ts`. `PkInvite` is a leftover table from the old invite flow; nothing reads it |
 | `badges/` | `Badge/UserBadge` | `defs.ts` (5 badges), `rules.ts` (pure), `service.ts` |
 | `social/` | `Friendship` | `service.ts` (canonical-pair friendships, public profiles) |
+| `profile/` | `User.nickname`, `User.bio`, `User.avatarSeed` | `avatars.ts` (the six pixel cats, `avatarKey()`), `profile.schema.ts` (`ProfileInput`, `Nickname`, `Bio`), `service.ts` (getMyProfile, updateMyProfile) |
 | `teams/` | `Team/TeamMember/TeamInvite/TeamBonusEvent` | `service.ts`, `bonus.ts` |
 | shared | | `env.ts` (zod-validated env), `basePath.ts`, `errorText.ts` (API error code to Chinese message), `date.ts` (Beijing dates), `transaction.ts`, `logger.ts` (pino) |
 
@@ -138,6 +139,12 @@ License: non-commercial educational and accessibility use, derived from 《国�
 
 Lessons therefore always end at correct == total, and `lessonStars` returns 3 for any non-empty lesson. `/review` (`ReviewFlow`) and the unit exam (`ExamFlow`, 20 questions, all must be right, `EXAM_QUESTION_COUNT`) reuse `QuestionCard`.
 
+## Profile (`/me`, `/me/edit`, `/profile/[code]`)
+
+A user can change three things on `/me/edit` (`ProfileForm`, `PATCH /api/me/profile`, any subset of the fields): nickname (1 to 20 characters), a one-line 个人签名 stored in `User.bio` (up to 40 characters, may be empty) and the avatar. Line breaks and runs of whitespace in nickname and bio collapse to one space.
+
+Avatars are six 16×16 pixel cats. `scripts/build-avatars.py` draws them into `public/art/avatars/cat-<key>.svg`; the keys live in `src/lib/profile/avatars.ts` and the chosen key is stored in the existing `User.avatarSeed` column. Anything that is not a known key, including the column default `"default"`, shows the orange cat, so every user has a pixel-cat avatar without a data migration. `<Avatar>` (`components/ui/Avatar.tsx`) renders one; it is what stands for a person in the header, `/me`, public profiles, the leaderboard, friend and team lists, match history and duel rooms. The tier animals (`Mascot`) are still used for the tier label and for decoration, not as a person's picture. There is no image upload.
+
 ## 知识竞赛 (`/pk`)
 
 Two things share the page:
@@ -161,13 +168,13 @@ The interface is a 2D riso (套印) system: warm white paper, ink-green lines, a
 - `components/forest/`: `ForestPath` (collapsible units on the home page), `Mascot` (`TIER_MASCOT[1..7]` maps tier to one of seven animals in `public/art/mascots/`), `TierBadge`.
 - Navigation (`components/nav/`): four tabs (主线, 知识竞赛, 词语本, 个人), top bar at 900 px and wider, bottom bar below. `routeChrome.ts` decides which routes hide the chrome (lessons, exams, review).
 - Motion respects `prefers-reduced-motion`.
-- Keep `data-testid` attributes; `tests/e2e/` depends on `passport-login`, `nickname-input`, `register-submit`, `logout`, `lesson-link`, `choice-N`, `answer-feedback`, `next-question`, `lesson-complete`, `xp-gain`, `pk-room-create`, `pk-room-code-input`, `pk-room-join`, `room-code`, `room-guest`, `room-settings`, `room-theme-*`, `pk-difficulty-*`, `room-start`, `room-wait`, `room-leave`, `room-gone`, `duel-question` (carries `data-question-index`), `duel-choice-N`, `duel-score-self`, `duel-score-opponent`, `duel-score-opponent-progress` (carries `data-answered`), `duel-gain`, `duel-untimed`, `duel-waiting`, `duel-grace`, `duel-again`, `duel-finished`.
+- Keep `data-testid` attributes; `tests/e2e/` depends on `passport-login`, `nickname-input`, `register-submit`, `logout`, `lesson-link`, `choice-N`, `answer-feedback`, `next-question`, `lesson-complete`, `xp-gain`, `pk-room-create`, `pk-room-code-input`, `pk-room-join`, `room-code`, `room-guest`, `room-settings`, `room-theme-*`, `pk-difficulty-*`, `room-start`, `room-wait`, `room-leave`, `room-gone`, `duel-question` (carries `data-question-index`), `duel-choice-N`, `duel-score-self`, `duel-score-opponent`, `duel-score-opponent-progress` (carries `data-answered`), `duel-gain`, `duel-untimed`, `duel-waiting`, `duel-grace`, `duel-again`, `duel-finished`, `me-edit`, `me-nickname`, `me-bio`, `avatar-<key>`, `profile-nickname`, `profile-bio`, `profile-save`, `profile-bio-text`; `<Avatar>` carries `data-avatar`.
 
 ## Testing notes
 
-- **Vitest** unit tests in `tests/unit/` (89 cases in 12 files), all pure functions except `signDb.service` and `pk.questionBank`, which read `data/sign-database/`.
-- **Playwright** e2e in `tests/e2e/` (4 cases): `login.spec.ts`, `happy-path.spec.ts`, `pk-duel.spec.ts`. The config starts the passport stub on port 3000 and the dev server on port 3001; tests talk to port 3000. A global setup (`tests/e2e/support/warm-up.ts`) requests every route the specs use before they run, because the dev server reloads open pages the first time it compiles a route and that drops in-page state such as a player waiting in a room. Add new routes to that list when a spec starts using them. `NEXT_PUBLIC_BASE_PATH` must be unset. Determinism comes from test-only routes that return answer keys (`/api/test/lesson-answers`, `/api/test/exam-answer-key`, `/api/pk/match/[id]/answer-key`); they answer 404 when `NODE_ENV=production`. The passport stub also relays a browser disconnect to the dev server; room presence depends on that.
-- `scripts/qa/race.py` drives the whole 联机对战 flow with three accounts on two screen widths. `race.py dev <dir>` runs against the e2e setup above; `race.py qa <dir>` runs against a production build started with `PASSPORT_URL` pointing at `scripts/qa/qa-stub.cjs`, behind `scripts/qa/edge.mjs` (a local HTTPS front that strips `/Handingo` like the production proxy). Without the answer key it always picks the first choice.
+- **Vitest** unit tests in `tests/unit/` (94 cases in 13 files), all pure functions except `signDb.service` and `pk.questionBank`, which read `data/sign-database/`.
+- **Playwright** e2e in `tests/e2e/` (5 cases): `login.spec.ts`, `happy-path.spec.ts`, `profile.spec.ts`, `pk-duel.spec.ts`. The config starts the passport stub on port 3000 and the dev server on port 3001; tests talk to port 3000. A global setup (`tests/e2e/support/warm-up.ts`) requests every route the specs use before they run, because the dev server reloads open pages the first time it compiles a route and that drops in-page state such as a player waiting in a room. Add new routes to that list when a spec starts using them. `NEXT_PUBLIC_BASE_PATH` must be unset. Determinism comes from test-only routes that return answer keys (`/api/test/lesson-answers`, `/api/test/exam-answer-key`, `/api/pk/match/[id]/answer-key`); they answer 404 when `NODE_ENV=production`. The passport stub also relays a browser disconnect to the dev server; room presence depends on that.
+- `scripts/qa/race.py` drives the whole 联机对战 flow with three accounts on two screen widths. `scripts/qa/profile.py` does the same for the profile page. `race.py dev <dir>` runs against the e2e setup above; `race.py qa <dir>` runs against a production build started with `PASSPORT_URL` pointing at `scripts/qa/qa-stub.cjs`, behind `scripts/qa/edge.mjs` (a local HTTPS front that strips `/Handingo` like the production proxy). Without the answer key it always picks the first choice.
 - Web changes should be checked at desktop and phone widths (1440, 390 and 320 px).
 
 ## Known gaps

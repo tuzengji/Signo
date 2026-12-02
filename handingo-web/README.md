@@ -29,7 +29,7 @@
 
 **个人**
 
-- `/me` 段位小动物、好友码、各项统计、退出登录。
+- `/me` 头像、昵称、个人签名、段位、好友码、各项统计、退出登录。`/me/edit` 改头像、昵称（最多 20 字）和个人签名（最多 40 字，可以留空）。头像是六只像素小猫里选一只，没选过的人是橘猫。
 - `/badges` 徽章馆，`/friends` 林友，`/teams` 2 到 4 人的小队，`/profile/[code]` 公开主页。
 
 **进度与奖励**
@@ -99,15 +99,16 @@ PASSPORT_URL=http://127.0.0.1:3000/auth pnpm exec next dev --webpack --port 3001
 ## 测试
 
 ```bash
-pnpm test                           # Vitest 单元测试，12 个文件 89 个用例
+pnpm test                           # Vitest 单元测试，13 个文件 94 个用例
 pnpm playwright install chromium    # 第一次运行端到端测试前
-pnpm e2e                            # Playwright 端到端测试，4 个用例
+pnpm e2e                            # Playwright 端到端测试，5 个用例
 ```
 
 - 单元测试里 `signDb.service` 和 `pk.questionBank` 两个文件要读 `data/sign-database/` 里的词典库和图片。
-- 端到端测试会自己启动通行证替身和开发服务，要求 `.env` 里没有设置 `NEXT_PUBLIC_BASE_PATH`。三个文件：
+- 端到端测试会自己启动通行证替身和开发服务，要求 `.env` 里没有设置 `NEXT_PUBLIC_BASE_PATH`。四个文件：
   - `login.spec.ts`：通行证登录、起昵称、退出、再次登录，以及通行证退出后手语多林国登录态失效。
   - `happy-path.spec.ts`：新用户打通第一关，看到 XP。
+  - `profile.spec.ts`：默认头像是橘猫；改头像、昵称和个人签名后，个人页、页眉和公开主页都跟着变。
   - `pk-duel.spec.ts`：甲开房间，乙凭房间号进入，两边同时开始；乙答错扣分，甲先答完后等乙，两人都答完比总分；回房间再来一局，房主离开后房间关闭。
 - 后两个用例靠只在非生产环境开放的接口拿到正确答案（`/api/test/lesson-answers`、`/api/pk/match/[matchId]/answer-key`），生产环境返回 404。它们用的是第一关和「常用语」主题的题，需要完整的课程数据。
 

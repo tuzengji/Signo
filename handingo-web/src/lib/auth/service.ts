@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { prisma } from '@/lib/db'
 import { verifyPassword } from './password'
 import type { SessionUser } from './types'
+import { avatarKey } from '@/lib/profile/avatars'
 
 /* 账号由手语分社统一通行证管理：一个通行证用户对应一个手语多林国用户（User.passportId）。
  * 接入通行证之前用用户名和密码注册的旧账号，passportId 为空，可以由本人接到自己的通行证上。 */
@@ -31,6 +32,7 @@ function toSessionUser(u: {
   nickname: string
   friendCode: string
   tier: number
+  avatarSeed: string
   role: string
 }): SessionUser {
   return {
@@ -39,6 +41,7 @@ function toSessionUser(u: {
     nickname: u.nickname,
     friendCode: u.friendCode,
     tier: u.tier,
+    avatar: avatarKey(u.avatarSeed),
     role: u.role === 'admin' ? 'admin' : 'user',
   }
 }

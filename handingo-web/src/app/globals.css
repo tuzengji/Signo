@@ -239,6 +239,19 @@ a.chip:hover, button.chip:hover { border-color: var(--color-ink); background: va
 .mascot::before { content: ""; position: absolute; z-index: -1; inset: 14% 4% 2% 10%; border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; background: var(--plate); transform: translate(7%, 6%) rotate(-6deg); }
 .mascot--bare::before { inset: 6%; transform: translate(6%, 5%); opacity: .8; }
 .mascot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* 头像：像素小猫，身后一块错开的圆色块 */
+.avatar { position: relative; display: inline-block; flex: none; isolation: isolate; }
+.avatar::before { content: ""; position: absolute; z-index: -1; inset: 8%; border-radius: 50%; background: var(--plate); transform: translate(7%, 7%); }
+.avatar img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.avatar-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 560px) { .avatar-picker { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.avatar-option { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border: 1.3px solid var(--hair-strong); border-radius: var(--wobble); background: var(--color-paper); font-size: 13.5px; color: var(--color-ink-2); transition: border-color .2s, box-shadow .2s, transform .2s var(--ease-spring); }
+.avatar-option:hover { border-color: var(--color-ink); }
+.avatar-option[aria-pressed="true"] { border-color: var(--color-ink); border-width: 1.5px; box-shadow: 4px 4px 0 var(--color-leaf); transform: translate(-1px, -1px); font-weight: 600; color: var(--color-ink); }
+.profile-edit { max-width: 560px; margin-inline: auto; width: 100%; }
+.profile-bio { font-size: 15px; line-height: 1.7; color: var(--color-ink-2); overflow-wrap: anywhere; text-wrap: pretty; }
+.profile--center .profile-bio { margin-top: 8px; }
+.profile-edit-link { align-self: flex-start; margin-top: -8px; font-size: 14.5px; }
 .tier-badge { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 3px 14px 3px 6px; border: 1.3px solid var(--hair-strong); border-radius: 999px; background: var(--color-paper); transition: border-color .2s, box-shadow .2s var(--ease-glide), transform .2s var(--ease-glide); }
 .tier-badge-text { display: inline-flex; align-items: baseline; gap: 6px; font-size: 14.5px; letter-spacing: .06em; white-space: nowrap; }
 .tier-badge-text .num { font-size: 16px; color: var(--color-ink-3); }

@@ -10,6 +10,7 @@ import { AUTH_ROUTES, isImmersiveRoute, TABS } from './routeChrome'
 type HeaderUser = {
   friendCode: string
   tier: number
+  avatar: string
 } | null
 
 export function AppHeader({ user }: { user: HeaderUser }) {
@@ -39,7 +40,7 @@ export function AppHeader({ user }: { user: HeaderUser }) {
       <div className="topbar-end">
         {user ? (
           <Link href={`/profile/${user.friendCode}`} aria-label="我的公开主页" className="tier-link">
-            <TierBadge tier={user.tier} />
+            <TierBadge tier={user.tier} avatar={user.avatar} />
           </Link>
         ) : !auth && (
           <Link href="/login" className="text-link">

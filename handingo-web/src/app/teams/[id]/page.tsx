@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { buttonClass } from '@/components/ui/button'
 import { PageHead, RowLink, Section } from '@/components/ui/blocks'
-import { Mascot, TIER_MASCOT } from '@/components/forest/Mascot'
+import { Avatar } from '@/components/ui/Avatar'
 import { getSessionUser } from '@/lib/auth/session'
 import { getTeam } from '@/lib/teams/service'
 import { InviteForm } from '@/components/teams/InviteForm'
@@ -39,10 +39,9 @@ export default async function TeamDetailPage({
       <Section title="成员">
         <ul className="list">
           {team.members.map((m) => {
-            const mas = TIER_MASCOT[Math.min(Math.max(m.tier, 1), 7)]
             return (
               <li key={m.userId}>
-                <RowLink href={`/profile/${m.friendCode}`} lead={<Mascot name={mas} bare className="h-11 w-11" />}
+                <RowLink href={`/profile/${m.friendCode}`} lead={<Avatar avatar={m.avatar} className="h-11 w-11" />}
                   title={<>
                     {m.nickname}
                     {team.ownerId === m.userId && <span className="tag tag--butter ml-2">队长</span>}

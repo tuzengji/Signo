@@ -9,6 +9,6 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   const parsed = RoomCreateInput.safeParse(await req.json().catch(() => ({})))
   if (!parsed.success) return NextResponse.json({ error: 'bad input' }, { status: 400 })
-  const room = createRoom({ id: user.id, nickname: user.nickname, tier: user.tier }, parsed.data.theme, parsed.data.difficulty)
+  const room = createRoom({ id: user.id, nickname: user.nickname, tier: user.tier, avatar: user.avatar }, parsed.data.theme, parsed.data.difficulty)
   return NextResponse.json({ code: room.code })
 }

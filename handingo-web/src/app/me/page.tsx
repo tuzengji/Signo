@@ -4,7 +4,9 @@ import { buttonClass } from '@/components/ui/button'
 import { Riso } from '@/components/ui/Riso'
 import { LogoutButton } from '@/components/auth/LogoutButton'
 import { RowLink, Section, Stat, Streak } from '@/components/ui/blocks'
-import { Mascot, TIER_MASCOT, MASCOT_LABEL } from '@/components/forest/Mascot'
+import { TIER_MASCOT, MASCOT_LABEL } from '@/components/forest/Mascot'
+import { Avatar } from '@/components/ui/Avatar'
+import { getMyProfile } from '@/lib/profile/service'
 import { getSessionUser } from '@/lib/auth/session'
 import { readPassport } from '@/lib/auth/passport'
 import { getUserProgress } from '@/lib/progress/service'
@@ -15,11 +17,12 @@ export default async function MePage() {
   const user = await getSessionUser()
   if (!user) redirect('/login')
 
-  const [progress, friends, teams, passport] = await Promise.all([
+  const [progress, friends, teams, passport, profile] = await Promise.all([
     getUserProgress(user.id),
     listFriends(user.id),
     listMyTeams(user.id),
     readPassport().catch(() => null),
+    getMyProfile(user.id),
   ])
 
   const mascot = TIER_MASCOT[Math.min(Math.max(progress.tier, 1), 7)]
@@ -28,12 +31,14 @@ export default async function MePage() {
     <div className="me">
       <div className="me-aside stack rise">
         <div className="profile">
-          <Mascot name={mascot} className="h-24 w-24" />
+          <Avatar avatar={user.avatar} className="h-24 w-24" />
           <div className="min-w-0">
-            <h1 className="profile-name">{user.nickname}</h1>
+            <h1 className="profile-name" data-testid="me-nickname">{user.nickname}</h1>
             <p className="profile-tier">{MASCOT_LABEL[mascot]} · <span className="num">L{progress.tier}</span></p>
           </div>
         </div>
+        {profile?.bio && <p className="profile-bio" data-testid="me-bio">{profile.bio}</p>}
+        <Link href="/me/edit" className="text-link profile-edit-link" data-testid="me-edit"><Riso name="pencil" size={16} plain /> 编辑资料</Link>
         <div className="profile-chips">
           <span className="chip chip--static">好友码 <span className="code">{user.friendCode}</span></span>
           <span className="chip chip--static"><Riso name="leaf" size={18} /> <span className="num">{progress.leaves}</span> 落叶</span>
@@ -84,10 +89,9 @@ export default async function MePage() {
           ) : (
             <ul className="list">
               {friends.slice(0, 3).map((f) => {
-                const m = TIER_MASCOT[Math.min(Math.max(f.tier, 1), 7)]
                 return (
                   <li key={f.id}>
-                    <RowLink href={`/profile/${f.friendCode}`} lead={<Mascot name={m} bare className="h-11 w-11" />}
+                    <RowLink href={`/profile/${f.friendCode}`} lead={<Avatar avatar={f.avatar} className="h-11 w-11" />}
                       title={f.nickname} note={<>本周 <span className="num">{f.weeklyXp}</span> XP</>} />
                   </li>
                 )

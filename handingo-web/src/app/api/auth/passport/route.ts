@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server'
-import { z } from 'zod'
 import { PassportUnavailable, readPassport } from '@/lib/auth/passport'
 import { createPassportUser, findPassportUser } from '@/lib/auth/service'
 import { sessionResponse } from '@/lib/auth/session'
 import { logger } from '@/lib/logger'
+import { Nickname } from '@/lib/profile/profile.schema'
 
-const Nickname = z.string().trim().min(1).max(20)
 
 /* 用通行证登录手语多林国。
  * 已经有手语多林国进度的直接登录；第一次来的先回一个 needsProfile，带上昵称再请求一次就建档并登录。 */

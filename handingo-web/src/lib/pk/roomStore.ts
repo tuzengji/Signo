@@ -5,7 +5,7 @@ import type { PkTheme } from './types'
 /* 联机对战的房间。两个人各自登录，凭房间号进到同一个房间，房主点开始后两边同时开局。
  * 房间只存在内存里（和对局状态一样），服务重启就没了。 */
 
-export type RoomPlayer = { id: string; nickname: string; tier: number }
+export type RoomPlayer = { id: string; nickname: string; tier: number; avatar: string }
 
 export type RoomView = {
   type: 'room'

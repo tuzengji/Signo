@@ -248,6 +248,7 @@ export type LeaderRow = {
   nickname: string
   friendCode: string
   tier: number
+  avatar: string
   weeklyXp: number
 }
 
@@ -258,12 +259,12 @@ export async function getWeeklyLeaders(limit = 20): Promise<LeaderRow[]> {
   const users = await prisma.user.findMany({
     where: { id: { in: ids } },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-    select: { id: true, nickname: true, friendCode: true, tier: true },
+    select: { id: true, nickname: true, friendCode: true, tier: true, avatarSeed: true },
   })
   users.sort((a, b) => (weekly.get(b.id) ?? 0) - (weekly.get(a.id) ?? 0))
   return users.slice(0, limit).map((u, i) => ({
     rank: i + 1, userId: u.id, nickname: u.nickname,
-    friendCode: u.friendCode, tier: u.tier, weeklyXp: weekly.get(u.id) ?? 0,
+    friendCode: u.friendCode, tier: u.tier, avatar: u.avatarSeed, weeklyXp: weekly.get(u.id) ?? 0,
   }))
 }
 

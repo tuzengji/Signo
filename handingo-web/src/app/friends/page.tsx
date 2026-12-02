@@ -2,7 +2,8 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { buttonClass } from '@/components/ui/button'
 import { PageHead, RowLink, Section } from '@/components/ui/blocks'
-import { Mascot, TIER_MASCOT } from '@/components/forest/Mascot'
+import { Mascot } from '@/components/forest/Mascot'
+import { Avatar } from '@/components/ui/Avatar'
 import { getSessionUser } from '@/lib/auth/session'
 import { listFriends } from '@/lib/social/service'
 import { AddFriendForm } from '@/components/social/AddFriendForm'
@@ -35,10 +36,9 @@ export default async function FriendsPage() {
         ) : (
           <ul className="list">
             {friends.map((f) => {
-              const mascot = TIER_MASCOT[Math.min(Math.max(f.tier, 1), 7)]
               return (
                 <li key={f.id}>
-                  <RowLink href={`/profile/${f.friendCode}`} lead={<Mascot name={mascot} bare className="h-12 w-12" />}
+                  <RowLink href={`/profile/${f.friendCode}`} lead={<Avatar avatar={f.avatar} className="h-12 w-12" />}
                     title={f.nickname}
                     note={<>本周 <span className="num">{f.weeklyXp}</span> XP</>} />
                 </li>

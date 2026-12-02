@@ -15,6 +15,7 @@ export type TeamMemberSummary = {
   nickname: string
   friendCode: string
   tier: number
+  avatar: string
   joinedAt: Date
   completedDailyQuestToday: boolean
 }
