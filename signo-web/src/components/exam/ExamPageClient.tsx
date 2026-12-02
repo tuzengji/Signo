@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ExamFlow } from '@/components/exam/ExamFlow'
 import { ExamCompletion } from '@/components/exam/ExamCompletion'
+import { QuizStatus } from '@/components/learn/QuizChrome'
 
 type PassResult = { clearedLessonIds: string[]; lessonsCleared: number; xpDelta: number; leavesDelta: number }
 
@@ -12,7 +13,7 @@ export function ExamPageClient({ unitId, unitTitle }: { unitId: string; unitTitl
 
   if (result) {
     return (
-      <div className="quiz-screen items-center justify-center">
+      <QuizStatus>
         <ExamCompletion
           unitTitle={unitTitle}
           lessonsCleared={result.lessonsCleared}
@@ -20,7 +21,7 @@ export function ExamPageClient({ unitId, unitTitle }: { unitId: string; unitTitl
           leavesDelta={result.leavesDelta}
           onBack={() => router.push('/')}
         />
-      </div>
+      </QuizStatus>
     )
   }
 

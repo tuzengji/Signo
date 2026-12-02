@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { SentencePractice } from './SentencePractice'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { Riso, Scribble } from '@/components/ui/Riso'
 import type { DialogueOverview } from '@/lib/sentences/chapters'
 import type { SentenceLesson } from '@/lib/sentences/library'
 import { cn } from '@/lib/utils'
@@ -39,46 +39,51 @@ export function GuidedDialogue({ chapterHref, chapterTitle, overview, lesson }: 
   }
 
   return (
-    <div className="space-y-4 py-6 bloom-in">
-      <Link href={chapterHref} className="text-sm text-moss underline-offset-4 hover:underline">← {chapterTitle}章</Link>
+    <div className="stack rise">
+      <Link href={chapterHref} className="text-link back-link"><Riso name="arrowLeft" size={18} plain /> {chapterTitle}章</Link>
       <header>
-        <h1 className="brush-text text-[28px] text-ink">{overview.title}</h1>
-        <p className="mt-1.5 text-sm text-bark/80">进阶选修 · {overview.durationLabel}</p>
+        <h1 className="page-title">{overview.title}<Scribble draw /></h1>
+        <p className="page-lead">进阶选修 · {overview.durationLabel}</p>
       </header>
-      <Card density="tight" className="[&>div]:space-y-3">
-        <h2 className="brush-text text-xl text-ink">先看完整对话</h2>
-        <p className="text-sm leading-6 text-bark/85">先试着看出两个人大概在聊什么。看懂一点就可以开始逐句学。</p>
-        <video ref={video} className="aspect-video w-full rounded-xl bg-black object-contain"
-          src={withBasePath(`/sentence-clips/${overview.file}`)} aria-label="完整手语对话视频" controls playsInline muted
-          preload="metadata" onError={() => setMediaError(true)} />
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="ink" size="sm" onClick={() => replay(1)}>重播</Button>
-          <Button type="button" variant="ink" size="sm" onClick={() => replay(0.75)}>慢速重播 0.75×</Button>
+      <section className="stack">
+        <h2 className="section-title">先看完整对话</h2>
+        <p className="muted">先试着看出两个人大概在聊什么。看懂一点就可以开始逐句学。</p>
+        <div className="clip">
+          <video ref={video} src={withBasePath(`/sentence-clips/${overview.file}`)} aria-label="完整手语对话视频" controls playsInline muted
+            preload="metadata" onError={() => setMediaError(true)} />
+          <div className="btn-row">
+            <Button type="button" variant="ink" size="sm" onClick={() => replay(1)}><Riso name="replay" size={18} plain /> 重播</Button>
+            <Button type="button" variant="ink" size="sm" onClick={() => replay(0.75)}><Riso name="clock" size={18} plain /> 慢速重播 0.75×</Button>
+          </div>
+          {mediaError && <p role="status" className="notice">视频暂时无法播放，请重试。</p>}
         </div>
-        {mediaError && <p role="status" className="text-sm text-bark">视频暂时无法播放，请重试。</p>}
-      </Card>
-      <Card density="tight" className="[&>div]:space-y-3">
-        <h2 className="font-semibold text-ink">{overview.prompt}</h2>
-        <div className="grid gap-2" aria-label="对话大意选项">
+      </section>
+      <hr className="rule" />
+      <section className="stack">
+        <h2 className="section-title">{overview.prompt}</h2>
+        <div className="choices" aria-label="对话大意选项">
           {overview.options.map((option) => (
-            <Button key={option} type="button" variant="ink" aria-pressed={choice === option} disabled={checked}
-              className={cn('h-auto min-h-10 justify-start py-2 text-left leading-5', choice === option && 'border-moss bg-moss/15')}
-              onClick={() => setChoice(option)}>{option}</Button>
+            <button key={option} type="button" aria-pressed={choice === option} disabled={checked}
+              className={cn('choice', choice === option ? (checked ? (option === overview.answer ? 'is-correct' : 'is-wrong') : 'is-picked') : checked && (option === overview.answer ? 'is-correct' : 'is-dim'))}
+              onClick={() => setChoice(option)}><span className="choice-text">{option}</span></button>
           ))}
         </div>
         {checked ? (
-          <div role="status" className="space-y-1 rounded-xl border border-moss/30 bg-moss/10 p-3 text-sm leading-6 text-ink">
-            <p className="font-semibold">{choice === overview.answer ? '答对了' : `正确答案是「${overview.answer}」`}</p>
-            <p>{overview.explanation}</p>
+          <div role="status" className={cn('feedback', choice === overview.answer ? 'feedback--good' : 'feedback--bad')}>
+            <p className="feedback-head">
+              <span className="feedback-mark"><Riso name={choice === overview.answer ? 'check' : 'bulb'} size={20} plain /></span>
+              <span>{choice === overview.answer ? '答对了' : `正确答案是「${overview.answer}」`}</span>
+            </p>
+            <p className="feedback-text">{overview.explanation}</p>
           </div>
-        ) : <Button type="button" className="w-full" disabled={!choice} onClick={() => {
+        ) : <Button type="button" className="btn--block" disabled={!choice} onClick={() => {
           video.current?.pause()
           setChecked(true)
         }}>查看大意</Button>}
-        <Button type="button" variant={checked ? 'primary' : 'ink'} className="w-full" onClick={() => setStudying(true)}>
+        <Button type="button" variant={checked ? 'primary' : 'ink'} className="btn--block" onClick={() => setStudying(true)}>
           {checked ? '开始逐句学习' : '直接逐句学习'}
         </Button>
-      </Card>
+      </section>
     </div>
   )
 }

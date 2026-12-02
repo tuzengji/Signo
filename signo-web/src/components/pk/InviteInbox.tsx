@@ -4,7 +4,7 @@ import { appFetch } from '@/lib/basePath'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { errorText } from '@/lib/errorText'
 import { pkDifficulty } from '@/lib/pk/difficulty'
 
 type InboxItem = {
@@ -56,9 +56,9 @@ export function InviteInbox() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ inviteId, accept }),
       })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setErr(data?.error ?? '响应失败')
+        setErr(errorText(data?.error, '响应失败，请稍后再试'))
         return
       }
       if (data.matchId) {
@@ -75,9 +75,9 @@ export function InviteInbox() {
   }
 
   return (
-    <Card density="cozy" className="space-y-2">
-      <p className="brush-text text-[16px] text-ink">来自林友的挑战</p>
-      <ul className="space-y-2">
+    <section className="section pop">
+      <h3 className="section-title">来自林友的挑战</h3>
+      <ul className="list">
         {items.map((iv) => {
           const cfg = (() => { try { return JSON.parse(iv.modeConfig) } catch { return {} } })()
           const tail =
@@ -85,37 +85,40 @@ export function InviteInbox() {
           return (
             <li
               key={iv.id}
-              className="rounded-[10px] border border-bark/15 bg-cream px-3 py-2 flex items-center gap-3"
+              className="card card--tight card--plate invite-card"
+              style={{ '--plate': 'var(--color-butter)' } as React.CSSProperties}
               data-testid={`invite-${iv.id}`}
             >
-              <div className="flex-1 min-w-0">
-                <div className="text-[14px] text-ink truncate">{iv.inviterNickname}</div>
-                <div className="text-[11px] text-bark/55 mt-0.5">
+              <div className="grow min-w-0">
+                <p className="row-title">{iv.inviterNickname}</p>
+                <p className="row-note">
                   {iv.theme} · {pkDifficulty(cfg?.difficulty).label} · {MODE_LABEL[iv.mode] ?? iv.mode}{tail ? ' · ' + tail : ''}
-                </div>
+                </p>
               </div>
-              <Button
-                size="sm"
-                onClick={() => respond(iv.id, true)}
-                disabled={busyId === iv.id}
-                data-testid="invite-accept"
-              >
-                接受
-              </Button>
-              <Button
-                variant="ink"
-                size="sm"
-                onClick={() => respond(iv.id, false)}
-                disabled={busyId === iv.id}
-                data-testid="invite-decline"
-              >
-                这次先不了
-              </Button>
+              <div className="btn-row">
+                <Button
+                  size="sm"
+                  onClick={() => respond(iv.id, true)}
+                  disabled={busyId === iv.id}
+                  data-testid="invite-accept"
+                >
+                  接受
+                </Button>
+                <Button
+                  variant="ink"
+                  size="sm"
+                  onClick={() => respond(iv.id, false)}
+                  disabled={busyId === iv.id}
+                  data-testid="invite-decline"
+                >
+                  这次先不了
+                </Button>
+              </div>
             </li>
           )
         })}
       </ul>
-      {err && <p className="text-[12px] text-ochre">{err}</p>}
-    </Card>
+      {err && <p role="alert" className="notice notice--bad">{err}</p>}
+    </section>
   )
 }

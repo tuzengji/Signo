@@ -4,82 +4,22 @@ import type { LessonTreeItem } from '@/lib/curriculum/types'
 import type { LessonProgressMap } from '@/lib/progress/service'
 import type { ExamGate } from '@/lib/progress/finalExam'
 import { cn } from '@/lib/utils'
+import { Riso } from '@/components/ui/Riso'
 import { FinalExamGate } from './FinalExamGate'
-import { ForestSticker, type ForestStickerName } from './ForestSticker'
+import { UnitJump } from './UnitJump'
 import chapters from '../../../prisma/seed-data/authorized-expansion.json'
 import { sentenceChapters } from '@/lib/sentences/chapters'
 
-const X_POSITIONS = [28, 72, 30, 68, 36, 64, 31, 70, 42]
-const STEP_Y = 138
-const TOP_PADDING = 72
+/* 森林之路：每个单元是一段可以折叠的小路。关卡沿一条手画的虚线左右错开排列，
+ * 走过的路段变成实线；正在学的那一关外面有一圈蜡笔线。 */
+
+const X_POSITIONS = [20, 76, 28, 72, 22, 78, 32, 70]
+const STEP_Y = 108
+const TOP = 46
 const CURATED_TOPICS = new Map(chapters.map((chapter) => [`dict-ext-unit-${chapter.key}`, chapter.key]))
 const THEMED_CHAPTERS = new Map(sentenceChapters.map((chapter) => [chapter.mainUnitId, chapter]))
+const PLATES = ['var(--color-leaf)', 'var(--color-butter)', 'var(--color-sky)', 'var(--color-peach)', 'var(--color-lilac)', 'var(--color-heart)']
 
-const UNIT_SCENES = [
-  {
-    key: 'spring',
-    icon: 'spring-bird',
-    friend: 'spring-squirrel',
-    accent: 'spring-fox',
-    plant: 'spring-snail',
-  },
-  {
-    key: 'summer',
-    icon: 'summer-fireflies',
-    friend: 'summer-frog',
-    accent: 'summer-butterfly',
-    plant: 'summer-deer',
-  },
-  {
-    key: 'autumn',
-    icon: 'autumn-bird',
-    friend: 'autumn-fox',
-    accent: 'autumn-squirrel',
-    plant: 'autumn-mushrooms',
-  },
-  {
-    key: 'winter',
-    icon: 'winter-pinecone',
-    friend: 'winter-deer',
-    accent: 'winter-fox',
-    plant: 'winter-bird',
-  },
-  {
-    key: 'spring',
-    icon: 'spring-owl',
-    friend: 'spring-rabbit',
-    accent: 'spring-bee',
-    plant: 'spring-hedgehog',
-  },
-  {
-    key: 'summer',
-    icon: 'summer-turtle',
-    friend: 'summer-otter',
-    accent: 'summer-dragonfly',
-    plant: 'summer-ladybug',
-  },
-  {
-    key: 'autumn',
-    icon: 'autumn-hedgehog',
-    friend: 'autumn-badger',
-    accent: 'autumn-owl-leaf',
-    plant: 'autumn-chipmunk',
-  },
-  {
-    key: 'winter',
-    icon: 'winter-owl',
-    friend: 'winter-rabbit',
-    accent: 'winter-fox-snow',
-    plant: 'winter-bird-berries',
-  },
-] as const
-
-type UnitScene = (typeof UNIT_SCENES)[number] & {
-  icon: ForestStickerName
-  friend: ForestStickerName
-  accent: ForestStickerName
-  plant: ForestStickerName
-}
 type LessonState = 'cleared' | 'current' | 'locked'
 
 type Props = {
@@ -88,224 +28,175 @@ type Props = {
   examGates?: Record<string, ExamGate>
   mistakeCounts?: Record<string, number>
   completedUnitIds?: string[]
+  /** 单元目录的名字 */
+  navLabel?: string
 }
 
-export function ForestPath({ units, progress, examGates, mistakeCounts = {}, completedUnitIds = [] }: Props) {
+export function ForestPath({ units, progress, examGates, mistakeCounts = {}, completedUnitIds = [], navLabel = '选择学习主题' }: Props) {
   const firstUnclearedLessonId = units
     .filter((unit) => !THEMED_CHAPTERS.has(unit.unit.id) && examGates?.[unit.unit.id]?.state !== 'locked-passed' && !completedUnitIds.includes(unit.unit.id))
     .flatMap((u) => u.lessons)
     .find((lesson) => !progress[lesson.id])?.id ?? null
 
+  // 默认展开正在学的那个单元：先找学到一半的，再找还没学完的。
+  const cleared = (u: LessonTreeItem) => u.lessons.filter((lesson) => progress[lesson.id]).length
+  const open = units.find((u) => cleared(u) > 0 && cleared(u) < u.lessons.length)
+    ?? units.find((u) => u.lessons.some((lesson) => lesson.id === firstUnclearedLessonId))
+    ?? units.find((u) => cleared(u) < u.lessons.length)
+    ?? units[0]
+
   return (
-    <>
-    <details className="paper rounded-2xl border border-moss/20 px-4 py-3">
-      <summary className="cursor-pointer text-[14px] font-medium text-ink">选择学习主题 · {units.length} 个单元</summary>
-      <nav aria-label="单元导航" className="mt-3 flex flex-wrap gap-2">
-        {units.map(({ unit }) => (
-          <a key={unit.id} href={`#unit-${unit.id}`} className="rounded-full border border-moss/20 bg-cream px-3 py-1.5 text-[12px] text-moss hover:border-moss/60">
-            {unit.title}
-          </a>
-        ))}
+    <div className="path">
+      <UnitJump />
+      <nav aria-label="单元导航" className="unit-index">
+        <p className="unit-index-title">{navLabel} · <span className="num">{units.length}</span> 个单元</p>
+        <div className="unit-index-chips">
+          {units.map(({ unit }) => (
+            <a key={unit.id} href={`#unit-${unit.id}`} className="chip">{unit.title}</a>
+          ))}
+        </div>
       </nav>
-    </details>
-    <div className="forest-path-stack">
-      {units.map((u, ui) => (
-        <UnitPath
-          key={u.unit.id}
-          unit={u.unit}
-          lessons={u.lessons}
-          progress={progress}
-          unitIndex={ui}
-          examGate={examGates?.[u.unit.id]}
-          mistakeCount={mistakeCounts[u.unit.id] ?? 0}
-          completedUnit={completedUnitIds.includes(u.unit.id)}
-          scene={UNIT_SCENES[ui % UNIT_SCENES.length]}
-          firstUnclearedLessonId={THEMED_CHAPTERS.has(u.unit.id)
-            ? u.lessons.find((lesson) => !progress[lesson.id])?.id ?? null
-            : firstUnclearedLessonId}
-        />
-      ))}
+      <div className="units">
+        {units.map((u, ui) => (
+          <UnitPath
+            key={u.unit.id}
+            unit={u.unit}
+            lessons={u.lessons}
+            progress={progress}
+            unitIndex={ui}
+            open={u.unit.id === open?.unit.id}
+            examGate={examGates?.[u.unit.id]}
+            mistakeCount={mistakeCounts[u.unit.id] ?? 0}
+            completedUnit={completedUnitIds.includes(u.unit.id)}
+            firstUnclearedLessonId={THEMED_CHAPTERS.has(u.unit.id)
+              ? u.lessons.find((lesson) => !progress[lesson.id])?.id ?? null
+              : firstUnclearedLessonId}
+          />
+        ))}
+      </div>
     </div>
-    </>
   )
 }
 
 function UnitPath({
-  unit, lessons, progress, unitIndex, examGate, mistakeCount, completedUnit, scene, firstUnclearedLessonId,
+  unit, lessons, progress, unitIndex, open, examGate, mistakeCount, completedUnit, firstUnclearedLessonId,
 }: {
   unit: LessonTreeItem['unit']
   lessons: LessonTreeItem['lessons']
   progress: LessonProgressMap
   unitIndex: number
+  open: boolean
   examGate?: ExamGate
   mistakeCount: number
   completedUnit: boolean
-  scene: UnitScene
   firstUnclearedLessonId: string | null
 }) {
-  const nodes = lessons.map((l, i) => ({
-    lesson: l,
-    x: X_POSITIONS[i % X_POSITIONS.length],
-    y: TOP_PADDING + i * STEP_Y,
-  }))
-  const height = nodes.length === 0
-    ? 0
-    : TOP_PADDING + (nodes.length - 1) * STEP_Y + 104
-  const pathD = buildPath(nodes)
+  const nodes = lessons.map((lesson, i) => {
+    const state: LessonState = progress[lesson.id]
+      ? 'cleared'
+      : lesson.id === firstUnclearedLessonId || completedUnit || examGate?.state === 'locked-passed'
+        ? 'current'
+        : 'locked'
+    return { lesson, state, x: X_POSITIONS[i % X_POSITIONS.length], y: TOP + i * STEP_Y }
+  })
+  const height = nodes.length === 0 ? 0 : TOP + (nodes.length - 1) * STEP_Y + 58
   const cleared = lessons.filter((l) => progress[l.id]).length
   const chapter = THEMED_CHAPTERS.get(unit.id)
+  const done = lessons.length > 0 && cleared === lessons.length
+  const plate = PLATES[unitIndex % PLATES.length]
 
   return (
-    <section id={`unit-${unit.id}`} className={cn('forest-unit-section scroll-mt-24', `season-${scene.key}`)}>
-      <SeasonScenery scene={scene} />
-      <UnitSign
-        unit={unit}
-        cleared={cleared}
-        total={lessons.length}
-        index={unitIndex}
-        scene={scene}
-      />
-      {chapter && <p className="relative z-10 px-5 text-center text-[13px] text-bark/80">{unit.description} 每关先练词语，再看短句选句意。</p>}
-      {completedUnit && lessons.some((lesson) => lesson.kind === 'communication' && !progress[lesson.id]) &&
-        <p className="relative z-10 px-5 text-center text-[12px] text-moss">原有通关保留，新增交流练习可直接进入。</p>}
+    <details id={`unit-${unit.id}`} className="unit" open={open} style={{ '--plate': plate } as CSSProperties}>
+      <summary className="unit-head">
+        <span className="unit-no num" aria-hidden>{String(unitIndex + 1).padStart(2, '0')}</span>
+        <h3 className="unit-title">{unit.title}</h3>
+        <span className={cn('unit-count', done && 'is-done')} aria-label={`已完成 ${cleared} / ${lessons.length}`}>
+          {done && <Riso name="check" size={16} plain />}
+          <span className="num">{cleared}/{lessons.length}</span>
+        </span>
+        <Riso name="chevronDown" size={20} plain className="unit-caret" />
+      </summary>
 
-      {nodes.length > 0 && (
-        <div className="forest-road relative" style={{ height }}>
-          <svg
-            viewBox={`0 0 100 ${height}`}
-            preserveAspectRatio="none"
-            className="forest-path-svg absolute inset-0 h-full w-full"
-            aria-hidden
-          >
-            <path
-              d={pathD}
-              stroke="var(--season-road-bed)"
-              strokeWidth="9"
-              strokeLinecap="round"
-              fill="none"
-              vectorEffect="non-scaling-stroke"
-              className="forest-path-bed"
-            />
-            <path
-              d={pathD}
-              stroke="var(--season-glow)"
-              strokeWidth="4.5"
-              strokeLinecap="round"
-              strokeDasharray="1 16"
-              fill="none"
-              vectorEffect="non-scaling-stroke"
-              className="forest-path-glow"
-            />
-            <path
-              d={pathD}
-              stroke="var(--season-path)"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeDasharray="3 8"
-              fill="none"
-              vectorEffect="non-scaling-stroke"
-              className="forest-path-line"
-            />
-          </svg>
+      <div className="unit-body">
+        {chapter && <p className="unit-note">{unit.description} 每关先练词语，再看短句选句意。</p>}
+        {completedUnit && lessons.some((lesson) => lesson.kind === 'communication' && !progress[lesson.id]) &&
+          <p className="unit-note unit-note--good">原有通关保留，新增交流练习可直接进入。</p>}
 
-          {nodes.map((n, i) => (
-            <LessonNode
-              key={n.lesson.id}
-              x={n.x}
-              y={n.y}
-              order={i + 1}
-              lesson={n.lesson}
-              stars={progress[n.lesson.id]?.stars ?? 0}
-              state={
-                progress[n.lesson.id]
-                  ? 'cleared'
-                  : n.lesson.id === firstUnclearedLessonId || completedUnit || examGate?.state === 'locked-passed'
-                    ? 'current'
-                    : 'locked'
-              }
-              delayMs={i * 85}
-            />
-          ))}
-        </div>
-      )}
+        {nodes.length > 0 && (
+          <div className="route" style={{ height }}>
+            <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="route-line" aria-hidden>
+              <path d={buildPath(nodes, () => true)} className="route-ahead" vectorEffect="non-scaling-stroke" />
+              <path d={buildPath(nodes, (i) => nodes[i].state !== 'locked')} className="route-done" vectorEffect="non-scaling-stroke" />
+            </svg>
+            {nodes.map((n, i) => (
+              <LessonNode
+                key={n.lesson.id}
+                x={n.x}
+                y={n.y}
+                order={i + 1}
+                lesson={n.lesson}
+                stars={progress[n.lesson.id]?.stars ?? 0}
+                state={n.state}
+                next={n.lesson.id === firstUnclearedLessonId}
+                delayMs={i * 70}
+              />
+            ))}
+          </div>
+        )}
 
-      <Link href={`/review?unitId=${encodeURIComponent(unit.id)}`} data-testid={`chapter-review-${unit.id}`}
-        className="paper relative z-10 mx-4 mb-3 flex items-center justify-between gap-3 rounded-2xl border border-moss/25 px-4 py-3 text-ink">
-        <div><p className="text-[14px] font-medium">错题复习</p><p className="mt-0.5 text-[12px] text-bark/65">{chapter
-          ? mistakeCount ? `已记录 ${mistakeCount} 项错题` : '复习答错的词语和句子'
-          : mistakeCount ? `已记录 ${mistakeCount} 个错词，随时再练一组` : '本章错词会自动收录，随时回来巩固'}</p></div>
-        <span className="text-moss" aria-hidden>→</span>
-      </Link>
-      {CURATED_TOPICS.has(unit.id) && (
-        <div className="relative z-10 px-5 pb-3 text-center">
-          <Link href={`/dictionary?${new URLSearchParams({ topic: CURATED_TOPICS.get(unit.id)! })}`} className="text-[13px] text-moss underline underline-offset-4">
-            先看看本章词语 →
-          </Link>
-        </div>
-      )}
-
-      <FinalExamGate unitId={unit.id} gate={examGate ?? { state: 'available' }} />
-      {chapter && <div className="relative z-10 mx-4 mt-3 space-y-2">
-        <h4 className="text-sm font-semibold text-ink">进阶选修</h4>
-        {[chapter.advanced, ...chapter.advancedAlternatives ?? []].map((overview) => (
-          <Link key={overview.file} href={`/learn/dialogues/${chapter.id}${overview.dialogueId ? '?dialogue='+overview.dialogueId : ''}`}
-            className="paper flex items-center justify-between gap-3 rounded-2xl border border-moss/25 px-4 py-3 text-ink">
+        <div className="unit-extras">
+          <Link href={`/review?unitId=${encodeURIComponent(unit.id)}`} data-testid={`chapter-review-${unit.id}`} className="card card--tight row-link">
             <div>
-              <p className="text-[14px] font-medium">{overview.title}</p>
-              <p className="mt-0.5 text-[12px] text-bark/70">{overview.durationLabel} · 先看完整对话，再逐句学</p>
+              <p className="row-title">错题复习</p>
+              <p className="row-note">{chapter
+                ? mistakeCount ? `已记录 ${mistakeCount} 项错题` : '复习答错的词语和句子'
+                : mistakeCount ? `已记录 ${mistakeCount} 个错词，随时再练一组` : '本章错词会自动收录，随时回来巩固'}</p>
             </div>
-            <span aria-hidden className="text-moss">→</span>
+            <Riso name="arrowRight" size={20} plain className="go" />
           </Link>
-        ))}
-      </div>}
-    </section>
+          {CURATED_TOPICS.has(unit.id) && (
+            <Link href={`/dictionary?${new URLSearchParams({ topic: CURATED_TOPICS.get(unit.id)! })}`} className="text-link">
+              <Riso name="book" size={20} /> 先看看本章词语
+            </Link>
+          )}
+
+          <FinalExamGate unitId={unit.id} gate={examGate ?? { state: 'available' }} />
+
+          {chapter && <div className="electives">
+            <h4 className="electives-title">进阶选修</h4>
+            {[chapter.advanced, ...chapter.advancedAlternatives ?? []].map((overview) => (
+              <Link key={overview.file} href={`/learn/dialogues/${chapter.id}${overview.dialogueId ? '?dialogue=' + overview.dialogueId : ''}`}
+                className="card card--tight row-link">
+                <Riso name="chat" size={30} />
+                <div className="grow">
+                  <p className="row-title">{overview.title}</p>
+                  <p className="row-note">{overview.durationLabel} · 先看完整对话，再逐句学</p>
+                </div>
+                <Riso name="arrowRight" size={20} plain className="go" />
+              </Link>
+            ))}
+          </div>}
+        </div>
+      </div>
+    </details>
   )
 }
 
-function buildPath(nodes: { x: number; y: number }[]): string {
-  if (nodes.length === 0) return ''
-  let d = `M ${nodes[0].x} ${nodes[0].y}`
+/** 把相邻两关连成一条蜿蜒的线；`keep(i)` 决定第 i-1 关到第 i 关这一段画不画。 */
+function buildPath(nodes: { x: number; y: number }[], keep: (index: number) => boolean): string {
+  let d = ''
   for (let i = 1; i < nodes.length; i++) {
+    if (!keep(i)) continue
     const p = nodes[i - 1]
     const c = nodes[i]
     const midY = (p.y + c.y) / 2
-    d += ` C ${p.x} ${midY + 28}, ${c.x} ${midY - 28}, ${c.x} ${c.y}`
+    d += `M${p.x} ${p.y}C${p.x} ${midY + 22} ${c.x} ${midY - 22} ${c.x} ${c.y}`
   }
   return d
 }
 
-function UnitSign({
-  unit, cleared, total, index, scene,
-}: {
-  unit: LessonTreeItem['unit']
-  cleared: number
-  total: number
-  index: number
-  scene: UnitScene
-}) {
-  return (
-    <div className="forest-unit-header">
-      <div className="forest-season-medallion" aria-hidden>
-        <ForestSticker name={scene.icon} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="mb-1 flex min-w-0 items-center gap-2">
-          <span className="forest-chapter-code">CH.{String(index + 1).padStart(2, '0')}</span>
-          <h3 className="brush-text truncate text-[24px] leading-none text-[color:var(--season-ink)]">
-            {unit.title}
-          </h3>
-        </div>
-      </div>
-      <div className="forest-unit-progress" aria-label={`已完成 ${cleared} / ${total}`}>
-        <ForestSticker name={scene.friend} className="h-7 w-7 animal-bob" />
-        <span>{cleared}/{total}</span>
-      </div>
-    </div>
-  )
-}
-
 function LessonNode({
-  x, y, order, lesson, stars, state, delayMs,
+  x, y, order, lesson, stars, state, next, delayMs,
 }: {
   x: number
   y: number
@@ -313,138 +204,53 @@ function LessonNode({
   lesson: LessonTreeItem['lessons'][number]
   stars: number
   state: LessonState
+  next: boolean
   delayMs: number
 }) {
-  const nodeContent = (
-    <span className={cn(
-      'forest-node-entry block relative',
-      state === 'current' && 'forest-node-current',
-      state === 'locked' && 'forest-node-locked',
-    )}>
-      {state === 'current' && (
-        <>
-          <span className="forest-current-ring" aria-hidden />
-          <span className="forest-current-ring" aria-hidden />
-        </>
-      )}
-      <div
-        className={cn(
-          'forest-node-core relative flex h-[72px] w-[72px] items-center justify-center rounded-full',
-          state === 'cleared' && 'forest-node-cleared-core',
-          state === 'current' && 'forest-node-current-core',
-          state === 'locked' && 'forest-node-locked-core',
+  const content = (
+    <>
+      <span className="node-core">
+        {state === 'current' && (
+          <svg className="node-ring boil" viewBox="0 0 100 100" aria-hidden>
+            <path d="M50 6C76 4 95 24 94 50C93 77 74 95 49 94C23 93 5 75 6 49C7 24 25 8 50 6" />
+            <path d="M51 5C75 6 96 26 93 52C91 76 73 96 48 93C24 91 4 73 7 48C9 25 27 5 51 5" />
+            <path d="M49 7C77 5 94 27 95 49C95 78 72 94 50 95C22 94 6 72 5 50C6 23 26 9 49 7" />
+          </svg>
         )}
-      >
-        <span className="forest-node-shine" aria-hidden />
+        <span className="node-face">
+          {state === 'cleared' ? <Riso name="check" size={28} plain />
+            : state === 'locked' ? <Riso name="lock" size={24} />
+            : <span className="num">{order}</span>}
+        </span>
+      </span>
+      <span className="node-label">
+        {next && <span className="tag tag--butter node-next">从这里继续</span>}
+        <span className="node-title">{lesson.title}</span>
         {state === 'cleared' ? (
-          <CheckMark />
-        ) : state === 'locked' ? (
-          <LockIcon />
-        ) : (
-          <span className="forest-node-number-current text-[21px] font-bold tabular-nums">
-            {order}
+          <span className="node-stars" aria-label={`${stars} 星`}>
+            {[1, 2, 3].map((s) => <Riso key={s} name="star" size={15} plain={s > stars} className={cn(s > stars && 'is-off')} />)}
           </span>
-        )}
-      </div>
-
-      <div className="forest-node-label">
-        <div className={cn(
-          'truncate text-[14px] font-semibold leading-tight transition-colors group-hover:text-[color:var(--season-ink)]',
-          state === 'locked' ? 'text-bark/58' : 'text-ink',
-        )}>
-          {lesson.title}
-        </div>
-        {state === 'cleared' ? (
-          <div className="mt-1 flex justify-center gap-0.5">
-            {[1, 2, 3].map((s) => (
-              <svg
-                key={s}
-                viewBox="0 0 24 24"
-                className={cn(
-                  'h-3 w-3 transition-transform group-hover:scale-110',
-                  s <= stars ? 'text-[color:var(--season-accent)]' : 'text-bark/15',
-                )}
-                fill="currentColor"
-                aria-hidden
-              >
-                <path d="M12 2 L14.8 9 L22 9.6 L16.4 14.4 L18.2 21.4 L12 17.6 L5.8 21.4 L7.6 14.4 L2 9.6 L9.2 9 Z" />
-              </svg>
-            ))}
-          </div>
-        ) : state === 'locked' ? (
-          null
-        ) : (
-          <div className="mt-1 text-[12px] tabular-nums text-[color:var(--season-muted)]">
-            {lesson.kind === 'communication' ? '实际交流 · ' : lesson.kind === 'themed' ? '词语＋短句 · ' : ''}{lesson.questionCount} 题
-          </div>
-        )}
-      </div>
-    </span>
+        ) : state === 'current' ? (
+          <span className="node-meta">
+            {lesson.kind === 'communication' ? '实际交流 · ' : lesson.kind === 'themed' ? '词语＋短句 · ' : ''}<span className="num">{lesson.questionCount}</span> 题
+          </span>
+        ) : null}
+      </span>
+    </>
   )
-
-  const baseStyle = {
-    left: `${x}%`,
-    top: y,
-    transform: 'translate(-50%, -50%)',
-    '--node-delay': `${delayMs}ms`,
-  } as CSSProperties
+  const style = { left: `${x}%`, top: y, '--d': `${delayMs}ms` } as CSSProperties
+  const className = cn('node', `node--${state}`, x > 50 && 'node--right', next && 'node--next')
 
   if (state === 'locked') {
     return (
-      <span
-        data-testid="lesson-locked"
-        aria-label={`第 ${order} 关未解锁：${lesson.title}`}
-        aria-disabled="true"
-        className="absolute group cursor-not-allowed select-none"
-        style={baseStyle}
-      >
-        {nodeContent}
+      <span data-testid="lesson-locked" aria-label={`第 ${order} 关未解锁：${lesson.title}`} aria-disabled="true" className={className} style={style}>
+        {content}
       </span>
     )
   }
-
   return (
-    <Link
-      href={`/learn/${lesson.id}`}
-      data-testid="lesson-link"
-      aria-label={`第 ${order} 关：${lesson.title}`}
-      className="absolute group"
-      style={baseStyle}
-    >
-      {nodeContent}
+    <Link href={`/learn/${lesson.id}`} data-testid="lesson-link" aria-label={`第 ${order} 关：${lesson.title}`} className={className} style={style}>
+      {content}
     </Link>
-  )
-}
-
-function SeasonScenery({ scene }: { scene: UnitScene }) {
-  return (
-    <div className="season-scenery" aria-hidden>
-      <span className="season-orb season-orb-a" />
-      <span className="season-orb season-orb-b" />
-      <span className="season-dot season-dot-a" />
-      <span className="season-dot season-dot-b" />
-      <ForestSticker name={scene.friend} className="season-sticker season-sticker-friend" />
-      <ForestSticker name={scene.accent} className="season-sticker season-sticker-accent" />
-      <ForestSticker name={scene.plant} className="season-sticker season-sticker-plant" />
-      <ForestSticker name={scene.icon} className="season-sticker season-sticker-icon" />
-    </div>
-  )
-}
-
-function CheckMark() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M5 12 L 10 17 L 19 7" />
-    </svg>
-  )
-}
-
-function LockIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6 text-bark/40" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M7 11 V8 A5 5 0 0 1 17 8 V11" />
-      <rect x="5.5" y="11" width="13" height="9" rx="2.2" />
-      <path d="M12 15 V17" />
-    </svg>
   )
 }

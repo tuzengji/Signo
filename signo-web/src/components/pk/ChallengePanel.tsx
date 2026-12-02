@@ -5,8 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
+import { Riso } from '@/components/ui/Riso'
 import { DifficultyPicker } from './DifficultyPicker'
 import { pkDifficulty, type PkDifficulty } from '@/lib/pk/difficulty'
 
@@ -35,9 +34,9 @@ export function ChallengePanel({ friends }: { friends: Friend[] }) {
 
   if (friends.length === 0) {
     return (
-      <Card density="cozy" className="text-center text-[13px] text-bark/65">
-        还没有林友 — 先去 <Link href="/friends" className="text-moss underline">加林友</Link>，回来才能开战。
-      </Card>
+      <p className="empty">
+        还没有林友。先去 <Link href="/friends" className="text-link">加林友</Link>，回来才能开战。
+      </p>
     )
   }
 
@@ -52,7 +51,7 @@ export function ChallengePanel({ friends }: { friends: Friend[] }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ friendCode, theme, difficulty, mode, modeConfig }),
       })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
       if (!res.ok) {
         setErr(data?.error === 'PENDING_EXISTS' ? '已有一个等待中的邀请' :
                data?.error === 'NOT_FRIEND' ? '不是林友' :
@@ -112,102 +111,84 @@ export function ChallengePanel({ friends }: { friends: Friend[] }) {
 
   if (pending) {
     return (
-      <Card density="cozy" className="text-center space-y-2">
-        <p className="brush-text text-[16px] text-ink">等待对方接受...</p>
-        <p className="text-[13px] text-moss">{theme} · {pkDifficulty(difficulty).label} · 15 题</p>
-        <p className="text-[12px] text-bark/55">最长 60 秒，超时会自动取消</p>
+      <div className="card card--plate card--loose waiting" style={{ '--plate': 'var(--color-butter)' } as React.CSSProperties} role="status">
+        <span className="loader" aria-hidden><Riso name="leaf" size={40} /></span>
+        <p className="status-title" style={{ fontSize: 20 }}>等待对方接受…</p>
+        <p className="tag tag--leaf">{theme} · {pkDifficulty(difficulty).label} · 15 题</p>
+        <p className="small muted">最长 60 秒，超时会自动取消</p>
         <Button variant="ink" size="md" onClick={cancelPending}>
           取消等待
         </Button>
-      </Card>
+      </div>
     )
   }
 
   return (
-    <Card density="cozy" className="space-y-4">
+    <div className="stack">
       <DifficultyPicker value={difficulty} onChange={setDifficulty} />
-      <div>
-        <Label>主题</Label>
-        <div className="flex flex-wrap gap-2 mt-1.5">
+      <fieldset className="fieldset">
+        <legend className="legend">主题</legend>
+        <div className="word-links-list">
           {THEMES.map((t) => (
             <Chip key={t} active={theme === t} onClick={() => setTheme(t)} testid={`pk-theme-${t}`}>
               {t}
             </Chip>
           ))}
         </div>
-      </div>
-      <div>
-        <Label>规则</Label>
-        <div className="grid grid-cols-1 gap-1.5 mt-1.5">
+      </fieldset>
+      <fieldset className="fieldset">
+        <legend className="legend">规则</legend>
+        <div className="options">
           {MODES.map((m) => (
             <button
               key={m.key}
               type="button"
+              aria-pressed={mode === m.key}
               data-testid={`pk-mode-${m.key}`}
               onClick={() => setMode(m.key)}
-              className={cn(
-                'text-left rounded-[10px] border px-3 py-2 transition-colors',
-                mode === m.key
-                  ? 'border-hazel bg-hazel/10'
-                  : 'border-bark/15 hover:border-hazel/40',
-              )}
+              className="option"
             >
-              <div className="text-[13px] text-ink">{m.label}</div>
-              <div className="text-[11px] text-bark/55 mt-0.5">{m.desc}</div>
+              <span className="option-title">{m.label}</span>
+              <span className="option-note">{m.desc}</span>
             </button>
           ))}
         </div>
         {mode === 'timed' && (
-          <div className="flex gap-2 mt-2">
+          <div className="word-links-list" style={{ marginTop: 14 }}>
             {TIMED_OPTIONS.map((s) => (
               <Chip key={s} active={timedSec === s} onClick={() => setTimedSec(s)}>
-                {s}s
+                <span className="num">{s}</span>s
               </Chip>
             ))}
           </div>
         )}
-      </div>
-      <div>
-        <Label>对手</Label>
+      </fieldset>
+      <label className="field">
+        <span className="legend">对手</span>
         <select
           value={friendCode}
           onChange={(e) => setFriendCode(e.target.value)}
-          className="mt-1.5 w-full rounded-[8px] border border-bark/20 bg-cream px-3 py-2 text-[14px] text-ink"
+          className="select"
           data-testid="pk-friend-select"
         >
           {friends.map((f) => (
             <option key={f.id} value={f.friendCode}>{f.nickname} · {f.friendCode}</option>
           ))}
         </select>
-      </div>
-      {err && <p className="text-[12px] text-ochre">{err}</p>}
-      <Button onClick={send} disabled={busy} className="w-full" data-testid="pk-send-invite">
+      </label>
+      {err && <p role="alert" className="notice notice--bad">{err}</p>}
+      <Button onClick={send} disabled={busy} size="lg" className="btn--block" data-testid="pk-send-invite">
         {busy ? '发送中...' : '发起挑战'}
       </Button>
-    </Card>
+    </div>
   )
-}
-
-function Label({ children }: { children: React.ReactNode }) {
-  return <span className="text-[11px] tracking-[0.25em] uppercase text-bark/55">{children}</span>
 }
 
 function Chip({
   children, active, onClick, testid,
 }: { children: React.ReactNode; active: boolean; onClick: () => void; testid?: string }) {
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      data-testid={testid}
-      className={cn(
-        'rounded-full px-3 py-1 text-[12px] border transition-colors',
-        active
-          ? 'bg-hazel text-cream border-hazel'
-          : 'bg-oat text-ink border-bark/15 hover:border-hazel/50',
-      )}
-    >
+    <button type="button" aria-pressed={active} onClick={onClick} data-testid={testid} className="chip">
       {children}
     </button>
   )

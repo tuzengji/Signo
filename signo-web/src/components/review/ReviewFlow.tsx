@@ -4,12 +4,11 @@ import { appFetch } from '@/lib/basePath'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
+import { Button, buttonClass } from '@/components/ui/button'
 import { QuestionCard } from '@/components/learn/QuestionCard'
 import { CompletionScreen } from '@/components/learn/CompletionScreen'
+import { QuizTop, QuizStatus } from '@/components/learn/QuizChrome'
 import { Mascot } from '@/components/forest/Mascot'
-import { cn } from '@/lib/utils'
 import { advanceQueue, correctCount } from '@/lib/curriculum/lessonQueue'
 import type { LearnQuestion } from '@/lib/curriculum/types'
 import type { ClearLessonResult } from '@/lib/curriculum/learn.schema'
@@ -74,27 +73,29 @@ export function ReviewFlow({ query, chapter }: { query: string; chapter: boolean
   }
 
   if (err) {
-    return <div className="py-10"><Card><p className="text-ochre">{err}</p>
+    return <QuizStatus>
+      <p className="notice notice--bad">{err}</p>
       {sessionId
-        ? <Button onClick={submitReview} className="mt-3">重新结算</Button>
-        : <Button onClick={() => window.location.reload()} className="mt-3">重新加载</Button>}
-    </Card></div>
+        ? <Button onClick={submitReview}>重新结算</Button>
+        : <Button onClick={() => window.location.reload()}>重新加载</Button>}
+      <Button variant="ghost" onClick={() => router.push('/')}>回到森林</Button>
+    </QuizStatus>
   }
-  if (!queue) return <div className="quiz-screen items-center justify-center text-center text-bark/55">松鼠正在翻出那些藏起来的叶子…</div>
+  if (!queue) return <QuizStatus loading>松鼠正在翻出那些藏起来的叶子…</QuizStatus>
 
   if (total === 0) {
     return (
-      <div className="quiz-screen items-center justify-center">
-        <Card className="text-center">
-          <Mascot name="squirrel" className="h-24 w-24 mx-auto text-moss opacity-80" />
-          <h1 className="brush-text text-[22px] mt-2">{chapter ? '本章暂未记录错题' : '暂无待复习词语'}</h1>
-          <p className="text-[13px] text-bark/60 mt-1">{chapter ? '本章的错题会自动出现在这里。' : '学过的词会按时间安排复习，也可以到词语本主动巩固。'}</p>
-          <div className="mt-5 flex justify-center gap-2">
-            <Link href="/"><Button>回到森林</Button></Link>
-            <Link href="/wordbook"><Button variant="ink">打开词语本</Button></Link>
-          </div>
-        </Card>
-      </div>
+      <QuizStatus>
+        <Mascot name="squirrel" className="h-28 w-28 bob" />
+        <div>
+          <h1 className="status-title">{chapter ? '本章暂未记录错题' : '暂无待复习词语'}</h1>
+          <p className="small muted mt-2">{chapter ? '本章的错题会自动出现在这里。' : '学过的词会按时间安排复习，也可以到词语本主动巩固。'}</p>
+        </div>
+        <div className="btn-row justify-center">
+          <Link href="/" className={buttonClass('primary')}>回到森林</Link>
+          <Link href="/wordbook" className={buttonClass('ink')}>打开词语本</Link>
+        </div>
+      </QuizStatus>
     )
   }
 
@@ -120,72 +121,30 @@ export function ReviewFlow({ query, chapter }: { query: string; chapter: boolean
       setQueue(nextQueue)
       setTurn((n) => n + 1)
       startRef.current = Date.now()
+      window.scrollTo(0, 0)
       return
     }
     await submitReview()
   }
 
   return (
-    <div className="quiz-screen bloom-in">
-      <div className="quiz-topbar">
-        <button
-          type="button"
-          className="quiz-close-button"
-          aria-label="回到森林"
-          onClick={() => router.push('/')}
-        >
-          <BackIcon />
-        </button>
-        <span className="text-[12px] text-bark/60">{title}</span>
-        <span className="quiz-count tabular-nums">{completed + 1}/{total}</span>
-      </div>
-      <PebbleProgress total={total} completed={completed} current={completed} />
-      <Card tilt="none" density="tight" className="quiz-card">
-        <QuestionCard
-          key={`${q.id}-${turn}`}
-          questionId={q.id}
-          type={q.type}
-          promptText={q.promptText}
-          contextText={q.contextText}
-          practiceId={sessionId ?? undefined}
-          origin="review"
-          promptMediaPath={q.promptMediaPath}
-          promptVideoUrl={q.promptVideoUrl}
-          choices={q.choices}
-          questionIndex={completed}
-          totalCount={total}
-          onAnswered={onAnswered}
-        />
-      </Card>
-    </div>
-  )
-}
-
-function BackIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M15 6 L9 12 L15 18" />
-    </svg>
-  )
-}
-
-function PebbleProgress({ total, completed, current }: { total: number; completed: number; current: number }) {
-  return (
-    <div className="quiz-progress flex items-center justify-center gap-1.5">
-      {Array.from({ length: total }).map((_, i) => {
-        const state = i < completed ? 'done' : i === current ? 'now' : 'todo'
-        return (
-          <span
-            key={i}
-            className={cn(
-              'transition-all duration-300',
-              state === 'done' && 'h-2 w-2 rounded-full bg-moss',
-              state === 'now' && 'h-2.5 w-7 rounded-full bg-hazel shadow-[0_0_0_4px_rgba(126,162,85,0.15)]',
-              state === 'todo' && 'h-2 w-2 rounded-full bg-bark/15',
-            )}
-          />
-        )
-      })}
+    <div className="quiz quiz-screen">
+      <QuizTop backLabel="回到森林" onBack={() => router.push('/')} total={total} completed={completed} context={title} />
+      <QuestionCard
+        key={`${q.id}-${turn}`}
+        questionId={q.id}
+        type={q.type}
+        promptText={q.promptText}
+        contextText={q.contextText}
+        practiceId={sessionId ?? undefined}
+        origin="review"
+        promptMediaPath={q.promptMediaPath}
+        promptVideoUrl={q.promptVideoUrl}
+        choices={q.choices}
+        questionIndex={completed}
+        totalCount={total}
+        onAnswered={onAnswered}
+      />
     </div>
   )
 }

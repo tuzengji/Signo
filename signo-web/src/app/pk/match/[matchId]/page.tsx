@@ -3,8 +3,8 @@
 import { appFetch, withBasePath } from '@/lib/basePath'
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { QuizStatus } from '@/components/learn/QuizChrome'
 import { DuelChoice, DuelHud } from '@/components/pk/DuelChoice'
 import { CompletionDuel } from '@/components/pk/CompletionDuel'
 import { difficultyFromConfig } from '@/lib/pk/difficulty'
@@ -149,25 +149,24 @@ export default function PkMatchPage() {
 
   if (err) {
     return (
-      <div className="py-10">
-        <Card className="text-center">
-          <p className="text-ochre mb-3">{err}</p>
-          <Button onClick={() => router.push('/pk')}>回到知识竞赛</Button>
-        </Card>
-      </div>
+      <QuizStatus>
+        <p className="notice notice--bad">{err}</p>
+        <Button onClick={() => router.push('/pk')}>回到知识竞赛</Button>
+      </QuizStatus>
     )
   }
   if (!meta || !state) {
-    return <div className="py-10 text-center text-bark/55">对局准备中…</div>
+    return <QuizStatus loading>对局准备中…</QuizStatus>
   }
 
   const selfScore = state.scores[meta.selfId] ?? 0
   const oppId = meta.selfId === meta.aId ? meta.bId : meta.aId
   const oppScore = state.scores[oppId] ?? 0
+  const matchLabel = `${meta.theme} · ${difficultyFromConfig(meta.modeConfig)?.label ?? '原有题组'}`
 
   if (state.phase === 'finished') {
     return (
-      <div className="py-6 space-y-3">
+      <QuizStatus>
         <CompletionDuel
           reason={(state.endReason ?? 'finished')}
           selfId={meta.selfId}
@@ -179,28 +178,30 @@ export default function PkMatchPage() {
           settlementError={settlementError}
           onBack={() => router.push('/pk')}
         />
-      </div>
+      </QuizStatus>
     )
   }
 
   if (state.phase === 'countdown') {
     const sec = Math.ceil(state.countdownRemainingMs / 1000)
     return (
-      <div className="py-10 text-center space-y-3 bloom-in" data-testid="duel-countdown">
-        <p className="text-[13px] text-bark/55">即将开始</p>
-        <p className="text-[14px] text-moss">{meta.theme} · {difficultyFromConfig(meta.modeConfig)?.label ?? '原有题组'}</p>
-        <div className="brush-text text-[72px] text-hazel tabular-nums leading-none">
-          {sec > 0 ? sec : '开始'}
+      <QuizStatus>
+        <div className="countdown" data-testid="duel-countdown">
+          <p className="muted">即将开始</p>
+          <p className="tag tag--leaf">{matchLabel}</p>
+          <div className="countdown-number" key={sec}>
+            {sec > 0 ? <span className="num">{sec}</span> : '开始'}
+          </div>
+          <p className="small muted">两人都已就位，倒计时 3 秒</p>
         </div>
-        <p className="text-[12px] text-bark/45">两人都已就位，倒计时 3 秒</p>
-      </div>
+      </QuizStatus>
     )
   }
 
   // in-progress
   const q = state.currentQuestion
   if (!q) {
-    return <div className="py-10 text-center text-bark/55">等待下一题…</div>
+    return <QuizStatus loading>等待下一题…</QuizStatus>
   }
 
   async function pick(i: number) {
@@ -234,8 +235,8 @@ export default function PkMatchPage() {
   }
 
   return (
-    <div className="py-5 space-y-4 bloom-in">
-      <p className="text-center text-[12px] text-moss">{meta.theme} · {difficultyFromConfig(meta.modeConfig)?.label ?? '原有题组'}</p>
+    <div className="quiz quiz-screen duel">
+      <p className="tag tag--leaf quiz-stage" style={{ marginTop: 14 }}>{matchLabel}</p>
       <DuelHud
         selfName="你"
         oppName={oppNick}
@@ -253,13 +254,8 @@ export default function PkMatchPage() {
         locked={picked !== null || !!state.answeredUserIds?.includes(meta.selfId)}
         onPick={pick}
       />
-      {actionError && <p role="alert" className="text-center text-[12px] text-ochre">{actionError}</p>}
-      <button
-        onClick={quit}
-        className="block mx-auto text-[12px] text-bark/45 hover:text-ochre underline-offset-2 hover:underline"
-      >
-        弃权
-      </button>
+      {actionError && <p role="alert" className="notice notice--bad">{actionError}</p>}
+      <button type="button" onClick={quit} className="text-link duel-quit">弃权</button>
     </div>
   )
 }

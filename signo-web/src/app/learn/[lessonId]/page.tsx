@@ -1,13 +1,12 @@
 'use client'
 
-import { appFetch } from '@/lib/basePath'
+import { appFetch, withBasePath } from '@/lib/basePath'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { QuestionCard } from '@/components/learn/QuestionCard'
 import { CompletionScreen } from '@/components/learn/CompletionScreen'
-import { cn } from '@/lib/utils'
+import { QuizTop, QuizStatus } from '@/components/learn/QuizChrome'
 import { advanceLessonQueue, correctCount } from '@/lib/curriculum/lessonQueue'
 import type { LearnQuestion } from '@/lib/curriculum/types'
 import type { ClearLessonResult } from '@/lib/curriculum/learn.schema'
@@ -29,6 +28,7 @@ export default function LessonPage() {
   const [practiceId, setPracticeId] = useState<string | undefined>(undefined)
   const [done, setDone] = useState<ClearLessonResult | null>(null)
   const [err, setErr] = useState<string | null>(null)
+  const [settling, setSettling] = useState<'idle' | 'busy' | 'failed'>('idle')
 
   useEffect(() => {
     let cancel = false
@@ -58,6 +58,14 @@ export default function LessonPage() {
     return () => { cancel = true }
   }, [lessonId, router])
 
+  // 提前取好下一题的图，翻题时不用等
+  const upcoming = queue?.[1]
+  useEffect(() => {
+    if (!upcoming) return
+    const paths = upcoming.type === 'word2sign' ? upcoming.choices : upcoming.promptMediaPath ? [upcoming.promptMediaPath] : []
+    for (const path of paths) new window.Image().src = withBasePath(path)
+  }, [upcoming])
+
   const completed = useMemo(
     () => (queue ? correctCount(total, queue.length) : 0),
     [queue, total],
@@ -65,22 +73,57 @@ export default function LessonPage() {
 
   if (err) {
     return (
-      <div className="py-10">
-        <Card className="text-center">
-          <p className="text-ochre mb-4">{err}</p>
-          <Button onClick={() => router.push('/')}>回到森林</Button>
-        </Card>
-      </div>
+      <QuizStatus>
+        <p className="notice notice--bad">{err}</p>
+        <Button onClick={() => router.push('/')}>回到森林</Button>
+      </QuizStatus>
     )
   }
-  if (!queue) return <div className="quiz-screen items-center justify-center text-center text-bark/55">林叶正在翻开…</div>
-  if (total === 0) {
-    return <div className="py-10"><Card><p className="text-bark/70">这关还没有叶子。</p></Card></div>
-  }
+  if (!queue) return <QuizStatus loading>林叶正在翻开…</QuizStatus>
+  if (total === 0) return <QuizStatus><p>这关还没有叶子。</p><Button onClick={() => router.push('/')}>回到森林</Button></QuizStatus>
   if (done) return <CompletionScreen result={done} onBack={() => router.push('/')} />
 
+  async function settle() {
+    if (submittingRef.current) return
+    submittingRef.current = true
+    setSettling('busy')
+    const payload = {
+      lessonId,
+      practiceId,
+      answers: Array.from(finalAnswersRef.current.entries()).map(
+        ([questionId, a]) => ({ questionId, choice: a.choice, msSpent: a.msSpent }),
+      ),
+    }
+    try {
+      const res = await appFetch('/api/learn/clear-lesson', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      if (res.status === 401) { router.push('/login'); return }
+      if (!res.ok) throw new Error(String(res.status))
+      setDone(await res.json())
+    } catch {
+      // 网络断开或服务器出错时留在原地，答题记录还在，可以再结算一次
+      setSettling('failed')
+    } finally {
+      submittingRef.current = false
+    }
+  }
+
+  if (settling !== 'idle') {
+    return (
+      <QuizStatus loading={settling === 'busy'}>
+        {settling === 'busy' ? '正在数叶子…' : <>
+          <p className="notice notice--bad">结算失败，答题记录还在。</p>
+          <Button onClick={settle}>重新结算</Button>
+          <Button variant="ghost" onClick={() => router.push('/')}>回到森林</Button>
+        </>}
+      </QuizStatus>
+    )
+  }
+
   const q = queue[0]
-  const currentPebble = completed
 
   async function onAnswered(choice: number, isCorrect: boolean) {
     const msSpent = Date.now() - startRef.current
@@ -92,92 +135,34 @@ export default function LessonPage() {
       setQueue(nextQueue)
       setTurn((n) => n + 1)
       startRef.current = Date.now()
+      window.scrollTo(0, 0)
       return
     }
-    if (submittingRef.current) return
-    submittingRef.current = true
-    const payload = {
-      lessonId,
-      practiceId,
-      answers: Array.from(finalAnswersRef.current.entries()).map(
-        ([questionId, a]) => ({ questionId, choice: a.choice, msSpent: a.msSpent }),
-      ),
-    }
-    const res = await appFetch('/api/learn/clear-lesson', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    })
-    if (res.status === 401) { router.push('/login'); return }
-    if (!res.ok) { setErr('结算失败'); submittingRef.current = false; return }
-    setDone(await res.json())
+    await settle()
   }
 
   return (
-    <div className="quiz-screen bloom-in">
-      <div className="quiz-topbar">
-        <button
-          type="button"
-          className="quiz-close-button"
-          aria-label="回到森林"
-          onClick={() => router.push('/')}
-        >
-          <BackIcon />
-        </button>
-        <PebbleProgress total={total} completed={completed} current={currentPebble} />
-        <span className="quiz-count tabular-nums">{currentPebble + 1}/{total}</span>
-      </div>
+    <div className="quiz quiz-screen">
+      <QuizTop backLabel="回到森林" onBack={() => router.push('/')} total={total} completed={completed} />
       {sentenceCount > 0 && (
-        <p className="text-center text-[13px] font-medium text-moss" data-testid="lesson-stage">
+        <p className="tag tag--leaf quiz-stage" data-testid="lesson-stage">
           {q.type === 'sentence-meaning' ? '2 / 2　短句理解' : '1 / 2　词语练习'}
         </p>
       )}
-      <Card tilt="none" density="tight" className="quiz-card">
-        <QuestionCard
-          key={`${q.id}-${turn}`}
-          questionId={q.id}
-          type={q.type}
-          promptText={q.promptText}
-          contextText={q.contextText}
-          practiceId={practiceId}
-          promptMediaPath={q.promptMediaPath}
-          promptVideoUrl={q.promptVideoUrl}
-          choices={q.choices}
-          questionIndex={currentPebble}
-          totalCount={total}
-          onAnswered={onAnswered}
-        />
-      </Card>
-    </div>
-  )
-}
-
-function BackIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M15 6 L9 12 L15 18" />
-    </svg>
-  )
-}
-
-function PebbleProgress({ total, completed, current }: { total: number; completed: number; current: number }) {
-  return (
-    <div className="quiz-progress flex items-center justify-center gap-1.5 py-1">
-      {Array.from({ length: total }).map((_, i) => {
-        const state = i < completed ? 'done' : i === current ? 'now' : 'todo'
-        return (
-          <span
-            key={i}
-            aria-label={`第 ${i + 1} 题 ${state}`}
-            className={cn(
-              'transition-all duration-300',
-              state === 'done' && 'h-2 w-2 rounded-full bg-moss',
-              state === 'now' && 'h-2.5 w-7 rounded-full bg-hazel shadow-[0_0_0_4px_rgba(126,162,85,0.15)]',
-              state === 'todo' && 'h-2 w-2 rounded-full bg-bark/15',
-            )}
-          />
-        )
-      })}
+      <QuestionCard
+        key={`${q.id}-${turn}`}
+        questionId={q.id}
+        type={q.type}
+        promptText={q.promptText}
+        contextText={q.contextText}
+        practiceId={practiceId}
+        promptMediaPath={q.promptMediaPath}
+        promptVideoUrl={q.promptVideoUrl}
+        choices={q.choices}
+        questionIndex={completed}
+        totalCount={total}
+        onAnswered={onAnswered}
+      />
     </div>
   )
 }

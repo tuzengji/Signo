@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Riso } from '@/components/ui/Riso'
 import { withBasePath } from '@/lib/basePath'
 
 export function SentenceClip({ src, label = '短句手语视频' }: { src: string; label?: string }) {
@@ -19,14 +20,14 @@ export function SentenceClip({ src, label = '短句手语视频' }: { src: strin
   }
 
   return (
-    <div className="quiz-sentence-clip space-y-2">
+    <div className="clip quiz-sentence-clip">
       <video ref={video} src={withBasePath(src)} aria-label={label} controls playsInline muted preload="metadata"
-        className="aspect-video w-full rounded-xl bg-black object-contain" onError={() => setMediaError(true)} />
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="ink" size="sm" onClick={() => replay(1)}>重播</Button>
-        <Button type="button" variant="ink" size="sm" onClick={() => replay(0.75)}>慢速重播 0.75×</Button>
+        onError={() => setMediaError(true)} />
+      <div className="btn-row">
+        <Button type="button" variant="ink" size="sm" onClick={() => replay(1)}><Riso name="replay" size={18} plain /> 重播</Button>
+        <Button type="button" variant="ink" size="sm" onClick={() => replay(0.75)}><Riso name="clock" size={18} plain /> 慢速重播 0.75×</Button>
       </div>
-      {mediaError && <p role="status" className="text-sm text-bark">视频暂时无法播放，请重试。</p>}
+      {mediaError && <p role="status" className="notice">视频暂时无法播放，请重试。</p>}
     </div>
   )
 }

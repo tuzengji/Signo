@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
+import { buttonClass } from '@/components/ui/button'
+import { Riso } from '@/components/ui/Riso'
 import { EXAM_QUESTION_COUNT } from '@/config/exam'
 import type { ExamGate } from '@/lib/progress/finalExam'
 
@@ -12,23 +13,18 @@ export function FinalExamGate({
 }) {
   if (gate.state === 'locked-passed') {
     return (
-      <div
-        className="season-exam-status mt-2 mx-auto w-fit rounded-full px-4 py-1.5 text-[12px]"
-        data-testid={`exam-gate-${unitId}-passed`}
-      >
-        ✓ 综合复习已通过 · {gate.passedAt}
-      </div>
+      <p className="exam-passed" data-testid={`exam-gate-${unitId}-passed`}>
+        <Riso name="check" size={18} plain /> 综合复习已通过 · <span className="num">{gate.passedAt}</span>
+      </p>
     )
   }
 
   return (
-    <div className="mt-3 text-center" data-testid={`exam-gate-${unitId}-available`}>
-      <Link href={`/exam/${unitId}`}>
-        <Button variant="ink" size="md" className="season-exam-button">
-          📜 综合复习考验
-        </Button>
+    <div className="exam-gate" data-testid={`exam-gate-${unitId}-available`}>
+      <Link href={`/exam/${unitId}`} className={buttonClass('secondary', 'md')}>
+        <Riso name="scroll" size={22} /> 综合复习考验
       </Link>
-      <p className="mt-1.5 text-[11px] text-bark/65">
+      <p className="small muted">
         {EXAM_QUESTION_COUNT} 题全对通关本单元 · 答错重来 · 次数不限
       </p>
     </div>

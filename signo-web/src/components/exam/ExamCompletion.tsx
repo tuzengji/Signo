@@ -1,7 +1,7 @@
 'use client'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Mascot } from '@/components/forest/Mascot'
+import { Riso } from '@/components/ui/Riso'
 
 export function ExamCompletion({
   unitTitle,
@@ -17,21 +17,21 @@ export function ExamCompletion({
   onBack: () => void
 }) {
   return (
-    <Card density="cozy" className="text-center space-y-3" data-testid="exam-pass">
-      <Mascot name="deer" className="h-24 w-24 mx-auto text-moss animal-bob" />
-      <h2 className="brush-text text-[26px] text-ink">综合复习通过 · {unitTitle}</h2>
+    <div className="finish" data-testid="exam-pass">
+      <Mascot name="deer" className="h-32 w-32 bob" />
+      <h2 className="finish-title">综合复习通过 · {unitTitle}</h2>
       {lessonsCleared > 0 ? (
-        <p className="text-[14px] text-bark/75">
-          本单元已通关，完成了 <span className="text-hazel font-medium">{lessonsCleared}</span> 个未通关的关卡
+        <p className="finish-note">
+          本单元已通关，完成了 <span className="num">{lessonsCleared}</span> 个未通关的关卡
         </p>
       ) : (
-        <p className="text-[13px] text-bark/55">本章节本已全部通关，仅记录通过</p>
+        <p className="finish-note">本章节本已全部通关，仅记录通过</p>
       )}
-      <div className="flex items-center justify-center gap-6 text-[13px]">
-        <span className="text-moss" data-testid="exam-xp">+{xpDelta} XP</span>
-        <span className="text-hazel">+{leavesDelta} 落叶</span>
+      <div className="finish-stats">
+        <div className="stat"><span className="stat-value num" data-testid="exam-xp">+{xpDelta} XP</span><span className="stat-label">经验</span></div>
+        <div className="stat"><span className="stat-value"><span className="num">+{leavesDelta}</span> <Riso name="leaf" size={22} /></span><span className="stat-label">落叶</span></div>
       </div>
-      <Button onClick={onBack} className="w-full">回到森林</Button>
-    </Card>
+      <Button onClick={onBack} size="lg" className="btn--block">回到森林</Button>
+    </div>
   )
 }

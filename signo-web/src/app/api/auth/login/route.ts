@@ -25,6 +25,8 @@ export async function POST(req: Request) {
     })
     res.cookies.set(SESSION_COOKIE, token, {
       httpOnly: true,
+      // 经 HTTPS 访问时只在加密连接上发送；本机开发走 HTTP，保持原样
+      secure: req.headers.get('x-forwarded-proto') === 'https',
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24 * 30,

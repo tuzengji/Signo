@@ -4,6 +4,7 @@ import { appFetch } from '@/lib/basePath'
 import { useEffect, useRef, useState } from 'react'
 import Image from '@/components/ui/AppImage'
 import { Button } from '@/components/ui/button'
+import { Riso } from '@/components/ui/Riso'
 import { cn } from '@/lib/utils'
 import { createClientId } from '@/lib/clientId'
 import { SignMediaPair } from './SignMediaPair'
@@ -27,14 +28,18 @@ type Props = {
   promptText: string | null
   contextText?: string | null
   practiceId?: string
-  origin?: 'lesson' | 'review'
+  origin?: 'lesson' | 'review' | 'exam'
   promptMediaPath: string | null
   promptVideoUrl?: string
   choices: string[]
   questionIndex: number
   totalCount: number
   onAnswered: (choiceIdx: number, isCorrect: boolean) => void
+  /** 覆盖「轻轻选一片叶子」这行小字 */
+  hint?: string
 }
+
+const LETTERS = ['A', 'B', 'C', 'D']
 
 export function QuestionCard({
   questionId,
@@ -49,9 +54,11 @@ export function QuestionCard({
   questionIndex,
   totalCount,
   onAnswered,
+  hint,
 }: Props) {
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [pending, setPending] = useState(false)
+  const [pendingPick, setPendingPick] = useState<number | null>(null)
   const [failedPick, setFailedPick] = useState<number | null>(null)
   const [selectedWord, setSelectedWord] = useState<string | null>(null)
   const clock = useRef({ started: 0, timeOrigin: 0 })
@@ -61,6 +68,7 @@ export function QuestionCard({
   }, [])
   const eventId = useRef<string | null>(null)
   const elapsed = useRef(0)
+  const feedbackBox = useRef<HTMLDivElement>(null)
   const choicesAreImages = type === 'word2sign'
   const sentence = type === 'sentence-meaning'
   const locked = feedback !== null || pending || failedPick !== null
@@ -74,6 +82,7 @@ export function QuestionCard({
 
   async function send(i: number) {
     setPending(true)
+    setPendingPick(i)
     try {
       eventId.current ??= createClientId()
       const res = await appFetch('/api/learn/grade-question', {
@@ -97,173 +106,178 @@ export function QuestionCard({
     onAnswered(feedback.picked, feedback.isCorrect)
   }
 
-  function choiceClass(i: number, base: string, pickedStyle: string, correctStyle: string, wrongStyle: string) {
-    if (!feedback) return cn(base, pending && 'opacity-60')
-    if (i === feedback.correctIndex) return cn(base, correctStyle)
-    if (i === feedback.picked && !feedback.isCorrect) return cn(base, wrongStyle)
-    return cn(base, 'opacity-45')
+  // 反馈出现后把它滚进视野（长解释在小屏上会被挡住）
+  useEffect(() => {
+    if (feedback) feedbackBox.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }, [feedback])
+
+  // 键盘：1–4 或 A–D 选择，回车进入下一题。弹层打开或正在输入时不响应。
+  const keys = useRef({ pick, onNext, locked, count: choices.length, hasFeedback: false })
+  useEffect(() => {
+    keys.current = { pick, onNext, locked, count: choices.length, hasFeedback: feedback !== null }
+  })
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
+      const target = event.target as HTMLElement | null
+      if (target?.closest('input, textarea, select, video, dialog, [contenteditable]') || document.querySelector('dialog[open]')) return
+      const state = keys.current
+      if (event.key === 'Enter' && state.hasFeedback && !(target instanceof HTMLButtonElement) && !(target instanceof HTMLAnchorElement)) {
+        event.preventDefault()
+        state.onNext()
+        return
+      }
+      const index = /^[1-4]$/.test(event.key) ? Number(event.key) - 1 : LETTERS.indexOf(event.key.toUpperCase())
+      if (index >= 0 && index < state.count && !state.locked) {
+        event.preventDefault()
+        void state.pick(index, performance.now())
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  function choiceState(i: number) {
+    if (!feedback) return cn(pending && (i === pendingPick ? 'is-picked' : 'is-pending'))
+    if (i === feedback.correctIndex) return 'is-correct'
+    if (i === feedback.picked && !feedback.isCorrect) return 'is-wrong'
+    return 'is-dim'
   }
 
-  return (
-    <div className="quiz-question-card">
-      {sentence && promptVideoUrl && <SentenceClip src={promptVideoUrl} />}
-      {contextText && <div className="paper mb-3 rounded-xl border border-moss/25 bg-moss/5 p-3" data-testid="communication-context">
-        <p className="mb-1 text-[11px] font-medium text-moss">实际交流</p>
-        <p className="whitespace-pre-line text-[14px] leading-relaxed text-ink">{contextText}</p>
-      </div>}
-      {promptMediaPath && (
-        <SignMediaPair videoUrl={promptVideoUrl}>
-        <div className="quiz-media-wrap relative mx-auto w-full">
-          <span
-            className="quiz-tape absolute z-20"
-            style={{
-              top: -8, left: '50%', transform: 'translateX(-50%) rotate(-4deg)',
-              width: 74, height: 16,
-              background: 'color-mix(in oklab, var(--color-hazel) 35%, #fff)',
-              boxShadow: '0 2px 4px rgba(74,58,44,0.12)', opacity: 0.9,
-            }}
-            aria-hidden
-          />
-          <div className="quiz-media-paper paper rounded-[8px]" style={{ transform: 'rotate(-0.45deg)' }}>
-            <div className="quiz-media-frame relative w-full rounded-[6px] overflow-hidden bg-oat border border-bark/10">
-              <Image
-                src={promptMediaPath}
-                alt={promptText ?? '手语图'}
-                fill
-                unoptimized
-                className="object-contain"
-                sizes="(max-width: 480px) 90vw, 360px"
-                priority
-                data-testid="question-image"
-              />
-            </div>
-            <div className="quiz-image-count text-center">
-              <span className="text-[10px] tracking-[0.2em] uppercase text-bark/50 tabular-nums">
-                No. {String(questionIndex + 1).padStart(2, '0')} / {String(totalCount).padStart(2, '0')}
-              </span>
-            </div>
-          </div>
-        </div>
-        </SignMediaPair>
-      )}
-      {choicesAreImages && feedback?.answerVideoUrl && choices[feedback.correctIndex] && (
-        <SignMediaPair videoUrl={feedback.answerVideoUrl}>
-          <div className="quiz-media-frame relative w-full overflow-hidden rounded-xl bg-oat">
-            <Image src={choices[feedback.correctIndex]} alt="正确手语图示" fill unoptimized sizes="40vw" className="object-contain" />
-          </div>
-        </SignMediaPair>
-      )}
+  const correctLabel = feedback
+    ? choicesAreImages && feedback.correctIndex >= 0 ? LETTERS[feedback.correctIndex] : choices[feedback.correctIndex] ?? '?'
+    : ''
 
-      <div className="quiz-prompt text-center">
-        <p className="brush-text text-[18px] text-ink leading-tight">
-          {sentence ? promptText : choicesAreImages ? (
-            <>找出手语：<span className="text-moss">{promptText}</span></>
-          ) : promptMediaPath ? (
-            '这是哪一个？'
-          ) : (
-            <>找出手语：<span className="text-moss">{promptText}</span></>
-          )}
-        </p>
-        <p className="text-[11px] text-bark/55 mt-0.5">
-          {sentence ? '选出这句手语的意思' : choicesAreImages ? '从下面 4 张图里选一张' : '轻轻选一片叶子'}
-        </p>
+  return (
+    <>
+      <div className="quiz-body quiz-question-card">
+        {sentence && promptVideoUrl && <SentenceClip src={promptVideoUrl} />}
+        {contextText && <div className="context" data-testid="communication-context">
+          <p className="context-label">实际交流</p>
+          <p className="context-text">{contextText}</p>
+        </div>}
+        {promptMediaPath && (
+          <SignMediaPair videoUrl={promptVideoUrl}>
+            <div className="sign-hero">
+              <div className="sign-frame">
+                <Image
+                  src={promptMediaPath}
+                  alt={promptText ?? '手语图'}
+                  fill
+                  unoptimized
+                  sizes="(max-width: 480px) 90vw, 420px"
+                  priority
+                  data-testid="question-image"
+                />
+              </div>
+            </div>
+          </SignMediaPair>
+        )}
+        {choicesAreImages && feedback?.answerVideoUrl && choices[feedback.correctIndex] && (
+          <SignMediaPair videoUrl={feedback.answerVideoUrl}>
+            <div className="sign-frame">
+              <Image src={choices[feedback.correctIndex]} alt="正确手语图示" fill unoptimized sizes="40vw" />
+            </div>
+          </SignMediaPair>
+        )}
+
+        <div className="quiz-prompt">
+          <h2>
+            {sentence ? promptText : choicesAreImages || !promptMediaPath ? (
+              <>找出手语：<em>{promptText}</em></>
+            ) : (
+              '这是哪一个？'
+            )}
+          </h2>
+          <p>
+            {hint ?? (sentence ? '选出这句手语的意思' : choicesAreImages ? '从下面 4 张图里选一张' : '轻轻选一片叶子')}
+            <span className="sr-only"> 第 {questionIndex + 1} 题，共 {totalCount} 题</span>
+          </p>
+        </div>
+
+        {choicesAreImages ? (
+          <ul className="choices choices--pictures quiz-choice-grid">
+            {choices.map((src, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  data-testid={`choice-${i}`}
+                  disabled={locked}
+                  onClick={(event) => pick(i, event.timeStamp)}
+                  className={cn('choice choice--picture', choiceState(i))}
+                >
+                  <span className="sign-frame">
+                    <Image src={src} alt={`选项 ${LETTERS[i]}`} fill unoptimized sizes="40vw" />
+                  </span>
+                  <span className="choice-letter num">{LETTERS[i]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul className="choices quiz-choice-list">
+            {choices.map((c, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  className={cn('choice', choiceState(i))}
+                  onClick={(event) => pick(i, event.timeStamp)}
+                  disabled={locked}
+                  data-testid={`choice-${i}`}
+                >
+                  <span className="choice-letter num">{LETTERS[i]}</span>
+                  <span className="choice-text">{c}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {failedPick !== null && <div role="alert" className="notice notice--bad">
+          答案尚未确认，请重试。
+          <Button variant="heart" onClick={() => send(failedPick)} disabled={pending} className="btn--block mt-3">{pending ? '正在重试…' : '重新提交'}</Button>
+        </div>}
+
+        {feedback && (
+          <div
+            ref={feedbackBox}
+            data-testid="answer-feedback"
+            role="status"
+            className={cn('feedback quiz-feedback', feedback.isCorrect ? 'feedback--good' : 'feedback--bad')}
+          >
+            <p className="feedback-head">
+              <span className="feedback-mark"><Riso name={feedback.isCorrect ? 'check' : 'cross'} size={20} plain /></span>
+              <span>
+                {feedback.isCorrect
+                  ? sentence ? `答对了 · ${choices[feedback.correctIndex]}` : '答对了'
+                  : `答错了，正解是 ${correctLabel}`}
+              </span>
+            </p>
+            {feedback.sentence && <p className="feedback-text"><strong>这句手语的意思</strong>{feedback.sentence.translation}</p>}
+            {feedback.explanation && <p className="feedback-text quiz-feedback-explanation">{sentence && <strong>句意解释</strong>}{feedback.explanation}</p>}
+            {feedback.sentence && <WordLinks title="复习句中的词语" words={feedback.sentence.words} onWord={setSelectedWord} />}
+            {selectedWord && feedback.sentence && <WordStudyModal word={selectedWord} dictionary={feedback.sentence.dictionary} onClose={() => setSelectedWord(null)} />}
+            {!!feedback.illustrations?.length && (
+              <div className="figures" aria-label="动作图示">
+                {feedback.illustrations.map((item) => (
+                  <figure key={item.url} className="figure">
+                    <Image src={item.url} alt={item.label} width={112} height={64} unoptimized />
+                    <figcaption>{item.label}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      {choicesAreImages ? (
-        <ul className="quiz-choice-grid grid grid-cols-2 gap-2.5">
-          {choices.map((src, i) => (
-            <li key={i}>
-              <button
-                type="button"
-                data-testid={`choice-${i}`}
-                disabled={locked}
-                onClick={(event) => pick(i, event.timeStamp)}
-                className={choiceClass(
-                  i,
-                  'quiz-image-choice w-full paper rounded-[12px] p-1.5 transition-all',
-                  'ring-2 ring-moss bg-moss/5',
-                  'ring-2 ring-moss bg-moss/10',
-                  'ring-2 ring-ochre bg-ochre/5',
-                )}
-              >
-                <div className="quiz-choice-image-frame relative w-full rounded-[8px] overflow-hidden bg-oat">
-                  <Image src={src} alt={`选项 ${String.fromCharCode(65 + i)}`} fill unoptimized className="object-contain" sizes="40vw" />
-                </div>
-                <div className="mt-1 flex items-center justify-center gap-1.5">
-                  <span className={cn('flex h-5 w-5 items-center justify-center rounded-full text-[11px] tabular-nums font-medium', feedback?.correctIndex === i ? 'bg-moss text-cream' : feedback?.picked === i && !feedback.isCorrect ? 'bg-ochre text-cream' : 'bg-bark/10 text-bark/70')}>
-                    {String.fromCharCode(65 + i)}
-                  </span>
-                </div>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <ul className="quiz-choice-list grid grid-cols-1 gap-2">
-          {choices.map((c, i) => (
-            <li key={i}>
-              <Button
-                variant="ink"
-                size="lg"
-                className={choiceClass(
-                  i,
-                  cn('quiz-text-choice w-full justify-start transition-all duration-300', sentence && 'h-auto min-h-12 py-2'),
-                  'bg-moss text-cream border-moss shadow-[0_0_0_6px_rgba(95,125,79,0.12)]',
-                  'bg-moss/90 text-cream border-moss shadow-[0_0_0_6px_rgba(95,125,79,0.14)]',
-                  'bg-ochre/90 text-cream border-ochre shadow-[0_0_0_6px_rgba(183,87,63,0.14)]',
-                )}
-                onClick={(event) => pick(i, event.timeStamp)}
-                disabled={locked}
-                data-testid={`choice-${i}`}
-              >
-                <span className="flex items-center gap-3 w-full">
-                  <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] tabular-nums font-medium', feedback?.correctIndex === i ? 'bg-cream/90 text-moss' : feedback?.picked === i && !feedback.isCorrect ? 'bg-cream/90 text-ochre' : 'bg-bark/10 text-bark/70')}>
-                    {String.fromCharCode(65 + i)}
-                  </span>
-                  <span className="flex-1 text-left text-[14px] leading-tight">{c}</span>
-                </span>
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {failedPick !== null && <div role="alert" className="rounded-xl border border-ochre/30 p-3 text-[13px] text-ochre">
-        答案尚未确认，请重试。
-        <Button onClick={() => send(failedPick)} disabled={pending} className="mt-2 w-full">{pending ? '正在重试…' : '重新提交'}</Button>
-      </div>}
       {feedback && (
-        <div
-          data-testid="answer-feedback"
-          className={cn(
-            'quiz-feedback paper rounded-[12px] p-3 space-y-2 border-2',
-            feedback.isCorrect ? 'border-moss/40 bg-moss/5' : 'border-ochre/40 bg-ochre/5',
-          )}
-        >
-          <p className={cn('brush-text text-[15px] leading-tight', feedback.isCorrect ? 'text-moss' : 'text-ochre')}>
-            {feedback.isCorrect
-              ? sentence ? `✓ 答对了 · ${choices[feedback.correctIndex]}` : '✓ 答对了'
-              : `× 答错了，正解是 ${choicesAreImages && feedback.correctIndex >= 0 ? String.fromCharCode(65 + feedback.correctIndex) : choices[feedback.correctIndex] ?? '?'}`}
-          </p>
-          {feedback.sentence && <p className="text-sm leading-6 text-ink"><strong>这句手语的意思</strong><br />{feedback.sentence.translation}</p>}
-          {feedback.explanation && <p className="quiz-feedback-explanation text-[12px] leading-[1.45] text-bark/75">{sentence && <strong>句意解释<br /></strong>}{feedback.explanation}</p>}
-          {feedback.sentence && <WordLinks title="复习句中的词语" words={feedback.sentence.words} onWord={setSelectedWord} />}
-          {selectedWord && feedback.sentence && <WordStudyModal word={selectedWord} dictionary={feedback.sentence.dictionary} onClose={() => setSelectedWord(null)} />}
-          {!!feedback.illustrations?.length && (
-            <div className="flex flex-wrap gap-2" aria-label="动作图示">
-              {feedback.illustrations.map((item) => (
-                <div key={item.url} className="rounded-lg bg-white p-1.5 text-center">
-                  <Image src={item.url} alt={item.label} width={110} height={64} unoptimized className="h-16 w-28 object-contain" />
-                  <span className="text-[10px] text-bark/65">{item.label}</span>
-                </div>
-              ))}
-            </div>
-          )}
-          <Button variant="ink" size="lg" onClick={onNext} data-testid="next-question" className="quiz-next-button w-full">
-            {feedback.isCorrect ? '下一题 →' : '记住了，继续 →'}
+        <div className="quiz-action">
+          <Button variant={feedback.isCorrect ? 'primary' : 'secondary'} size="lg" onClick={onNext} data-testid="next-question" className="btn--block quiz-next-button">
+            {feedback.isCorrect ? '下一题' : '记住了，继续'} <Riso name="arrowRight" size={20} plain />
           </Button>
         </div>
       )}
-    </div>
+    </>
   )
 }

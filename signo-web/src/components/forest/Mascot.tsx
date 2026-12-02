@@ -34,40 +34,38 @@ export const MASCOT_LABEL: Record<MascotName, string> = {
   boar: '小獾',
 }
 
-const MASCOT_SRC: Record<MascotName, string> = {
-  ant: '/forest-assets/mascots/ant.png',
-  firefly: '/forest-assets/mascots/firefly.png',
-  squirrel: '/forest-assets/mascots/squirrel.png',
-  fox: '/forest-assets/mascots/fox.png',
-  owl: '/forest-assets/mascots/owl.png',
-  badger: '/forest-assets/mascots/badger.png',
-  deer: '/forest-assets/mascots/deer.png',
-  koala: '/forest-assets/mascots/owl.png',
-  boar: '/forest-assets/mascots/badger.png',
+const PICTURE: Record<MascotName, string> = {
+  ant: 'ant', firefly: 'firefly', squirrel: 'squirrel', fox: 'fox', owl: 'owl', badger: 'badger', deer: 'deer', koala: 'owl', boar: 'badger',
+}
+
+/* 每只小动物身后垫一块错开的套印色，和主站「图片类图标」的印法一样 */
+const PLATE: Record<MascotName, string> = {
+  ant: 'var(--color-peach)', firefly: 'var(--color-butter)', squirrel: 'var(--color-peach)', fox: 'var(--color-leaf)',
+  owl: 'var(--color-sky)', badger: 'var(--color-sage)', deer: 'var(--color-lilac)', koala: 'var(--color-sky)', boar: 'var(--color-sage)',
 }
 
 type Props = {
   name: MascotName
+  /** 用 h-*、w-* 指定大小 */
   className?: string
-  color?: string
   title?: string
+  /** 不垫色块（用在很小的头像上） */
+  bare?: boolean
 }
 
-export function Mascot(props: Props) {
-  const { name, className, title } = props
-
+export function Mascot({ name, className, title, bare = false }: Props) {
   return (
-    <Image
-      src={MASCOT_SRC[name]}
-      alt={title ?? ''}
-      aria-hidden={title ? undefined : true}
-      width={180}
-      height={180}
-      sizes="96px"
-      loading="eager"
-      unoptimized
-      className={cn('mascot-image', className)}
-      draggable={false}
-    />
+    <span className={cn('mascot', bare && 'mascot--bare', className)} style={{ ['--plate' as string]: PLATE[name] }}>
+      <Image
+        src={`/art/mascots/${PICTURE[name]}.webp`}
+        alt={title ?? ''}
+        aria-hidden={title ? undefined : true}
+        width={160}
+        height={160}
+        sizes="96px"
+        unoptimized
+        draggable={false}
+      />
+    </span>
   )
 }

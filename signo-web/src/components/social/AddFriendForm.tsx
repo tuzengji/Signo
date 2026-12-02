@@ -42,19 +42,25 @@ export function AddFriendForm() {
   }
 
   return (
-    <form onSubmit={submit} className="flex gap-2">
-      <input
-        value={code}
-        onChange={(e) => setCode(e.target.value.toUpperCase())}
-        placeholder="输入 6 位好友码"
-        maxLength={12}
-        className="flex-1 bg-transparent border border-dashed border-bark/30 rounded-[12px] px-3 py-2 text-[14px] tracking-[0.2em] uppercase text-ink placeholder:text-bark/35 focus:outline-none focus:border-moss focus:border-solid"
-      />
-      <Button type="submit" size="md" disabled={busy || !code.trim()}>
-        {busy ? '加入中' : '加好友'}
-      </Button>
-      {err && <div role="alert" className="absolute -bottom-6 text-[12px] text-ochre">{err}</div>}
-      {ok && <div className="absolute -bottom-6 text-[12px] text-moss">{ok}</div>}
+    <form onSubmit={submit} className="stack" style={{ gap: 12 }}>
+      <div className="inline-form">
+        <input
+          value={code}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          placeholder="输入 6 位好友码"
+          aria-label="好友码"
+          maxLength={12}
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          className="input input--code"
+        />
+        <Button type="submit" size="md" disabled={busy || !code.trim()}>
+          {busy ? '加入中' : '加好友'}
+        </Button>
+      </div>
+      {err && <p role="alert" className="notice notice--bad">{err}</p>}
+      {ok && <p role="status" className="notice notice--good">{ok}</p>}
     </form>
   )
 }

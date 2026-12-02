@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from '@/components/ui/AppImage'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { QuizTop, QuizStatus } from '@/components/learn/QuizChrome'
 import { cn } from '@/lib/utils'
 import type { LearnQuestion } from '@/lib/curriculum/types'
 import type { ExamAnswer } from '@/lib/curriculum/exam.schema'
@@ -14,7 +14,7 @@ import { createClientId } from '@/lib/clientId'
 import { SignMediaPair } from '@/components/learn/SignMediaPair'
 import { SentenceClip } from '@/components/learn/SentenceClip'
 
-type Phase = 'idle' | 'fetching' | 'asking' | 'wrong' | 'submitting' | 'done' | 'error'
+type Phase = 'idle' | 'fetching' | 'asking' | 'wrong' | 'submitting' | 'submit-failed' | 'done' | 'error'
 type PassResult = { clearedLessonIds: string[]; lessonsCleared: number; xpDelta: number; leavesDelta: number }
 
 export function ExamFlow({
@@ -34,6 +34,7 @@ export function ExamFlow({
   const [phase, setPhase] = useState<Phase>('idle')
   const [errMsg, setErrMsg] = useState<string | null>(null)
   const [retryCount, setRetryCount] = useState(0)
+  const [pickError, setPickError] = useState(false)
   const answersRef = useRef<ExamAnswer[]>([])
   const submittingRef = useRef(false)
   const practiceId = useRef<string | undefined>(undefined)
@@ -86,6 +87,7 @@ export function ExamFlow({
   async function pick(i: number) {
     if (phase !== 'asking' || picked !== null) return
     setPicked(i)
+    setPickError(false)
     const q = questions[index]
     try {
       const res = await appFetch('/api/learn/grade-question', {
@@ -94,11 +96,7 @@ export function ExamFlow({
         body: JSON.stringify({ questionId: q.id, choice: i, origin: 'exam', practiceId: practiceId.current, eventId: createClientId(), msSpent: 0 }),
       })
       const data = await res.json()
-      if (!res.ok) {
-        setErrMsg('判分失败')
-        setPhase('error')
-        return
-      }
+      if (!res.ok) throw new Error('grade failed')
       if (data.isCorrect) {
         setFeedback('correct')
         answersRef.current = [...answersRef.current, { questionId: q.id, choice: i }]
@@ -119,8 +117,9 @@ export function ExamFlow({
         await fetchPool()
       }
     } catch {
-      setErrMsg('网络错误')
-      setPhase('error')
+      // 判分没有成功：留在这一题，可以再选一次，不必整套重来
+      setPicked(null)
+      setPickError(true)
     }
   }
 
@@ -136,187 +135,114 @@ export function ExamFlow({
       })
       const data = await res.json()
       if (!res.ok) {
-        setErrMsg(
-          data?.error === 'UNIT_ALREADY_PASSED'
-            ? '本单元已通过综合复习。'
-            : '提交失败',
-        )
-        setPhase('error')
+        if (data?.error === 'UNIT_ALREADY_PASSED') {
+          setErrMsg('本单元已通过综合复习。')
+          setPhase('error')
+        } else {
+          setPhase('submit-failed')
+        }
         return
       }
       setPhase('done')
       onPassed(data as PassResult)
+    } catch {
+      // 20 题已经全部答对，提交没成功时保留答案，可以再交一次
+      setPhase('submit-failed')
     } finally {
       submittingRef.current = false
     }
   }
 
-  if (phase === 'fetching') {
-    return <div className="quiz-screen items-center justify-center text-center text-bark/55">林叶正在挑选 {EXAM_QUESTION_COUNT} 道题…</div>
+  if (phase === 'idle' || phase === 'fetching') {
+    return <QuizStatus loading>林叶正在挑选 {EXAM_QUESTION_COUNT} 道题…</QuizStatus>
   }
 
   if (phase === 'error') {
     return (
-      <div className="quiz-screen items-center justify-center">
-        <Card className="text-center py-8 space-y-3" data-testid="exam-error">
-          <p className="text-ochre">{errMsg}</p>
-          <Button onClick={() => router.push('/')}>回到森林</Button>
-        </Card>
-      </div>
+      <QuizStatus>
+        <div className="stack items-center" data-testid="exam-error">
+          <p className="notice notice--bad">{errMsg}</p>
+          <div className="btn-row justify-center">
+            {errMsg !== '本单元已通过综合复习。' && <Button onClick={() => void fetchPool()}>再试一次</Button>}
+            <Button variant="ink" onClick={() => router.push('/')}>回到森林</Button>
+          </div>
+        </div>
+      </QuizStatus>
+    )
+  }
+
+  if (phase === 'submit-failed') {
+    return (
+      <QuizStatus>
+        <p className="notice notice--bad">20 题都答对了，但提交没有成功。答案还在，请再交一次。</p>
+        <Button onClick={() => void submit()}>重新提交</Button>
+      </QuizStatus>
     )
   }
 
   if (phase === 'submitting' || phase === 'done') {
-    return <div className="quiz-screen items-center justify-center text-center text-bark/55">通过！正在结算…</div>
+    return <QuizStatus loading>通过！正在结算…</QuizStatus>
   }
 
   const q = questions[index]
   if (!q) return null
   const choicesAreImages = q.type === 'word2sign'
   const sentence = q.type === 'sentence-meaning'
+  const locked = picked !== null || phase !== 'asking'
 
   return (
-    <div className="quiz-screen bloom-in">
-      <div className="quiz-topbar text-[12px] text-bark/55">
-        <button
-          type="button"
-          className="quiz-close-button"
-          aria-label="回到森林"
-          onClick={() => router.push('/')}
-        >
-          <BackIcon />
-        </button>
-        <span>{unitTitle} · 综合复习</span>
-        <span className="quiz-count tabular-nums" data-testid="exam-progress">{index + 1}/{EXAM_QUESTION_COUNT}</span>
-      </div>
+    <div className="quiz quiz-screen">
+      <QuizTop backLabel="回到森林" onBack={() => router.push('/')} total={EXAM_QUESTION_COUNT} completed={index + (feedback === 'correct' ? 1 : 0)} current={index + 1}
+        context={`${unitTitle} · 综合复习`} countTestId="exam-progress" />
       <div data-testid="exam-current-qid" data-qid={q.id} hidden />
-      <ExamProgress count={questions.length} index={index} feedback={feedback} />
 
-      <Card density="tight" className="quiz-card">
-        <div className="quiz-question-card">
-          {sentence && q.promptVideoUrl && <SentenceClip key={q.id} src={q.promptVideoUrl} />}
-          {q.contextText && <div className="paper mb-3 rounded-xl border border-moss/25 bg-moss/5 p-3"><p className="mb-1 text-[11px] text-moss">实际交流</p><p className="whitespace-pre-line text-[14px] leading-relaxed text-ink">{q.contextText}</p></div>}
-          {q.promptMediaPath && <SignMediaPair videoUrl={q.promptVideoUrl}><div className="quiz-media-wrap relative mx-auto w-full">
-            <div className="quiz-media-paper paper rounded-[8px]">
-              <div className="quiz-media-frame relative w-full rounded-[6px] overflow-hidden bg-oat border border-bark/10">
-                {q.promptMediaPath && (
-                  <Image
-                    src={q.promptMediaPath}
-                    alt="手语图"
-                    fill
-                    unoptimized
-                    className="object-contain"
-                    sizes="(max-width: 480px) 90vw, 340px"
-                    priority
-                    data-testid="exam-question"
-                  />
-                )}
-              </div>
+      <div className="quiz-body quiz-question-card" key={`${retryCount}-${q.id}`}>
+        {sentence && q.promptVideoUrl && <SentenceClip key={q.id} src={q.promptVideoUrl} />}
+        {q.contextText && <div className="context"><p className="context-label">实际交流</p><p className="context-text">{q.contextText}</p></div>}
+        {q.promptMediaPath && <SignMediaPair videoUrl={q.promptVideoUrl}>
+          <div className="sign-hero">
+            <div className="sign-frame">
+              <Image src={q.promptMediaPath} alt="手语图" fill unoptimized sizes="(max-width: 480px) 90vw, 420px" priority data-testid="exam-question" />
             </div>
-          </div></SignMediaPair>}
-          <div className="quiz-prompt text-center" data-testid={choicesAreImages || sentence ? 'exam-question' : undefined}>
-            <p className="brush-text text-[18px] text-ink leading-tight">
-              {sentence ? q.promptText : choicesAreImages ? <>找出手语：<span className="text-moss">{q.promptText}</span></> : '这是哪一个？'}
-            </p>
-            <p className="mt-0.5 text-[11px] text-bark/55">{sentence ? '选出这句手语的意思' : choicesAreImages ? '从下面 4 张图里选一张' : '请选择对应的词语'}</p>
           </div>
-          <ul className={choicesAreImages ? 'quiz-choice-grid grid grid-cols-2 gap-2.5' : 'quiz-choice-list grid grid-cols-1 gap-2'}>
-            {q.choices.map((c, i) => {
-              const isPicked = picked === i
-              const correctRing = feedback === 'correct' && isPicked
-              const wrongRing = feedback === 'wrong' && isPicked
-              return (
-                <li key={i}>
-                  {choicesAreImages ? (
-                    <button
-                      type="button"
-                      className={cn(
-                        'quiz-image-choice w-full paper rounded-[12px] p-1.5 transition-all',
-                        correctRing && 'ring-2 ring-moss bg-moss/10',
-                        wrongRing && 'ring-2 ring-ochre bg-ochre/5',
-                      )}
-                      data-testid={`exam-choice-${i}`}
-                      aria-label={`选项 ${String.fromCharCode(65 + i)}`}
-                      disabled={picked !== null || phase !== 'asking'}
-                      onClick={() => pick(i)}
-                    >
-                      <div className="quiz-choice-image-frame relative w-full rounded-[8px] overflow-hidden bg-oat">
-                        <Image src={c} alt={`选项 ${String.fromCharCode(65 + i)}`} fill unoptimized className="object-contain" sizes="40vw" />
-                      </div>
-                      <span className="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-bark/10 text-[11px] text-bark/70">
-                        {String.fromCharCode(65 + i)}
-                      </span>
-                    </button>
-                  ) : <Button
-                    variant="ink"
-                    size="lg"
-                    className={cn(
-                      'quiz-text-choice w-full justify-start',
-                      sentence && 'h-auto min-h-12 py-2',
-                      correctRing && 'bg-moss text-cream border-moss',
-                      wrongRing && 'bg-ochre/90 text-cream border-ochre',
-                    )}
-                    data-testid={`exam-choice-${i}`}
-                    disabled={picked !== null || phase !== 'asking'}
-                    onClick={() => pick(i)}
-                  >
-                    <span className="flex items-center gap-3 w-full">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-bark/10 text-bark/70 text-[12px] tabular-nums font-medium">
-                        {String.fromCharCode(65 + i)}
-                      </span>
-                      <span className="flex-1 text-left text-[14px] leading-tight">{c}</span>
-                    </span>
-                  </Button>}
-                </li>
-              )
-            })}
-          </ul>
+        </SignMediaPair>}
+        <div className="quiz-prompt" data-testid={choicesAreImages || sentence ? 'exam-question' : undefined}>
+          <h2>{sentence ? q.promptText : choicesAreImages ? <>找出手语：<em>{q.promptText}</em></> : '这是哪一个？'}</h2>
+          <p>{sentence ? '选出这句手语的意思' : choicesAreImages ? '从下面 4 张图里选一张' : '请选择对应的词语'}</p>
         </div>
-      </Card>
+        <ul className={cn('choices', choicesAreImages ? 'choices--pictures quiz-choice-grid' : 'quiz-choice-list')}>
+          {q.choices.map((c, i) => {
+            const isPicked = picked === i
+            const state = cn(isPicked && (feedback === 'correct' ? 'is-correct' : feedback === 'wrong' ? 'is-wrong' : 'is-picked'), picked !== null && !isPicked && 'is-dim')
+            const letter = String.fromCharCode(65 + i)
+            return (
+              <li key={i}>
+                {choicesAreImages ? (
+                  <button type="button" className={cn('choice choice--picture', state)} data-testid={`exam-choice-${i}`} aria-label={`选项 ${letter}`} disabled={locked} onClick={() => pick(i)}>
+                    <span className="sign-frame"><Image src={c} alt={`选项 ${letter}`} fill unoptimized sizes="40vw" /></span>
+                    <span className="choice-letter num">{letter}</span>
+                  </button>
+                ) : (
+                  <button type="button" className={cn('choice', state)} data-testid={`exam-choice-${i}`} disabled={locked} onClick={() => pick(i)}>
+                    <span className="choice-letter num">{letter}</span>
+                    <span className="choice-text">{c}</span>
+                  </button>
+                )}
+              </li>
+            )
+          })}
+        </ul>
 
-      {feedback === 'wrong' && (
-        <Card density="tight" className="quiz-feedback text-center text-[13px] text-ochre" data-testid="exam-feedback-wrong">
-          答错了 · 重新抽取 {EXAM_QUESTION_COUNT} 道题，从头再来
-        </Card>
-      )}
-      {retryCount > 0 && phase === 'asking' && (
-        <p className="text-center text-[11px] text-bark/45">已重抽 {retryCount} 次</p>
-      )}
-    </div>
-  )
-}
-
-function BackIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M15 6 L9 12 L15 18" />
-    </svg>
-  )
-}
-
-function ExamProgress({
-  count, index, feedback,
-}: { count: number; index: number; feedback: 'correct' | 'wrong' | null }) {
-  return (
-    <div className="mx-auto flex w-full max-w-[480px] items-center justify-center gap-1">
-      {Array.from({ length: count }).map((_, i) => {
-        const state = i < index ? 'done' : i === index ? 'now' : 'todo'
-        const tinted =
-          i === index && feedback === 'correct' ? 'bg-moss' :
-          i === index && feedback === 'wrong' ? 'bg-ochre' : null
-        return (
-          <span
-            key={i}
-            className={cn(
-              'h-2 min-w-0 max-w-6 flex-1 rounded-full transition-colors',
-              tinted ?? (
-                state === 'done' ? 'bg-hazel' :
-                state === 'now' ? 'bg-bark/30' : 'bg-bark/10'
-              ),
-            )}
-          />
-        )
-      })}
+        {pickError && <p role="alert" className="notice notice--bad">这一题没有判上分，请再选一次。</p>}
+        {feedback === 'wrong' && (
+          <p className="notice notice--bad quiz-feedback text-center" data-testid="exam-feedback-wrong">
+            答错了 · 重新抽取 {EXAM_QUESTION_COUNT} 道题，从头再来
+          </p>
+        )}
+        {retryCount > 0 && phase === 'asking' && (
+          <p className="small muted text-center">已重抽 {retryCount} 次</p>
+        )}
+      </div>
     </div>
   )
 }

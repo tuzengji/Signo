@@ -1,10 +1,11 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { SketchDivider } from '@/components/forest/SketchDivider'
+import type { CSSProperties } from 'react'
+import { buttonClass } from '@/components/ui/button'
+import { PageHead } from '@/components/ui/blocks'
 import { getSessionUser } from '@/lib/auth/session'
 import { getAllBadges, getUserBadges } from '@/lib/badges/service'
+import { cn } from '@/lib/utils'
 
 export default async function BadgesPage() {
   const user = await getSessionUser()
@@ -17,52 +18,24 @@ export default async function BadgesPage() {
   const earnedSlugs = new Set(earned.map((b) => b.slug))
 
   return (
-    <div className="py-6 space-y-4 bloom-in">
-      <div>
-        <h1 className="brush-text text-[24px]">徽章馆</h1>
-        <p className="text-[12px] text-bark/60">
-          已收 <span className="text-hazel font-medium">{earned.length}</span> / {all.length} 枚
-        </p>
-      </div>
+    <div className="stack-lg">
+      <PageHead title="徽章馆" lead={<>已收 <span className="num">{earned.length} / {all.length}</span> 枚</>} />
 
-      <SketchDivider />
-
-      <ul className="grid grid-cols-2 gap-3">
-        {all.map((b) => {
+      <ul className="badges">
+        {all.map((b, i) => {
           const got = earnedSlugs.has(b.slug)
           return (
-            <li key={b.id}>
-              <Card
-                density="tight"
-                className={`h-full flex flex-col items-center text-center ${got ? '' : 'opacity-55'}`}
-              >
-                <div
-                  className={`h-14 w-14 rounded-full flex items-center justify-center text-[28px] mb-1.5 ${
-                    got ? 'bg-hazel/15' : 'bg-bark/10 grayscale'
-                  }`}
-                >
-                  {b.emoji}
-                </div>
-                <div className="text-[14px] font-medium text-ink">{b.title}</div>
-                <div className="text-[11px] text-bark/55 mt-1 leading-5 px-1">
-                  {b.description}
-                </div>
-                <div className="mt-2 text-[10px] tracking-[0.2em] uppercase">
-                  {got ? (
-                    <span className="text-moss">已获得</span>
-                  ) : (
-                    <span className="text-bark/40">未解锁</span>
-                  )}
-                </div>
-              </Card>
+            <li key={b.id} className={cn('badge', !got && 'is-locked')} style={{ '--d': `${Math.min(i, 12) * 40}ms` } as CSSProperties}>
+              <div className="badge-seal"><span>{b.emoji}</span></div>
+              <p className="badge-title">{b.title}</p>
+              <p className="badge-note">{b.description}</p>
+              <span className={cn('tag', got && 'tag--leaf')}>{got ? '已获得' : '未解锁'}</span>
             </li>
           )
         })}
       </ul>
 
-      <div className="pt-4">
-        <Link href="/"><Button variant="ink" className="w-full">回到森林</Button></Link>
-      </div>
+      <Link href="/" className={buttonClass('ink', 'md', 'btn--block')}>回到森林</Link>
     </div>
   )
 }
