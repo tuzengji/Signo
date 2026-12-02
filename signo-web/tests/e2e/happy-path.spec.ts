@@ -1,29 +1,24 @@
 import { test, expect } from '@playwright/test'
+import { freshPhone, signUp } from './support/signIn'
 
-test('register -> home -> play first lesson -> see XP', async ({ page, request }) => {
-  const username = 'tester' + Date.now().toString(36)
+test('sign up -> home -> play first lesson -> see XP', async ({ page }) => {
+  await signUp(page, freshPhone(), '试林友')
 
-  await page.goto('/register')
-  await page.getByPlaceholder('用户名（字母 / 数字 / 下划线）').fill(username)
-  await page.getByPlaceholder('昵称').fill('试林友')
-  await page.getByPlaceholder('密码，至少 6 位').fill('hunter22')
-  await page.getByTestId('register-submit').click()
-
-  await page.waitForURL('/')
-  await expect(page.getByText('常用语', { exact: true }).first()).toBeVisible()
+  await expect(page.getByTestId('lesson-link').first()).toBeVisible()
 
   await page.getByTestId('lesson-link').first().click()
   await page.waitForURL(/\/learn\//)
   const lessonId = page.url().split('/learn/')[1]
   expect(lessonId).toBeTruthy()
 
+  // The lesson API needs the signed-in session, so go through the page's own request context.
   // Fetch questions + answer key via the non-production test route so the run is
   // deterministic regardless of shuffled answerIndex in seed data.
-  const questionsRes = await request.get(`/api/learn/lesson/${lessonId}`)
+  const questionsRes = await page.request.get(`/api/learn/lesson/${lessonId}`)
   expect(questionsRes.ok()).toBeTruthy()
   const questions: { id: string }[] = await questionsRes.json()
 
-  const answersRes = await request.get(`/api/test/lesson-answers?lessonId=${lessonId}`)
+  const answersRes = await page.request.get(`/api/test/lesson-answers?lessonId=${lessonId}`)
   expect(answersRes.ok()).toBeTruthy()
   const answers: Record<string, number> = await answersRes.json()
 
