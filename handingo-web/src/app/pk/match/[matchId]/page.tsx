@@ -17,7 +17,7 @@ type MatchState = {
   scores: Record<string, number>
   answered: Record<string, number>
   questionIndex: number
-  currentQuestion: { signId: number; choices: string[]; videoUrl?: string } | null
+  currentQuestion: { signId: number; choices: string[]; videoUrl?: string; untimed?: boolean } | null
   preloadSignId: number | null
   graceRemainingMs: number | null
   countdownRemainingMs: number
@@ -247,6 +247,7 @@ export default function PkMatchPage() {
       <DuelChoice
         signId={q.signId}
         videoUrl={q.videoUrl}
+        untimed={q.untimed}
         choices={q.choices}
         questionIndex={state.questionIndex}
         pending={pending}

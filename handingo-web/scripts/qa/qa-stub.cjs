@@ -4,7 +4,7 @@ http.createServer((req, res) => {
   const path = new URL(req.url, 'http://x').pathname
   const m = /(?:^|;\s*)__Host-shouyulove_account=([^;]+)/.exec(req.headers.cookie || '')
   let user = null
-  if (path === '/api/me' && m && /^qa-signo-duel-[a-z0-9]{1,8}-[0-9a-f]{24}$/.test(m[1])) {
+  if (path === '/api/me' && m && /^qa-handingo-duel-[a-z0-9]{1,8}-[0-9a-f]{24}$/.test(m[1])) {
     const h = crypto.createHash('sha256').update('qa:' + m[1]).digest('hex')
     user = { id: `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`, phoneMasked: '100****0000', role: 'user' }
   }

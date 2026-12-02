@@ -7,8 +7,8 @@ import { logger } from '@/lib/logger'
 
 const Nickname = z.string().trim().min(1).max(20)
 
-/* 用通行证登录手诺。
- * 已经有手诺进度的直接登录；第一次来的先回一个 needsProfile，带上昵称再请求一次就建档并登录。 */
+/* 用通行证登录手语多林国。
+ * 已经有手语多林国进度的直接登录；第一次来的先回一个 needsProfile，带上昵称再请求一次就建档并登录。 */
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as { nickname?: unknown } | null
   try {

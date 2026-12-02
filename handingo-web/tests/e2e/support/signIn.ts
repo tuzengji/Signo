@@ -12,7 +12,7 @@ export async function passportLogin(page: Page, phone: string) {
   expect(res.ok()).toBeTruthy()
 }
 
-/** 新用户：通行证登录后在手诺起一个昵称，落到首页。 */
+/** 新用户：通行证登录后在手语多林国起一个昵称，落到首页。 */
 export async function signUp(page: Page, phone: string, nickname: string) {
   await passportLogin(page, phone)
   await page.goto('/login')

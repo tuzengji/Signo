@@ -1,8 +1,8 @@
 #!/usr/bin/env tsx
 /**
- * Populate signo-web/data/sign-database/ from the upstream 手语词典 snapshot.
+ * Populate handingo-web/data/sign-database/ from the upstream 手语词典 snapshot.
  *
- * Default source: `<repo>/sign-language-database` (sibling of signo-web).
+ * Default source: `<repo>/sign-language-database` (sibling of handingo-web).
  * Override with env var SIGN_DB_SRC.
  *
  * Idempotent: files with identical size+mtime are skipped.

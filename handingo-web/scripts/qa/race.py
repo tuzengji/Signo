@@ -1,12 +1,12 @@
 """联机对战（房间 + 同步开始 + 计分比拼）验收。
 用法：python3 race.py <dev|qa> <截图目录>
   dev  本机开发服务 + 通行证替身（http://localhost:3000）
-  qa   服务器上的验收实例，经 SSH 隧道和本机 edge.mjs（https://localhost:3443/signo）
+  qa   服务器上的验收实例，经 SSH 隧道和本机 edge.mjs（https://localhost:3443/Handingo）
 """
 import asyncio, random, secrets, sys, time
 from playwright.async_api import async_playwright, expect
 MODE, OUT = sys.argv[1], sys.argv[2]
-B = "http://localhost:3000" if MODE == "dev" else "https://localhost:3443/signo"
+B = "http://localhost:3000" if MODE == "dev" else "https://localhost:3443/Handingo"
 issues = []; log = lambda *a: print(*a, flush=True)
 EXPECTED = ("/api/pk/room/",)  # 故意去撞满员、不存在的房间时会有 404/409
 
@@ -20,7 +20,7 @@ async def new_player(br, tag, nickname, width=1280):
         phone = "139" + str(int(time.time() * 1000) % 10**7).zfill(7) + str(random.randint(0, 9))
         assert (await pg.request.post(B + "/auth/api/test-login", data={"phone": phone})).ok
     else:
-        await ctx.add_cookies([{"name": "__Host-shouyulove_account", "value": f"qa-signo-duel-{tag}-{secrets.token_hex(12)}", "url": "https://localhost:3443/", "secure": True, "httpOnly": True, "sameSite": "Lax"}])
+        await ctx.add_cookies([{"name": "__Host-shouyulove_account", "value": f"qa-handingo-duel-{tag}-{secrets.token_hex(12)}", "url": "https://localhost:3443/", "secure": True, "httpOnly": True, "sameSite": "Lax"}])
     await pg.goto(B + "/login", wait_until="networkidle")
     await pg.get_by_test_id("nickname-input").fill(nickname); await pg.get_by_test_id("register-submit").click(); await pg.wait_for_url(B + "/")
     return ctx, pg
@@ -33,14 +33,20 @@ async def answer_key(pg):
     r = await pg.request.get(f"{B}/api/pk/match/{mid}/answer-key")
     return (await r.json())["answerKey"] if r.ok else None
 
-async def answer_one(pg, key, right=True):
+UNTIMED = []  # 每次作答：(是不是视频题, 这题的加减分)
+
+async def answer_one(pg, key, right=True, wait_on_video=False):
     """答当前这一题（每题只能答一次）。知道答案时按 right 答对或故意答错；不知道就点第一个。返回这一题的加减分。"""
     i = await q_index(pg)
+    untimed = await pg.get_by_test_id("duel-untimed").count() > 0
+    if untimed and wait_on_video: await pg.wait_for_timeout(1600)
     choice = (key[i] if right else (key[i] + 1) % 4) if key is not None else 0
     await pg.get_by_test_id(f"duel-choice-{choice}").click()
     await pg.wait_for_function("(i) => { const q = document.querySelector('[data-testid=duel-question]'); return document.querySelector('[data-testid=duel-finished]') || document.querySelector('[data-testid=duel-waiting]') || (q && Number(q.dataset.questionIndex) !== i) }", arg=i, timeout=8000)
     gain = pg.get_by_test_id("duel-gain")
-    return int((await gain.inner_text()).replace("+", "")) if await gain.count() else 0
+    delta = int((await gain.inner_text()).replace("+", "")) if await gain.count() else 0
+    UNTIMED.append((untimed, delta))
+    return delta
 
 async def score(pg, who="self"): return int(await pg.get_by_test_id(f"duel-score-{who}").inner_text())
 
@@ -93,19 +99,21 @@ async def main():
         log(f"    乙第 1 题{'故意答错' if key else '作答'}：{d:+d} 分，直接进第 2 题")
         gains = []; lat = []
         for i in range(15):
-            before = await b.get_by_test_id("duel-score-opponent-progress").get_attribute("data-answered"); g = await answer_one(a, key); gains.append(g); t0 = time.monotonic()
+            before = await b.get_by_test_id("duel-score-opponent-progress").get_attribute("data-answered"); g = await answer_one(a, key, wait_on_video=True); gains.append(g); t0 = time.monotonic()
             await b.wait_for_function("(s) => document.querySelector('[data-testid=duel-score-opponent-progress]')?.dataset.answered !== s", arg=before, timeout=5000); lat.append((time.monotonic() - t0) * 1000)
             if i == 6: await a.screenshot(path=f"{OUT}/race-a.png"); await b.screenshot(path=f"{OUT}/race-b.png")
         total_a = await score(b, "opponent"); assert total_a == sum(gains), (total_a, gains)
         assert all(g == -5 or 10 <= g <= 15 for g in gains), gains
         if key: assert all(g >= 10 for g in gains), gains
         log(f"    甲 15 题的加减分：{gains}，合计 {total_a}，乙那边看到的甲的分数一致")
+        videos = [d for u, d in UNTIMED[-15:] if u]; assert all(d in (15, -5) for d in videos), videos
+        log(f"    其中视频题 {len(videos)} 道（每道故意等 1.6 秒再答）：答对的都拿满 15 分，没有随时间减分")
         # 甲先答完：对局不结束，甲等乙，乙看到剩余时间
         await expect(a.get_by_test_id("duel-waiting")).to_be_visible(timeout=5000); await expect(b.get_by_test_id("duel-grace")).to_contain_text("还剩", timeout=5000)
         await a.screenshot(path=f"{OUT}/waiting-a.png"); await b.screenshot(path=f"{OUT}/grace-b.png")
         if key: await b.wait_for_timeout(2600)  # 乙慢一点，速度分应该变少
         slow = await answer_one(b, key)
-        if key: assert 10 <= slow <= 13, slow
+        if key: assert slow == 15 if UNTIMED[-1][0] else 10 <= slow <= 13, slow
         for i in range(2, 15): await answer_one(b, key)
         ra = await finished(a, "甲"); rb = await finished(b, "乙"); await a.screenshot(path=f"{OUT}/finish-a.png"); await b.screenshot(path=f"{OUT}/finish-b.png")
         sa = [int(x) for x in ra[1].split(":")]; sb2 = [int(x) for x in rb[1].split(":")]; assert sa == sb2[::-1] and sa[0] == total_a, (sa, sb2, total_a)

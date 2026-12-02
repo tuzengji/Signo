@@ -2,17 +2,17 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-**手诺 · Signo** is a sign language learning web app: a Duolingo-style answer loop with forest tiers, badges, leaves currency, a daily quest, team bonuses and a quiz arena (知识竞赛). It runs at <https://shouyulove.cn/signo/>. The user-facing overview is `signo-web/README.md`; this file is the working guide for changing the code.
+**手语多林国 · Handingo** is a sign language learning web app: a Duolingo-style answer loop with forest tiers, badges, leaves currency, a daily quest, team bonuses and a quiz arena (知识竞赛). It runs at <https://shouyulove.cn/Handingo/>. The user-facing overview is `handingo-web/README.md`; this file is the working guide for changing the code.
 
 ## Repo layout
 
 ```
-Signo/
-├── signo-web/     Next.js app. Primary work directory; cd here for every pnpm command.
+Handingo/
+├── handingo-web/     Next.js app. Primary work directory; cd here for every pnpm command.
 └── docs/specs/    The May 2026 MVP design spec, kept as a record. Its header lists what has changed since.
 ```
 
-**All commands run from `signo-web/`.**
+**All commands run from `handingo-web/`.**
 
 ## Commands
 
@@ -42,11 +42,11 @@ pnpm prisma studio
 
 ## Stack version pitfalls (read first)
 
-The inner `signo-web/AGENTS.md` says *"This is NOT the Next.js you know"*. Heed it: **read `signo-web/node_modules/next/dist/docs/` before writing route handlers, layouts, or new dynamic routes.**
+The inner `handingo-web/AGENTS.md` says *"This is NOT the Next.js you know"*. Heed it: **read `handingo-web/node_modules/next/dist/docs/` before writing route handlers, layouts, or new dynamic routes.**
 
 - **Next.js 16**: `params` is `Promise<{...}>`, `cookies()` and `headers()` are async. The build uses webpack (`--webpack`), not Turbopack.
 - **Loading boundaries change status codes.** A `loading.tsx` above a page turns its server `redirect()` and `notFound()` into HTTP 200 with client-side handling. The only loading boundary is `src/app/(home)/loading.tsx`, scoped to the home page on purpose, so `/me` still answers 307 when signed out and unknown entries still answer 404. Do not add a root `loading.tsx`.
-- **Sub-path deployment**: production sets `NEXT_PUBLIC_BASE_PATH=/signo` at build time and at run time. Use `withBasePath()` and `appFetch()` from `src/lib/basePath.ts` for anything that is not a `next/link` or `next/navigation` call (plain `fetch`, `<form action>`, `<a href>`, `window.location`). Images go through `src/components/ui/AppImage.tsx`.
+- **Sub-path deployment**: production sets `NEXT_PUBLIC_BASE_PATH=/Handingo` at build time and at run time. Use `withBasePath()` and `appFetch()` from `src/lib/basePath.ts` for anything that is not a `next/link` or `next/navigation` call (plain `fetch`, `<form action>`, `<a href>`, `window.location`). Images go through `src/components/ui/AppImage.tsx`.
 - **Tailwind 4**: CSS-first config in `src/app/globals.css`. There is **no `tailwind.config.ts`**. Tailwind scans every file that is not git-ignored, so keep test output (`test-results/`, `playwright-report/`) ignored or the dev server rebuilds in a loop.
 - **Prisma 7**:
   - `prisma.config.ts` loads `dotenv/config` and declares `datasource.url` via `env('DATABASE_URL')`. The schema's `datasource` block has the provider only.
@@ -54,7 +54,7 @@ The inner `signo-web/AGENTS.md` says *"This is NOT the Next.js you know"*. Heed 
   - Generator output is `src/generated/prisma/` (git-ignored); imports use `@/generated/prisma/client`.
 - **Two env files**: Prisma CLI reads only `.env`; Next.js reads `.env` and `.env.local`. Keep `DATABASE_URL` in `.env`.
 - **No `server-only` package**: do not `import 'server-only'` in `lib/` modules; it breaks `pnpm build`.
-- **App SQLite is `signo-web/dev.db`** in development. Do not confuse it with `data/sign-database/sign_themed.db`, the read-only dictionary.
+- **App SQLite is `handingo-web/dev.db`** in development. Do not confuse it with `data/sign-database/sign_themed.db`, the read-only dictionary.
 
 ## Architecture
 
@@ -103,14 +103,14 @@ To add a reward or event: (1) write a pure compute function plus a DB wrapper, f
 
 ## Login: 手语分社统一通行证
 
-Signo has no accounts of its own. Identity comes from the unified passport service that runs on the same domain at `/auth/`.
+Handingo has no accounts of its own. Identity comes from the unified passport service that runs on the same domain at `/auth/`.
 
-- The browser carries the passport session cookie (`__Host-shouyulove_account`; plain `shouyulove_account` is accepted only when `NODE_ENV` is not `production`). `passport.ts` forwards that cookie to `${PASSPORT_URL}/api/me?project=signo` and gets back the user UUID and a masked phone number. Signo never stores phone numbers.
-- `User.passportId` links one passport user to one Signo user. `username` and `passwordHash` remain in the schema for accounts created before the switch; passport users get `syl_<uuid>` and a placeholder hash that no password matches.
+- The browser carries the passport session cookie (`__Host-shouyulove_account`; plain `shouyulove_account` is accepted only when `NODE_ENV` is not `production`). `passport.ts` forwards that cookie to `${PASSPORT_URL}/api/me?project=handingo` and gets back the user UUID and a masked phone number. Handingo never stores phone numbers.
+- `User.passportId` links one passport user to one Handingo user. `username` and `passwordHash` remain in the schema for accounts created before the switch; passport users get `syl_<uuid>` and a placeholder hash that no password matches.
 - `POST /api/auth/passport`: signs in an existing user, or returns `{ needsProfile: true }` for a first visit; posting again with `nickname` creates the user.
 - `POST /api/auth/passport/claim`: attaches a pre-switch account (old username and password) to the current passport. Limited to 5 failures per passport per 10 minutes.
-- The Signo session is a JWT in the `signo_session` cookie holding `{ uid, pk }`, where `pk` is a fingerprint of the passport session it was created from. `getSessionUser()` rejects the session when the current passport cookie no longer matches, so signing out of the passport or switching accounts elsewhere signs the user out here too. Sessions without `pk` (issued before the switch) are rejected.
-- `LogoutButton` signs out of the passport first, then clears the Signo cookie.
+- The Handingo session is a JWT in the `handingo_session` cookie holding `{ uid, pk }`, where `pk` is a fingerprint of the passport session it was created from. `getSessionUser()` rejects the session when the current passport cookie no longer matches, so signing out of the passport or switching accounts elsewhere signs the user out here too. Sessions without `pk` (issued before the switch) are rejected.
+- `LogoutButton` signs out of the passport first, then clears the Handingo cookie.
 - Local development and e2e use `tests/e2e/support/passport-stub.mjs`, which imitates the passport endpoints and proxies everything else to the dev server so both share one origin.
 
 ## Curriculum data
@@ -124,7 +124,7 @@ Signo has no accounts of its own. Identity comes from the unified passport servi
 
 Server-side only. The app reads it through `src/lib/signDb/` (better-sqlite3, read-only) and serves media through `GET /api/signs/image/[signId]`, `/api/signs/illustration/[signId]/[index]` and `/api/signs/video/[signId]`. `Media.path` stores those URLs; the front end never sees the raw directory.
 
-The repository holds the May 2026 snapshot (2.2 MB database, 6699 images). The deployed app uses an expanded data set (17,573 signs, 39 themes, videos, sentence clips in `public/sentence-clips/`) that is deliberately **not** in this public repository. See `signo-web/data/sign-database/README.md`. Do not add that data, or any internal host name or address, to the repository without the owner's say-so. The original-video host is read from `SIGNO_LIBRARY_HOST`.
+The repository holds the May 2026 snapshot (2.2 MB database, 6699 images). The deployed app uses an expanded data set (17,573 signs, 39 themes, videos, sentence clips in `public/sentence-clips/`) that is deliberately **not** in this public repository. See `handingo-web/data/sign-database/README.md`. Do not add that data, or any internal host name or address, to the repository without the owner's say-so. The original-video host is read from `SIGNO_LIBRARY_HOST`.
 
 License: non-commercial educational and accessibility use, derived from 《国家通用手语词典》; keep the attribution on any deployment.
 
@@ -145,7 +145,7 @@ Two things share the page:
 - **现场竞赛** (`ActivityPanel`, `lib/pk/activity.ts`, `POST /api/pk/activity`): one device, four difficulty levels (`difficulty.ts`), works without signing in.
 - **联机对战** (`RoomEntry`, `/pk/room/[code]`, `/pk/match/[matchId]`): two signed-in players meet in a room and race.
   - Rooms (`roomStore.ts`): `POST /api/pk/room` creates one and returns a 4-digit code; opening `/pk/room/[code]` joins it (`POST /api/pk/room/[code]`), no friendship needed, two players at most. The host picks theme and difficulty (`PATCH`), either side can leave (`DELETE`; the host leaving closes the room). `GET /api/pk/room/[code]/events` pushes every change. The room knows who has the room page open (`present`); the host can only start while the guest is present. A room survives its matches, so the result screen links back to it for a rematch, and closes after 15 idle minutes.
-  - Race (`matchEngine.ts`): `POST /api/pk/room/[code]/start` builds one set of 15 questions and creates the match. After a 4-second countdown both players start at the same server moment and work through the same questions independently, one answer per question. Scoring (`scoreAnswer`, constants in `types.ts`): a right answer is +10 plus a speed bonus of up to +5 (full within the first second after that player's question appeared, one point less per second), a wrong answer is −5, so scores can go negative. The match ends when both players have answered everything and the higher score wins; equal scores are a draw. When one player finishes first the other gets 60 more seconds (`FINISH_GRACE_MS`), and there is an overall 5-minute limit (`MATCH_MAX_MS`); unanswered questions score nothing. Quitting hands the win to the other player. `PkMatch.aScore/bScore` hold the points; `mode` is `race`.
+  - Race (`matchEngine.ts`): `POST /api/pk/room/[code]/start` builds one set of 15 questions and creates the match. After a 4-second countdown both players start at the same server moment and work through the same questions independently, one answer per question. Scoring (`scoreAnswer`, constants in `types.ts`): a right answer is +10 plus a speed bonus of up to +5 (full within the first second after that player's question appeared, one point less per second), a wrong answer is −5, so scores can go negative. Questions that come with a demo video (`hasVideo`, decided when the match is created; shown to the player as `untimed` with the tag 视频题不计时) are not timed: a right answer always earns the full +15, because watching the video takes time. The match ends when both players have answered everything and the higher score wins; equal scores are a draw. When one player finishes first the other gets 60 more seconds (`FINISH_GRACE_MS`), and there is an overall 5-minute limit (`MATCH_MAX_MS`); unanswered questions score nothing. Quitting hands the win to the other player. `PkMatch.aScore/bScore` hold the points; `mode` is `race`.
 
 Transport: server to client is **SSE** (`lib/sse.ts`), client to server is plain `POST`. Every push to a player is that player's full snapshot (`MatchState`: own question, the next question's image to preload, both scores and both progress counts, time left once someone has finished) with a `seq` number. The answer `POST` returns the same kind of snapshot, and the page drops any snapshot older than the one it has, because the two arrive on different connections. Countdown timers on the page run on the local clock from "milliseconds remaining", so the two devices do not need matching clocks. Match state, rooms, subscribers and timers live in in-process `Map`s on `globalThis`, which matches the single-process SQLite deployment. A restart loses rooms and matches in progress (the page shows 对局已中断, no XP); finished matches are in `PkMatch`. `/pk/match/*` is an immersive route (no header or bottom nav).
 
@@ -161,13 +161,13 @@ The interface is a 2D riso (套印) system: warm white paper, ink-green lines, a
 - `components/forest/`: `ForestPath` (collapsible units on the home page), `Mascot` (`TIER_MASCOT[1..7]` maps tier to one of seven animals in `public/art/mascots/`), `TierBadge`.
 - Navigation (`components/nav/`): four tabs (主线, 知识竞赛, 词语本, 个人), top bar at 900 px and wider, bottom bar below. `routeChrome.ts` decides which routes hide the chrome (lessons, exams, review).
 - Motion respects `prefers-reduced-motion`.
-- Keep `data-testid` attributes; `tests/e2e/` depends on `passport-login`, `nickname-input`, `register-submit`, `logout`, `lesson-link`, `choice-N`, `answer-feedback`, `next-question`, `lesson-complete`, `xp-gain`, `pk-room-create`, `pk-room-code-input`, `pk-room-join`, `room-code`, `room-guest`, `room-settings`, `room-theme-*`, `pk-difficulty-*`, `room-start`, `room-wait`, `room-leave`, `room-gone`, `duel-question` (carries `data-question-index`), `duel-choice-N`, `duel-score-self`, `duel-score-opponent`, `duel-score-opponent-progress` (carries `data-answered`), `duel-gain`, `duel-waiting`, `duel-grace`, `duel-again`, `duel-finished`.
+- Keep `data-testid` attributes; `tests/e2e/` depends on `passport-login`, `nickname-input`, `register-submit`, `logout`, `lesson-link`, `choice-N`, `answer-feedback`, `next-question`, `lesson-complete`, `xp-gain`, `pk-room-create`, `pk-room-code-input`, `pk-room-join`, `room-code`, `room-guest`, `room-settings`, `room-theme-*`, `pk-difficulty-*`, `room-start`, `room-wait`, `room-leave`, `room-gone`, `duel-question` (carries `data-question-index`), `duel-choice-N`, `duel-score-self`, `duel-score-opponent`, `duel-score-opponent-progress` (carries `data-answered`), `duel-gain`, `duel-untimed`, `duel-waiting`, `duel-grace`, `duel-again`, `duel-finished`.
 
 ## Testing notes
 
-- **Vitest** unit tests in `tests/unit/` (87 cases in 12 files), all pure functions except `signDb.service` and `pk.questionBank`, which read `data/sign-database/`.
+- **Vitest** unit tests in `tests/unit/` (89 cases in 12 files), all pure functions except `signDb.service` and `pk.questionBank`, which read `data/sign-database/`.
 - **Playwright** e2e in `tests/e2e/` (4 cases): `login.spec.ts`, `happy-path.spec.ts`, `pk-duel.spec.ts`. The config starts the passport stub on port 3000 and the dev server on port 3001; tests talk to port 3000. A global setup (`tests/e2e/support/warm-up.ts`) requests every route the specs use before they run, because the dev server reloads open pages the first time it compiles a route and that drops in-page state such as a player waiting in a room. Add new routes to that list when a spec starts using them. `NEXT_PUBLIC_BASE_PATH` must be unset. Determinism comes from test-only routes that return answer keys (`/api/test/lesson-answers`, `/api/test/exam-answer-key`, `/api/pk/match/[id]/answer-key`); they answer 404 when `NODE_ENV=production`. The passport stub also relays a browser disconnect to the dev server; room presence depends on that.
-- `scripts/qa/race.py` drives the whole 联机对战 flow with three accounts on two screen widths. `race.py dev <dir>` runs against the e2e setup above; `race.py qa <dir>` runs against a production build started with `PASSPORT_URL` pointing at `scripts/qa/qa-stub.cjs`, behind `scripts/qa/edge.mjs` (a local HTTPS front that strips `/signo` like the production proxy). Without the answer key it always picks the first choice.
+- `scripts/qa/race.py` drives the whole 联机对战 flow with three accounts on two screen widths. `race.py dev <dir>` runs against the e2e setup above; `race.py qa <dir>` runs against a production build started with `PASSPORT_URL` pointing at `scripts/qa/qa-stub.cjs`, behind `scripts/qa/edge.mjs` (a local HTTPS front that strips `/Handingo` like the production proxy). Without the answer key it always picks the first choice.
 - Web changes should be checked at desktop and phone widths (1440, 390 and 320 px).
 
 ## Known gaps
@@ -175,7 +175,7 @@ The interface is a 2D riso (套印) system: warm white paper, ink-green lines, a
 - No installer in the repository for the expansion and communication units (see "Curriculum data").
 - The tier weekly settlement is not wired: `User.weeklyXp` accumulates but nothing promotes or demotes.
 - Leaves (`User.leaves`) are earned and displayed but cannot be spent.
-- There is no rate limit on the Signo side beyond the claim endpoint; the passport service has its own.
+- There is no rate limit on the Handingo side beyond the claim endpoint; the passport service has its own.
 
 ## Working on this repo
 

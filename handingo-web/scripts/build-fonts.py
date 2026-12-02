@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Subset the display fonts for Signo into src/app/fonts/.
+"""Subset the display fonts for Handingo into src/app/fonts/.
 
 Headings use Noto Serif SC SemiBold (SIL OFL 1.1). The app shows dictionary words nobody can list by
 hand, so the font is cut into three slices by where a character comes from, and the browser fetches a
@@ -92,7 +92,7 @@ def main():
         font = instancer.instantiateVariableFont(TTFont(SOURCES / "NotoSerifSC[wght].ttf"), {"wght": 600})
         size = cut(font, characters, f"song-{key}.woff2")
         print(f"song-{key}.woff2  {len(characters)} characters  {size // 1024} KB")
-        rules.append(f'@font-face {{ font-family: SignoSong; font-weight: 600; font-display: swap; src: url("./song-{key}.woff2") format("woff2"); unicode-range: {ranges(characters)}; }}')
+        rules.append(f'@font-face {{ font-family: HandingoSong; font-weight: 600; font-display: swap; src: url("./song-{key}.woff2") format("woff2"); unicode-range: {ranges(characters)}; }}')
     latin = instancer.instantiateVariableFont(TTFont(SOURCES / "CormorantGaramond-Italic[wght].ttf"), {"wght": 500})
     # lining figures (lnum) so numbers stand as tall as the Chinese text beside them
     size = cut(latin, set(map(chr, range(0x20, 0x7f))) | set("·×→←↑↓—–’“”…"), "latin.woff2", ("kern", "liga", "lnum", "pnum", "tnum"))

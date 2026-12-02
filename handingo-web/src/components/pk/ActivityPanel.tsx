@@ -14,7 +14,7 @@ import { ActivityRound, answerActivity, nextActivityQuestion, activityScores } f
 import { ACTIVITY_LIMITS, DEFAULT_ACTIVITY_COUNT } from '@/lib/pk/activityConfig'
 import { cn } from '@/lib/utils'
 
-const STORAGE_KEY = 'signo.activity.round.v1'
+const STORAGE_KEY = 'handingo.activity.round.v1'
 const subscribe = () => () => {}
 
 function restoredRound(): ActivityRound | null {
@@ -110,7 +110,7 @@ function ActivityClient() {
     <div className="stage-inner">
       <header className="stage-head">
         <div>
-          <p className="stage-brand">手诺 · 现场知识竞赛</p>
+          <p className="stage-brand">手语多林国 · 现场知识竞赛</p>
           <p className="stage-level"><Riso name={DIFFICULTY_ICON[level.key]} size={26} /> {level.label}<span className="muted">{round.finished?'本轮完成':<>第 <span className="num">{round.index+1} / {round.questions.length}</span> 题</>}</span></p>
         </div>
         <div className="btn-row"><Button variant="ink" size="sm" onClick={fullscreen}><Riso name="expand" size={16} plain /> 全屏 / 退出全屏</Button><Button variant="ghost" size="sm" onClick={()=>setLeaving(true)}>结束本轮</Button></div>

@@ -1,12 +1,12 @@
 @import "tailwindcss";
 @import "./fonts/ranges.css";
 
-/* 手诺 Signo 的界面样式，与以手予爱主站同一套视觉语言：
+/* 手语多林国 Handingo 的界面样式，与以手予爱主站同一套视觉语言：
  * 干净的暖白底，墨绿的线条和文字，颜色像套印那样从线条下错开一点露出来。
  * 标题用思源宋体中粗（按用字切片，见 scripts/build-fonts.py），正文用系统黑体，西文和数字用 Cormorant Garamond 斜体。
  * 不用渐变光晕、噪点纹理和大面积深色块；动效都短，系统开启「减少动态效果」时全部停下。 */
 
-@font-face { font-family: SignoLatin; font-style: italic; font-weight: 500; font-display: swap; src: url("./fonts/latin.woff2") format("woff2"); }
+@font-face { font-family: HandingoLatin; font-style: italic; font-weight: 500; font-display: swap; src: url("./fonts/latin.woff2") format("woff2"); }
 
 @theme {
   --color-paper: #fffdfa;
@@ -37,8 +37,8 @@
   --color-firefly: #f8da7c;
 
   --font-sans: "PingFang SC", "Noto Sans SC", "Source Han Sans SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-  --font-display: SignoSong, "Songti SC", "Noto Serif SC", "Source Han Serif SC", STSong, SimSun, serif;
-  --font-latin: SignoLatin, Georgia, "Times New Roman", serif;
+  --font-display: HandingoSong, "Songti SC", "Noto Serif SC", "Source Han Serif SC", STSong, SimSun, serif;
+  --font-latin: HandingoLatin, Georgia, "Times New Roman", serif;
 
   --ease-glide: cubic-bezier(.16, .8, .24, 1);
   --ease-spring: cubic-bezier(.2, 1.5, .4, 1);
@@ -96,6 +96,10 @@ a:hover > .riso .riso-colour, button:hover > .riso .riso-colour, .is-on .riso-co
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
 .brand-name { display: flex; align-items: baseline; gap: 8px; font-family: var(--font-display); font-weight: 600; font-size: 21px; letter-spacing: .14em; }
 .brand-name .latin { font-size: 20px; color: var(--color-ink-3); letter-spacing: .02em; }
+/* 名字不折行；窄屏只留中文名 */
+.brand, .brand-name { white-space: nowrap; }
+@media (max-width: 599px) { .brand-name .latin { display: none; } }
+@media (max-width: 359px) { .brand { gap: 6px; } .brand-name { font-size: 18px; letter-spacing: .06em; } }
 .topnav { display: none; }
 .topbar-end { display: flex; align-items: center; gap: 14px; }
 .text-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; text-decoration: underline 1.2px var(--color-sage); text-underline-offset: .45em; transition: text-decoration-color .25s; }
@@ -623,6 +627,7 @@ button.chip { cursor: pointer; }
 .race-gain.is-loss { color: var(--color-heart-deep); background: color-mix(in srgb, var(--color-heart) 24%, var(--color-paper)); }
 @keyframes gain { 0% { opacity: 0; transform: translate(6px, -50%) scale(.8); } 15% { opacity: 1; transform: translate(0, -50%) scale(1.08); } 25% { transform: translate(0, -50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(0, -50%); } }
 .duel-body { animation-duration: .18s; }
+.duel-untimed { align-self: center; margin-bottom: -6px; }
 .duel-grace { font-size: 64px; line-height: 1; color: var(--color-ink-2); }
 .duel-grace-note { text-align: center; font-size: 15px; font-weight: 600; color: var(--color-heart-deep); padding-top: 10px; }
 .duel-vs { font-size: 20px; color: var(--color-ink-3); }

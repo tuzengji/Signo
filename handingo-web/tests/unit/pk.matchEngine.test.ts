@@ -61,6 +61,12 @@ describe('scoring', () => {
     expect(scoreAnswer(true, 30_000)).toBe(CORRECT_POINTS)
     expect(scoreAnswer(false, 100)).toBe(-WRONG_POINTS)
   })
+
+  it('video questions are not timed: a right answer always earns the full bonus', () => {
+    expect(scoreAnswer(true, 0, false)).toBe(CORRECT_POINTS + SPEED_BONUS_MAX)
+    expect(scoreAnswer(true, 45_000, false)).toBe(CORRECT_POINTS + SPEED_BONUS_MAX)
+    expect(scoreAnswer(false, 45_000, false)).toBe(-WRONG_POINTS)
+  })
 })
 
 describe('race engine: start', () => {
@@ -110,6 +116,18 @@ describe('race engine: answering', () => {
   it('scores can go below zero', () => {
     const s = step(started(), answer('a', 0, wrong(0), START + 300))
     expect(s.scores.a).toBe(-WRONG_POINTS)
+  })
+
+  it('a question that comes with a video does not lose points over time, and the next one is timed again', () => {
+    const questions = fakeQuestions()
+    questions[0] = { ...questions[0], hasVideo: true }
+    let s = step(createMatchCore({ matchId: 'm2', theme: '常用语', aId: 'a', bId: 'b', questions, now: T0 }), { type: 'countdown-end', now: START })
+    s = step(s, answer('a', 0, right(0), START + 20_000))             // 看了 20 秒视频才答
+    expect(s.scores.a).toBe(CORRECT_POINTS + SPEED_BONUS_MAX)
+    s = step(s, answer('a', 1, right(1), START + 20_000 + 3200))      // 下一题没有视频，照常计时
+    expect(s.scores.a).toBe(2 * CORRECT_POINTS + SPEED_BONUS_MAX + SPEED_BONUS_MAX - 3)
+    s = step(s, answer('b', 0, wrong(0), START + 500))                // 视频题答错照样扣分
+    expect(s.scores.b).toBe(-WRONG_POINTS)
   })
 
   it('the speed bonus is measured per player from when their own question appeared', () => {

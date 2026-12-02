@@ -14,7 +14,7 @@ import {
 /** 一局对战的纯状态。计时器和订阅者放在 matchStore 里。
  *
  *  玩法：两人拿到同一组题，倒计时结束后同时开始，各做各的，每题只答一次。
- *  答对加 CORRECT_POINTS 分，答得越快再加越多的速度分；答错扣 WRONG_POINTS 分。
+ *  答对加 CORRECT_POINTS 分，答得越快再加越多的速度分（视频题不随时间减分）；答错扣 WRONG_POINTS 分。
  *  两人都答完（或者时间到）后比总分。 */
 export type MatchCore = {
   matchId: string
@@ -71,9 +71,10 @@ export function speedBonus(msSpent: number): number {
   return Math.max(0, SPEED_BONUS_MAX - Math.floor(Math.max(0, msSpent) / 1000))
 }
 
-/** 这一题的得分变化。用时由服务器自己量，不信浏览器报的。 */
-export function scoreAnswer(isCorrect: boolean, msSpent: number): number {
-  return isCorrect ? CORRECT_POINTS + speedBonus(msSpent) : -WRONG_POINTS
+/** 这一题的得分变化。用时由服务器自己量，不信浏览器报的。
+ *  视频题（timed 为 false）要留出看视频的时间，答对固定拿满速度分，不随时间减少。 */
+export function scoreAnswer(isCorrect: boolean, msSpent: number, timed = true): number {
+  return isCorrect ? CORRECT_POINTS + (timed ? speedBonus(msSpent) : SPEED_BONUS_MAX) : -WRONG_POINTS
 }
 
 export type Action =
@@ -127,8 +128,9 @@ export function applyAction(state: MatchCore, action: Action): ApplyResult {
   const at = state.answered[userId] ?? 0
   if (at >= TOTAL_QUESTIONS || qIndex !== at) return { ok: false, error: 'wrong-qindex' }
 
-  const isCorrect = choice === state.questions[at].answerIndex
-  const delta = scoreAnswer(isCorrect, now - (state.questionStartedAt[userId] ?? now))
+  const question = state.questions[at]
+  const isCorrect = choice === question.answerIndex
+  const delta = scoreAnswer(isCorrect, now - (state.questionStartedAt[userId] ?? now), !question.hasVideo)
   const answered = { ...state.answered, [userId]: at + 1 }
   const everyoneDone = answered[state.aId] >= TOTAL_QUESTIONS && answered[state.bId] >= TOTAL_QUESTIONS
   const selfDone = answered[userId] >= TOTAL_QUESTIONS

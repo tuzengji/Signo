@@ -1,4 +1,4 @@
-// Prisma schema for Signo W1 (minimal subset)
+// Prisma schema for Handingo (手语多林国)
 // See plan §Task 2 and spec §Prisma
 
 generator client {

@@ -1,8 +1,8 @@
-# 手诺 · Signo
+# 手语多林国 · Handingo
 
 > 一个温柔安静的手语练习场，森林里的小动物用动作与姿态彼此说话。
 
-手语学习 Web 应用：多邻国式的答题闭环，加上森林段位、落叶、每日任务、组队和知识竞赛。线上地址 <https://shouyulove.cn/signo/>。
+手语学习 Web 应用：多邻国式的答题闭环，加上森林段位、落叶、每日任务、组队和知识竞赛。线上地址 <https://shouyulove.cn/Handingo/>。
 
 ## 功能
 
@@ -18,7 +18,7 @@
 
 **知识竞赛**
 
-- `/pk` 上半部分是联机对战：一个人开房间拿到 4 位房间号，另一个人登录后输入房间号进来（不用先加好友）。房主选主题（综合日常、常用语、数字、身体）和难度，点开始后两边同时倒计时、同时开局，各做各的同一组 15 题，每题只答一次。答对 +10 分，答错 −5 分，答对得越快还有速度加分（题目出现 1 秒内 +5，之后每过 1 秒少 1 分）。两人都答完后比总分；一方先答完时另一方最多还有 60 秒。打完可以回房间再来一局。
+- `/pk` 上半部分是联机对战：一个人开房间拿到 4 位房间号，另一个人登录后输入房间号进来（不用先加好友）。房主选主题（综合日常、常用语、数字、身体）和难度，点开始后两边同时倒计时、同时开局，各做各的同一组 15 题，每题只答一次。答对 +10 分，答错 −5 分，答对得越快还有速度加分（题目出现 1 秒内 +5，之后每过 1 秒少 1 分）；配了演示视频的题要留出看视频的时间，不随时间减分，答对固定 +15。两人都答完后比总分；一方先答完时另一方最多还有 60 秒。打完可以回房间再来一局。
 - `/pk` 下半部分是现场竞赛：一台设备，四档难度（小树苗到小小树），不登录也能玩。
 - `/leaderboard` 本周排行。
 
@@ -44,22 +44,22 @@
 
 ## 登录
 
-登录用手语分社统一通行证（<https://shouyulove.cn/auth/>，手机号加短信验证码，没注册的自动注册）。手诺自己不再有用户名和密码。
+登录用手语分社统一通行证（<https://shouyulove.cn/auth/>，手机号加短信验证码，没注册的自动注册）。手语多林国自己不再有用户名和密码。
 
 - 登录页 `src/app/(auth)/login/page.tsx` 加载同域的 `/auth/sdk.js`，在当前页弹出通行证登录框。`/register` 会跳到 `/login`。
-- 后端在 `src/lib/auth/passport.ts`：把浏览器带来的通行证 Cookie 转给通行证服务核验，拿回用户 UUID 和打了码的手机号。手诺不保存手机号。
-- 一个通行证用户对应一个手诺用户（`User.passportId`）。第一次来的用户起一个昵称就建档。
+- 后端在 `src/lib/auth/passport.ts`：把浏览器带来的通行证 Cookie 转给通行证服务核验，拿回用户 UUID 和打了码的手机号。手语多林国不保存手机号。
+- 一个通行证用户对应一个手语多林国用户（`User.passportId`）。第一次来的用户起一个昵称就建档。
 - 接口：`POST /api/auth/passport`（登录；第一次来时带上 `nickname` 建档）、`POST /api/auth/passport/claim`（把接入通行证之前的旧账号接到当前通行证上）、`POST /api/auth/logout`。
-- 手诺的登录态（`signo_session` Cookie）和当时那次通行证会话绑在一起。通行证退出或换了账号，手诺的登录态跟着失效。手诺的「退出登录」会同时退出通行证。
+- 手语多林国的登录态（`handingo_session` Cookie）和当时那次通行证会话绑在一起。通行证退出或换了账号，手语多林国的登录态跟着失效。手语多林国的「退出登录」会同时退出通行证。
 
-这套登录要求手诺和通行证在同一个域名下。本机开发时用下面「本机运行」里的通行证替身。
+这套登录要求手语多林国和通行证在同一个域名下。本机开发时用下面「本机运行」里的通行证替身。
 
 ## 本机运行
 
 环境要求：Node 20.19 以上，pnpm 10 以上。
 
 ```bash
-cd signo-web
+cd handingo-web
 pnpm install
 
 # Prisma 命令行只读 .env，Next.js 两个文件都读
@@ -69,7 +69,7 @@ printf 'JWT_SECRET="dev-only-secret-change-in-prod-must-be-32-chars-long-x"\n' >
 pnpm prisma migrate dev      # 建表并生成 Prisma Client
 pnpm prisma db seed          # 导入课程和徽章
 
-# 两个终端。3000 端口是通行证替身兼同域入口，3001 端口是手诺
+# 两个终端。3000 端口是通行证替身兼同域入口，3001 端口是手语多林国
 node tests/e2e/support/passport-stub.mjs
 PASSPORT_URL=http://127.0.0.1:3000/auth pnpm exec next dev --webpack --port 3001
 ```
@@ -89,24 +89,24 @@ PASSPORT_URL=http://127.0.0.1:3000/auth pnpm exec next dev --webpack --port 3001
 | 变量 | 说明 |
 | --- | --- |
 | `DATABASE_URL` | SQLite 路径，例如 `file:./dev.db` |
-| `JWT_SECRET` | 手诺登录态的签名密钥，至少 32 个字符 |
-| `NEXT_PUBLIC_BASE_PATH` | 部署在子路径时填，例如 `/signo`。构建和运行时都要有 |
+| `JWT_SECRET` | 手语多林国登录态的签名密钥，至少 32 个字符 |
+| `NEXT_PUBLIC_BASE_PATH` | 部署在子路径时填，例如 `/Handingo`。构建和运行时都要有 |
 | `PASSPORT_URL` | 通行证服务的内部地址，默认 `http://127.0.0.1:8767` |
-| `PASSPORT_PROJECT` | 在通行证里登记的项目标识，默认 `signo` |
-| `SIGNO_LIBRARY_HOST`、`SIGNO_LIBRARY_AUTH` | 原始视频库的地址和口令。两个都配了才提供词条的原始视频 |
+| `PASSPORT_PROJECT` | 在通行证里登记的项目标识，默认 `handingo` |
+| `HANDINGO_LIBRARY_HOST`、`HANDINGO_LIBRARY_AUTH` | 原始视频库的地址和口令。两个都配了才提供词条的原始视频。旧名字 `SIGNO_LIBRARY_HOST`、`SIGNO_LIBRARY_AUTH` 仍然有效 |
 | `SEED_SEED` | 导入课程时打乱选项用的随机种子，默认 42 |
 
 ## 测试
 
 ```bash
-pnpm test                           # Vitest 单元测试，12 个文件 87 个用例
+pnpm test                           # Vitest 单元测试，12 个文件 89 个用例
 pnpm playwright install chromium    # 第一次运行端到端测试前
 pnpm e2e                            # Playwright 端到端测试，4 个用例
 ```
 
 - 单元测试里 `signDb.service` 和 `pk.questionBank` 两个文件要读 `data/sign-database/` 里的词典库和图片。
 - 端到端测试会自己启动通行证替身和开发服务，要求 `.env` 里没有设置 `NEXT_PUBLIC_BASE_PATH`。三个文件：
-  - `login.spec.ts`：通行证登录、起昵称、退出、再次登录，以及通行证退出后手诺登录态失效。
+  - `login.spec.ts`：通行证登录、起昵称、退出、再次登录，以及通行证退出后手语多林国登录态失效。
   - `happy-path.spec.ts`：新用户打通第一关，看到 XP。
   - `pk-duel.spec.ts`：甲开房间，乙凭房间号进入，两边同时开始；乙答错扣分，甲先答完后等乙，两人都答完比总分；回房间再来一局，房主离开后房间关闭。
 - 后两个用例靠只在非生产环境开放的接口拿到正确答案（`/api/test/lesson-answers`、`/api/pk/match/[matchId]/answer-key`），生产环境返回 404。它们用的是第一关和「常用语」主题的题，需要完整的课程数据。
@@ -114,7 +114,7 @@ pnpm e2e                            # Playwright 端到端测试，4 个用例
 ## 目录结构
 
 ```
-signo-web/
+handingo-web/
 ├─ prisma/
 │  ├─ schema.prisma            # 20 个表
 │  ├─ migrations/
@@ -174,12 +174,12 @@ signo-web/
 
 ## 部署在子路径
 
-线上部署在 `/signo/` 下：
+线上部署在 `/Handingo/` 下：
 
-- 构建和运行时都设置 `NEXT_PUBLIC_BASE_PATH=/signo`。代码里的站内地址用 `src/lib/basePath.ts` 的 `withBasePath` 和 `appFetch`。
-- 反向代理如果会去掉 `/signo` 前缀，用 `gateway.cjs` 把前缀补回来再转给 `next start`。
+- 构建和运行时都设置 `NEXT_PUBLIC_BASE_PATH=/Handingo`。代码里的站内地址用 `src/lib/basePath.ts` 的 `withBasePath` 和 `appFetch`。
+- 反向代理如果会去掉 `/Handingo` 前缀，用 `gateway.cjs` 把前缀补回来再转给 `next start`。
 - 发布新版本：`pnpm prisma migrate deploy`，再 `pnpm build`（即 `next build --webpack`），然后 `next start`。
-- 通行证服务要和手诺在同一个域名下，并在通行证里登记项目 `signo`。
+- 通行证服务要和手语多林国在同一个域名下，并在通行证里登记项目 `handingo`。
 
 ## 数据来源与许可
 

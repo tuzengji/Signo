@@ -47,8 +47,8 @@ type Slot = {
   cleanupTimer: NodeJS.Timeout | null
 }
 
-const shared = globalThis as unknown as { signoMatches?: Map<string, Slot> }
-const STORE = shared.signoMatches ??= new Map<string, Slot>()
+const shared = globalThis as unknown as { handingoMatches?: Map<string, Slot> }
+const STORE = shared.handingoMatches ??= new Map<string, Slot>()
 
 export function snapshot(core: MatchCore, userId: string, seq: number): MatchState {
   const at = core.answered[userId] ?? 0
@@ -63,7 +63,7 @@ export function snapshot(core: MatchCore, userId: string, seq: number): MatchSta
     scores: { ...core.scores },
     answered: { ...core.answered },
     questionIndex: at,
-    currentQuestion: q ? { signId: q.signId, choices: q.choices, ...(videoUrl ? { videoUrl } : {}) } : null,
+    currentQuestion: q ? { signId: q.signId, choices: q.choices, ...(videoUrl ? { videoUrl } : {}), ...(q.hasVideo ? { untimed: true } : {}) } : null,
     // 倒计时的时候先把第 1 题的图取好
     preloadSignId: core.phase === 'countdown' ? core.questions[0]?.signId ?? null : playing ? core.questions[at + 1]?.signId ?? null : null,
     graceRemainingMs: playing && core.graceDeadline !== undefined ? Math.max(0, core.graceDeadline - Date.now()) : null,

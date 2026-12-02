@@ -7,7 +7,7 @@ const MESSAGES: Record<string, string> = {
   'passport unavailable': '通行证暂时连不上，请稍后再试',
   'invalid credentials': '用户名或密码对不上',
   'already linked': '这个旧账号已经接到别的通行证上了',
-  'passport in use': '这个通行证已经有手诺进度了，请直接登录',
+  'passport in use': '这个通行证已经有手语多林国进度了，请直接登录',
   'too many attempts': '试的次数太多了，请十分钟后再来',
   'team not found': '找不到这支队伍',
   'invite not found': '找不到这条邀请',

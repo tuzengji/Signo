@@ -3,12 +3,13 @@ import { join } from 'node:path'
 import { signDbImagesRoot } from './db'
 
 type Original = { path: string; size: number }
-// 原始视频库的地址不写在代码里，由环境变量 SIGNO_LIBRARY_HOST 提供（形如 http://主机:端口）；没配就不提供原始视频
-const host = /^https?:\/\/[A-Za-z0-9.:-]+$/.test(process.env.SIGNO_LIBRARY_HOST ?? '') ? process.env.SIGNO_LIBRARY_HOST : undefined
+// 原始视频库的地址不写在代码里，由环境变量 HANDINGO_LIBRARY_HOST（旧名 SIGNO_LIBRARY_HOST）提供，形如 http://主机:端口；没配就不提供原始视频
+const configuredHost = process.env.HANDINGO_LIBRARY_HOST ?? process.env.SIGNO_LIBRARY_HOST ?? ''
+const host = /^https?:\/\/[A-Za-z0-9.:-]+$/.test(configuredHost) ? configuredHost : undefined
 let cached: { path: string; mtime: number; entries: Record<string, Original> } | undefined
 
 function sourcePassword() {
-  const value = process.env.SIGNO_LIBRARY_AUTH
+  const value = process.env.HANDINGO_LIBRARY_AUTH ?? process.env.SIGNO_LIBRARY_AUTH
   return value && /^[A-Za-z0-9._~-]+$/.test(value) ? value : undefined
 }
 

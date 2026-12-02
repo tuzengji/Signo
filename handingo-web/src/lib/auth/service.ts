@@ -3,12 +3,12 @@ import { prisma } from '@/lib/db'
 import { verifyPassword } from './password'
 import type { SessionUser } from './types'
 
-/* 账号由手语分社统一通行证管理：一个通行证用户对应一个手诺用户（User.passportId）。
+/* 账号由手语分社统一通行证管理：一个通行证用户对应一个手语多林国用户（User.passportId）。
  * 接入通行证之前用用户名和密码注册的旧账号，passportId 为空，可以由本人接到自己的通行证上。 */
 
 const CODE_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
-/** 通行证用户没有手诺密码。这个值不是合法的哈希，任何密码都对不上。 */
+/** 通行证用户没有手语多林国密码。这个值不是合法的哈希，任何密码都对不上。 */
 const NO_PASSWORD = '!passport'
 
 /** 6 位好友码。固定长度，用系统随机源生成。 */
@@ -48,7 +48,7 @@ export async function findPassportUser(passportId: string): Promise<SessionUser 
   return u ? toSessionUser(u) : null
 }
 
-/** 通行证用户第一次来手诺：起个昵称，建一份新的进度。 */
+/** 通行证用户第一次来手语多林国：起个昵称，建一份新的进度。 */
 export async function createPassportUser(passportId: string, nickname: string): Promise<SessionUser> {
   // 两个标签页同时提交，或好友码恰好撞上已有的：前者直接用已经建好的那份，后者换一个码再试。
   for (let attempt = 0; ; attempt++) {

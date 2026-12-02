@@ -6,6 +6,8 @@ import { SignMediaPair } from '@/components/learn/SignMediaPair'
 type Props = {
   signId: number
   videoUrl?: string
+  /** 视频题：不随时间减分 */
+  untimed?: boolean
   choices: string[]
   questionIndex: number
   /** 刚点下去、还在等服务器判定的选项 */
@@ -13,9 +15,10 @@ type Props = {
   onPick: (i: number) => void
 }
 
-export function DuelChoice({ signId, videoUrl, choices, questionIndex, pending, onPick }: Props) {
+export function DuelChoice({ signId, videoUrl, untimed, choices, questionIndex, pending, onPick }: Props) {
   return (
     <div className="quiz-body duel-body" key={questionIndex}>
+      {untimed && <p className="tag tag--butter duel-untimed" data-testid="duel-untimed">视频题不计时</p>}
       <SignMediaPair videoUrl={videoUrl}>
         <div className="sign-hero">
           <div className="sign-frame">

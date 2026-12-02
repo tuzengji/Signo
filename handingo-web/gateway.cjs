@@ -1,6 +1,6 @@
-// The managed Nginx route strips /signo before forwarding to this adapter.
+// The managed Nginx route strips /Handingo before forwarding to this adapter.
 const http = require('node:http');
-const basePath = '/signo';
+const basePath = '/Handingo';
 http.createServer((request, response) => {
   const upstream = http.request({
     host: '127.0.0.1', port: 19062,
@@ -12,7 +12,7 @@ http.createServer((request, response) => {
   });
   upstream.on('error', () => {
     if (!response.headersSent) response.writeHead(502);
-    response.end('Signo is restarting. Please retry.');
+    response.end('Handingo is restarting. Please retry.');
   });
   response.on('close', () => upstream.destroy());
   request.pipe(upstream);

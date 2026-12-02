@@ -3,7 +3,7 @@ import { GuidedDialogue } from '@/components/sentences/GuidedDialogue'
 import { getSentenceChapter, mainChapterHref } from '@/lib/sentences/chapters'
 import { getSentenceDialogue } from '@/lib/sentences/library'
 
-export const metadata = { title: '进阶选修 · 手诺' }
+export const metadata = { title: '进阶选修 · 手语多林国' }
 
 export default async function ChapterDialoguePage({ params, searchParams }: {
   params: Promise<{ chapterId: string }>

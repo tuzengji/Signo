@@ -2,11 +2,11 @@ import { createHash } from 'node:crypto'
 import { cookies } from 'next/headers'
 
 /* 手语分社统一通行证（https://shouyulove.cn/auth/）。
- * 手诺和通行证在同一个域名下，浏览器会把通行证的会话 Cookie 一起带过来。
- * 这里把它转给本机的通行证服务核验，拿回用户 UUID 和打了码的手机号；手诺自己不保存手机号。 */
+ * 手语多林国和通行证在同一个域名下，浏览器会把通行证的会话 Cookie 一起带过来。
+ * 这里把它转给本机的通行证服务核验，拿回用户 UUID 和打了码的手机号；手语多林国自己不保存手机号。 */
 
 const PASSPORT_URL = (process.env.PASSPORT_URL ?? 'http://127.0.0.1:8767').replace(/\/+$/, '')
-export const PASSPORT_PROJECT = process.env.PASSPORT_PROJECT ?? 'signo'
+export const PASSPORT_PROJECT = process.env.PASSPORT_PROJECT ?? 'handingo'
 
 const SECURE_COOKIE = '__Host-shouyulove_account'
 const PLAIN_COOKIE = 'shouyulove_account' // 通行证在本机 HTTP 调试时用的名字，线上不认
@@ -19,7 +19,7 @@ export type Passport = {
   id: string
   /** 形如 138****8000，只用来给人看 */
   phoneMasked: string
-  /** 当前通行证会话的指纹，手诺的登录态跟它绑在一起 */
+  /** 当前通行证会话的指纹，手语多林国的登录态跟它绑在一起 */
   key: string
 }
 
@@ -36,7 +36,7 @@ async function passportCookie(): Promise<{ name: string; value: string } | null>
 }
 
 function fingerprint(token: string): string {
-  return createHash('sha256').update(`signo-passport:${token}`).digest('base64url').slice(0, 22)
+  return createHash('sha256').update(`handingo-passport:${token}`).digest('base64url').slice(0, 22)
 }
 
 /** 当前浏览器带来的通行证会话指纹；没有通行证 Cookie 时为 null。不访问通行证服务。 */

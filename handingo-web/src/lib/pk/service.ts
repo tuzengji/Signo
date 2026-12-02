@@ -2,6 +2,7 @@ import { prisma } from '@/lib/db'
 import { transaction } from '@/lib/transaction'
 import { logger } from '@/lib/logger'
 import { buildPkQuestionSet } from './questionBank'
+import { getSignVideoUrl } from '@/lib/signDb/video'
 import { createMatchCore } from './matchEngine'
 import { spawnMatch, getMatch, viewFor, waitForSettlement } from './matchStore'
 import { claimStart, releaseRoom, setRoomMatch } from './roomStore'
@@ -35,7 +36,9 @@ export async function startRoomMatch(code: string, userId: string): Promise<Star
   const room = claim.room
   try {
     const seed = Date.now() ^ Math.floor(Math.random() * 0xffff)
+    // 开局时就定下哪些是视频题，之后计分只认这个标记
     const questions = buildPkQuestionSet(room.theme, rand(seed), TOTAL_QUESTIONS, room.difficulty)
+      .map((question) => ({ ...question, hasVideo: Boolean(getSignVideoUrl(question.signId)) }))
     const [aId, bId] = canonicalPair(room.host.id, room.guest.id)
     const match = await transaction((db) => db.pkMatch.create({
       data: {

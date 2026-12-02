@@ -41,7 +41,7 @@ test('passport login: first visit asks for a nickname, later visits go straight 
   await expect(page.getByText('试林友').first()).toBeVisible()
 })
 
-test('a signo session stops working once the passport session is gone', async ({ page }) => {
+test('a handingo session stops working once the passport session is gone', async ({ page }) => {
   const phone = freshPhone()
   await passportLogin(page, phone)
   await page.goto('/login')
@@ -49,7 +49,7 @@ test('a signo session stops working once the passport session is gone', async ({
   await page.getByTestId('register-submit').click()
   await page.waitForURL('/')
 
-  // 在别处退出通行证（这里直接调通行证的接口），手诺自己的 Cookie 还在
+  // 在别处退出通行证（这里直接调通行证的接口），手语多林国自己的 Cookie 还在
   expect((await page.request.post('/auth/api/logout', { data: {} })).ok()).toBeTruthy()
   await page.goto('/me')
   await page.waitForURL('/login')

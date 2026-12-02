@@ -1,8 +1,8 @@
 // 端到端测试用：通行证的替身，同时充当同域入口。
 //
-// 线上的手诺和手语分社统一通行证在同一个域名下（/signo/ 与 /auth/）。测试时由这个脚本占住
-// 对外的端口：/auth/ 开头的请求它自己回答，其余原样转给手诺的开发服务。
-// 手诺后端通过 PASSPORT_URL 指向这里的 /auth 来核验会话。
+// 线上的手语多林国和手语分社统一通行证在同一个域名下（/Handingo/ 与 /auth/）。测试时由这个脚本占住
+// 对外的端口：/auth/ 开头的请求它自己回答，其余原样转给手语多林国的开发服务。
+// 手语多林国后端通过 PASSPORT_URL 指向这里的 /auth 来核验会话。
 //
 // 只做测试需要的几件事：登录（不发短信）、查会话、退出。不要用在测试以外的地方。
 import http from 'node:http'
@@ -86,7 +86,7 @@ const server = http.createServer((req, res) => {
     (reply) => { res.writeHead(reply.statusCode ?? 502, reply.headers); reply.pipe(res) },
   )
   upstream.on('error', () => { if (!res.headersSent) res.writeHead(502); res.end('app is not running') })
-  // 浏览器断开（比如关掉一条服务器推送）时把后面的连接也断掉，手诺靠这个知道人走了
+  // 浏览器断开（比如关掉一条服务器推送）时把后面的连接也断掉，手语多林国靠这个知道人走了
   res.on('close', () => upstream.destroy())
   req.pipe(upstream)
 })

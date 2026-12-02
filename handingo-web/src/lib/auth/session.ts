@@ -5,7 +5,7 @@ import { signSession, verifySession } from './jwt'
 import { currentPassportKey } from './passport'
 import type { SessionUser } from './types'
 
-export const SESSION_COOKIE = 'signo_session'
+export const SESSION_COOKIE = 'handingo_session'
 
 export async function getSessionUser(): Promise<SessionUser | null> {
   const store = await cookies()
@@ -13,7 +13,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   if (!token) return null
   const payload = await verifySession(token)
   if (!payload) return null
-  // 通行证退出或换了账号以后，原来的手诺登录态跟着失效
+  // 通行证退出或换了账号以后，原来的手语多林国登录态跟着失效
   if (payload.pk !== await currentPassportKey()) return null
   const u = await prisma.user.findUnique({ where: { id: payload.uid } })
   if (!u) return null
@@ -27,7 +27,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   }
 }
 
-/** 登录成功的应答：写入手诺的登录态，并和这次通行证会话绑在一起。 */
+/** 登录成功的应答：写入手语多林国的登录态，并和这次通行证会话绑在一起。 */
 export async function sessionResponse(req: Request, user: SessionUser, passportKey: string): Promise<NextResponse> {
   const token = await signSession({ uid: user.id, pk: passportKey })
   const res = NextResponse.json({ id: user.id, nickname: user.nickname })

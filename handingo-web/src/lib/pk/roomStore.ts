@@ -33,8 +33,8 @@ type Room = {
 
 const IDLE_MS = 15 * 60_000
 
-const shared = globalThis as unknown as { signoRooms?: Map<string, Room> }
-const ROOMS = shared.signoRooms ??= new Map<string, Room>()
+const shared = globalThis as unknown as { handingoRooms?: Map<string, Room> }
+const ROOMS = shared.handingoRooms ??= new Map<string, Room>()
 
 function broadcast(room: Room, event: RoomEvent) {
   for (const s of room.subscribers) {
