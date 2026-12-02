@@ -61,7 +61,6 @@ export default async function Home() {
           <Riso name="book" size={34} />
           <div className="grow">
             <p className="row-title">手语词库</p>
-            <p className="row-note">查词语、看手势，探索美术、计算机与体育表达。</p>
           </div>
           <Riso name="arrowRight" size={20} plain className="go" />
         </Link>
@@ -73,7 +72,7 @@ export default async function Home() {
         </div>
 
         {tree.length === 0 ? (
-          <p className="empty">森林里还没有课程，稍后再来。</p>
+          <p className="empty">还没有课程。</p>
         ) : (
           <ForestPath units={themed.length ? themed : tree} progress={progress} examGates={examGates} mistakeCounts={mistakeCounts} completedUnitIds={completedUnitIds} />
         )}
@@ -96,9 +95,6 @@ function GuestInvite() {
       <Mascot name="squirrel" className="h-24 w-24 bob" />
       <div>
         <h2 className="invite-title">林子里留一把椅子给你</h2>
-        <p className="invite-text">
-          起个名字，就能看见属于你的小动物。每学会一个手语，就有一片叶子为你落下。
-        </p>
         <div className="btn-row">
           <Link href="/login" className={buttonClass('primary')}>用统一通行证进入</Link>
         </div>

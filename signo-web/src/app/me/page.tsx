@@ -49,19 +49,19 @@ export default async function MePage() {
       </div>
 
       <div className="me-main stack-lg rise-2">
-        <Section title="练习" hint="拾起你错过的">
+        <Section title="练习">
           <ul className="list">
-            <li><RowLink href="/dictionary" icon="book" title="手语词库" note="查词与动作说明" testId="me-dictionary-link" /></li>
-            <li><RowLink href="/wordbook" icon="notebook" title="词语本" note="错词与已学词语，都收在这里" testId="me-mistakes-link" /></li>
-            <li><RowLink href="/review" icon="sprout" title="今日复习" note="巩固错词与到期的词语" testId="me-review-link" /></li>
-            <li><RowLink href="/badges" icon="medal" title="徽章馆" note="看看已经收下的徽章" /></li>
+            <li><RowLink href="/dictionary" icon="book" title="手语词库" testId="me-dictionary-link" /></li>
+            <li><RowLink href="/wordbook" icon="notebook" title="词语本" testId="me-mistakes-link" /></li>
+            <li><RowLink href="/review" icon="sprout" title="今日复习" testId="me-review-link" /></li>
+            <li><RowLink href="/badges" icon="medal" title="徽章馆" /></li>
           </ul>
         </Section>
 
         <Section title="团队协作" hint={`${teams.length} 支`} href="/teams" hrefLabel="管理团队">
           {teams.length === 0 ? (
             <div className="empty stack">
-              <p>组 2–4 人小队，全员完成每日任务，全员 XP +19~21% 加成。</p>
+              <p>还没有队伍。</p>
               <Link href="/teams/new" className={buttonClass('primary', 'sm', 'self-center')}>创建第一个队伍</Link>
             </div>
           ) : (
@@ -80,7 +80,7 @@ export default async function MePage() {
 
         <Section title="林友" hint={`已加 ${friends.length}`} href="/friends" hrefLabel="管理林友">
           {friends.length === 0 ? (
-            <p className="empty">还没有林友。把好友码分享给身边的朋友。</p>
+            <p className="empty">还没有林友。</p>
           ) : (
             <ul className="list">
               {friends.slice(0, 3).map((f) => {

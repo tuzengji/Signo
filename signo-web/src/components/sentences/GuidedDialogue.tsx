@@ -43,11 +43,10 @@ export function GuidedDialogue({ chapterHref, chapterTitle, overview, lesson }: 
       <Link href={chapterHref} className="text-link back-link"><Riso name="arrowLeft" size={18} plain /> {chapterTitle}章</Link>
       <header>
         <h1 className="page-title">{overview.title}<Scribble draw /></h1>
-        <p className="page-lead">进阶选修 · {overview.durationLabel}</p>
+        <p className="page-lead">{overview.durationLabel}</p>
       </header>
       <section className="stack">
         <h2 className="section-title">先看完整对话</h2>
-        <p className="muted">先试着看出两个人大概在聊什么。看懂一点就可以开始逐句学。</p>
         <div className="clip">
           <video ref={video} src={withBasePath(`/sentence-clips/${overview.file}`)} aria-label="完整手语对话视频" controls playsInline muted
             preload="metadata" onError={() => setMediaError(true)} />

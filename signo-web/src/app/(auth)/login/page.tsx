@@ -165,9 +165,7 @@ export default function LoginPage() {
         <header className="auth-head">
           <Mascot name="ant" className="h-28 w-28 bob" title="小蚂蚁欢迎你" />
           <h1 className="page-title">起个林中名字<Scribble draw /></h1>
-          <p className="page-lead">
-            {phone ? <>通行证 <span className="num">{phone}</span> 第一次来手诺。</> : '这个通行证第一次来手诺。'}
-          </p>
+          {phone && <p className="page-lead">通行证 <span className="num">{phone}</span></p>}
         </header>
 
         <form onSubmit={submitProfile} className="stack rise-2" noValidate>
@@ -194,7 +192,6 @@ export default function LoginPage() {
         <details className="fold auth-legacy rise-3">
           <summary>以前用用户名注册过手诺？</summary>
           <form onSubmit={submitLegacy} className="stack" noValidate>
-            <p className="auth-note">填上原来的用户名和密码，学过的进度、好友和队伍会接到这个通行证上。以后都用通行证登录。</p>
             <label className="field">
               <span className="field-label">原来的用户名</span>
               <input
@@ -240,7 +237,6 @@ export default function LoginPage() {
       <header className="auth-head">
         <Mascot name="firefly" className="h-28 w-28 bob" title="萤火虫在等你" />
         <h1 className="page-title">进入森林<Scribble draw /></h1>
-        <p className="page-lead">林间的那盏小灯还亮着。</p>
       </header>
 
       <div className="stack rise-2">
@@ -256,9 +252,6 @@ export default function LoginPage() {
             <Button className="btn--block" size="lg" onClick={() => openPassport()} disabled={busy !== ''} data-testid="passport-login">
               {busy === 'passport' ? '正在打开通行证…' : '用统一通行证登录'}
             </Button>
-            <p className="auth-note">
-              手诺用手语分社统一通行证登录：填手机号和短信验证码就行，第一次来会自动注册。手诺只会看到打了码的手机号。
-            </p>
           </>
         )}
       </div>

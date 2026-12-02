@@ -25,7 +25,6 @@ export default async function DictionaryEntryPage({ params }: { params: Promise<
             <Image src={`/api/signs/image/${entry.id}`} alt={entry.sourceEntry ?? '手语插图'} fill unoptimized sizes="(max-width: 520px) 90vw, 460px" priority />
           </div>
         </SignMediaPair>
-        {videoUrl && <p className="small muted" style={{ marginTop: 8 }}>视频来源：以手予爱 · 分社手语词典</p>}
       </div>
       <section className="stack" style={{ gap: 14 }}>
         <h2 className="section-title">动作说明</h2>

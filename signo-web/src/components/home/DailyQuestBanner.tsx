@@ -31,7 +31,7 @@ export function DailyQuestBanner({ todayXp, threshold, alreadyClaimed, bonusXp, 
         <Riso name="gift" size={34} />
         <div className="grow">
           <p className="quest-title">今日任务</p>
-          <p className="small muted">达到 <span className="num">{threshold}</span> XP，得 +{bonusXp} XP 和 +{bonusLeaves} 落叶</p>
+          <p className="small muted">+{bonusXp} XP · +{bonusLeaves} 落叶</p>
         </div>
         <span className="quest-count num">{todayXp} / {threshold}</span>
       </div>
@@ -39,7 +39,7 @@ export function DailyQuestBanner({ todayXp, threshold, alreadyClaimed, bonusXp, 
         <span className="meter-fill quest-progress-fill" style={{ width: `${pct}%` }} />
       </div>
       {todayXp >= threshold && (
-        <p className="small quest-ready">已经到线，下次通关自动领取奖励。</p>
+        <p className="small quest-ready">下次通关时领取</p>
       )}
     </div>
   )

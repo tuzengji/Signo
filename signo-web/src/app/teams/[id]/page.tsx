@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { buttonClass } from '@/components/ui/button'
 import { PageHead, RowLink, Section } from '@/components/ui/blocks'
-import { Mascot, TIER_MASCOT, MASCOT_LABEL } from '@/components/forest/Mascot'
+import { Mascot, TIER_MASCOT } from '@/components/forest/Mascot'
 import { getSessionUser } from '@/lib/auth/session'
 import { getTeam } from '@/lib/teams/service'
 import { InviteForm } from '@/components/teams/InviteForm'
@@ -48,7 +48,6 @@ export default async function TeamDetailPage({
                     {team.ownerId === m.userId && <span className="tag tag--butter ml-2">队长</span>}
                     {m.userId === user.id && <span className="tag ml-2">你</span>}
                   </>}
-                  note={<>{MASCOT_LABEL[mas]} · <span className="num">L{m.tier}</span></>}
                   end={<span className={m.completedDailyQuestToday ? 'tag tag--leaf' : 'tag'}>{m.completedDailyQuestToday ? '今日已完成' : '待完成'}</span>} />
               </li>
             )

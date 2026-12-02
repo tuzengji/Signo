@@ -239,9 +239,6 @@ export function ExamFlow({
             答错了 · 重新抽取 {EXAM_QUESTION_COUNT} 道题，从头再来
           </p>
         )}
-        {retryCount > 0 && phase === 'asking' && (
-          <p className="small muted text-center">已重抽 {retryCount} 次</p>
-        )}
       </div>
     </div>
   )

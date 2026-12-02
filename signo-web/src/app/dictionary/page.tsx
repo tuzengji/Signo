@@ -18,7 +18,7 @@ export default async function DictionaryPage({ searchParams }: {
 
   return (
     <div className="stack-lg">
-      <PageHead title="手语词库" lead="查一个词，学会一段新的表达。"
+      <PageHead title="手语词库"
         action={<Link href="/" className="text-link shrink-0">回到森林 <Riso name="arrowRight" size={16} plain /></Link>} />
 
       <div className="lookup">
@@ -57,13 +57,12 @@ export default async function DictionaryPage({ searchParams }: {
                       <Image src={`/api/signs/image/${item.id}`} alt={item.label ?? '手语插图'} fill unoptimized sizes="(max-width: 520px) 44vw, 220px" loading="lazy" />
                     </span>
                     <span className="tile-name">{item.label}</span>
-                    <span className="tile-more">查看动作说明</span>
                   </Link>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="empty">还没有找到这个词，试试同义词，或选择全部词库和全部主题。</p>
+            <p className="empty">没有找到这个词。</p>
           )}
           <nav aria-label="词库翻页" className="pager">
             {result.page > 1 ? <Link href={pageLink(result.page - 1)} className="text-link"><Riso name="arrowLeft" size={16} plain /> 上一页</Link> : <span className="pager-off">上一页</span>}

@@ -89,7 +89,6 @@ export function ReviewFlow({ query, chapter }: { query: string; chapter: boolean
         <Mascot name="squirrel" className="h-28 w-28 bob" />
         <div>
           <h1 className="status-title">{chapter ? '本章暂未记录错题' : '暂无待复习词语'}</h1>
-          <p className="small muted mt-2">{chapter ? '本章的错题会自动出现在这里。' : '学过的词会按时间安排复习，也可以到词语本主动巩固。'}</p>
         </div>
         <div className="btn-row justify-center">
           <Link href="/" className={buttonClass('primary')}>回到森林</Link>

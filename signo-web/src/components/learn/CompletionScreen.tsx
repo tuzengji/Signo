@@ -51,7 +51,6 @@ export function CompletionScreen({
 
         <Mascot name={mascot} className="h-32 w-32 bob" />
         <h1 className="finish-title">{perfect ? perfectTitle : passingTitle}</h1>
-        <p className="finish-note">{perfect ? '全部答对，林子给你鼓掌' : '慢慢来，树也没有一次就长高'}</p>
 
         <div className="finish-stars" aria-label={`${result.stars} 星`}>
           {[1, 2, 3].map((s) => (

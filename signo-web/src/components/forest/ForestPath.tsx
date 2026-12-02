@@ -108,10 +108,6 @@ function UnitPath({
       </summary>
 
       <div className="unit-body">
-        {chapter && <p className="unit-note">{unit.description} 每关先练词语，再看短句选句意。</p>}
-        {completedUnit && lessons.some((lesson) => lesson.kind === 'communication' && !progress[lesson.id]) &&
-          <p className="unit-note unit-note--good">原有通关保留，新增交流练习可直接进入。</p>}
-
         {nodes.length > 0 && (
           <div className="route" style={{ height }}>
             <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="route-line" aria-hidden>
@@ -138,9 +134,7 @@ function UnitPath({
           <Link href={`/review?unitId=${encodeURIComponent(unit.id)}`} data-testid={`chapter-review-${unit.id}`} className="card card--tight row-link">
             <div>
               <p className="row-title">错题复习</p>
-              <p className="row-note">{chapter
-                ? mistakeCount ? `已记录 ${mistakeCount} 项错题` : '复习答错的词语和句子'
-                : mistakeCount ? `已记录 ${mistakeCount} 个错词，随时再练一组` : '本章错词会自动收录，随时回来巩固'}</p>
+              {mistakeCount > 0 && <p className="row-note"><span className="num">{mistakeCount}</span> 项</p>}
             </div>
             <Riso name="arrowRight" size={20} plain className="go" />
           </Link>
@@ -160,7 +154,7 @@ function UnitPath({
                 <Riso name="chat" size={30} />
                 <div className="grow">
                   <p className="row-title">{overview.title}</p>
-                  <p className="row-note">{overview.durationLabel} · 先看完整对话，再逐句学</p>
+                  <p className="row-note">{overview.durationLabel}</p>
                 </div>
                 <Riso name="arrowRight" size={20} plain className="go" />
               </Link>
@@ -222,7 +216,7 @@ function LessonNode({
           </span>
         ) : state === 'current' ? (
           <span className="node-meta">
-            {lesson.kind === 'communication' ? '实际交流 · ' : lesson.kind === 'themed' ? '词语＋短句 · ' : ''}<span className="num">{lesson.questionCount}</span> 题
+            <span className="num">{lesson.questionCount}</span> 题
           </span>
         ) : null}
       </span>

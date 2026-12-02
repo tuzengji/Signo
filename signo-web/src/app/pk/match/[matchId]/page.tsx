@@ -192,7 +192,6 @@ export default function PkMatchPage() {
           <div className="countdown-number" key={sec}>
             {sec > 0 ? <span className="num">{sec}</span> : '开始'}
           </div>
-          <p className="small muted">两人都已就位，倒计时 3 秒</p>
         </div>
       </QuizStatus>
     )

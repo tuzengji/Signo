@@ -10,7 +10,6 @@ export default function NotFound() {
       <Mascot name="squirrel" className="h-28 w-28 bob" />
       <div>
         <h1 className="status-title">这条小路还没有修到这里</h1>
-        <p className="small muted mt-2">地址可能写错了，或者这一页已经搬走。</p>
       </div>
       <Link href="/" className={buttonClass('primary')}>回到森林</Link>
     </div>

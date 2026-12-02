@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Riso } from '@/components/ui/Riso'
 import { PageHead, Section } from '@/components/ui/blocks'
-import { Mascot, TIER_MASCOT, MASCOT_LABEL } from '@/components/forest/Mascot'
+import { Mascot, TIER_MASCOT } from '@/components/forest/Mascot'
 import { ChallengePanel } from '@/components/pk/ChallengePanel'
 import { InviteInbox } from '@/components/pk/InviteInbox'
 import { getSessionUser } from '@/lib/auth/session'
@@ -23,7 +23,7 @@ export default async function PkHub() {
 
   return (
     <div className="stack-lg">
-      <PageHead title="手语知识竞赛" lead="认识一个新词，多一份交流的可能。和身边的伙伴一起玩。"
+      <PageHead title="手语知识竞赛"
         action={<Link href="/leaderboard" className="text-link shrink-0"><Riso name="crown" size={22} /> 本周排行</Link>} />
 
       <ActivityPanel />
@@ -31,7 +31,7 @@ export default async function PkHub() {
       <details className="fold-big">
         <summary>各用一台设备？打开好友对战 <Riso name="chevronDown" size={20} plain className="unit-caret" /></summary>
         <div className="fold-body duel-hub">
-          {!user ? <p className="muted">现场活动可以直接开始。好友对战请先 <Link href="/login" className="text-link">登录账号</Link>。</p> : <>
+          {!user ? <p className="muted">好友对战请先 <Link href="/login" className="text-link">登录</Link>。</p> : <>
             <div className="duel-hub-main stack-lg">
               <InviteInbox />
               <Section title="发起挑战">
@@ -49,9 +49,6 @@ export default async function PkHub() {
                   <span>今日已计入 XP 的 PK 次数</span>
                   <span className="num">{Math.min(dailyCount, PK_REWARDS.DAILY_CAP)} / {PK_REWARDS.DAILY_CAP}</span>
                 </div>
-                <p className="small muted">
-                  胜 +{PK_REWARDS.WIN_XP} XP · 负 +{PK_REWARDS.LOSE_XP} XP · 平 +{PK_REWARDS.DRAW_XP} XP；超过 3 次仅记战绩。
-                </p>
               </div>
 
               <Section title="最近战绩">
@@ -71,7 +68,7 @@ export default async function PkHub() {
                           <div className="grow min-w-0">
                             <p className="rank-name">{opp?.nickname ?? '未知对手'}</p>
                             <p className="small muted">
-                              {m.theme} · {m.difficulty ? pkDifficulty(m.difficulty).label : '原有题组'} · {MASCOT_LABEL[oppMascot]}
+                              {m.theme}{m.difficulty ? ` · ${pkDifficulty(m.difficulty).label}` : ''}
                             </p>
                           </div>
                           <div className="rank-score">

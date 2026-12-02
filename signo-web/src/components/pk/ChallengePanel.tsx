@@ -13,9 +13,9 @@ type Friend = { id: string; nickname: string; friendCode: string; tier: number }
 
 const THEMES = ['综合日常', '常用语', '数字', '身体'] as const
 const MODES = [
-  { key: 'casual', label: '慢慢想', desc: '不计时 · 答对+1 / 答错-1' },
-  { key: 'timed',  label: '限时', desc: '总时长内尽量答 · +1/-1' },
-  { key: 'hell',   label: '闪电挑战', desc: '每题 5 秒 · 前 3 秒答对 +10，之后答对 +5 · 答错不扣分' },
+  { key: 'casual', label: '慢慢想', desc: '不计时 · 答错扣 1 分' },
+  { key: 'timed',  label: '限时', desc: '限定总时长 · 答错扣 1 分' },
+  { key: 'hell',   label: '闪电挑战', desc: '每题 5 秒 · 答得快分更高' },
 ] as const
 const TIMED_OPTIONS = [30, 60, 90] as const
 
@@ -115,7 +115,6 @@ export function ChallengePanel({ friends }: { friends: Friend[] }) {
         <span className="loader" aria-hidden><Riso name="leaf" size={40} /></span>
         <p className="status-title" style={{ fontSize: 20 }}>等待对方接受…</p>
         <p className="tag tag--leaf">{theme} · {pkDifficulty(difficulty).label} · 15 题</p>
-        <p className="small muted">最长 60 秒，超时会自动取消</p>
         <Button variant="ink" size="md" onClick={cancelPending}>
           取消等待
         </Button>

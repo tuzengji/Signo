@@ -19,7 +19,7 @@ export default async function TeamsPage() {
 
   return (
     <div className="stack-lg">
-      <PageHead title="团队协作" lead="2–4 人组队，大家当日都完成每日任务，全员当天 XP 得 19–21% 加成。"
+      <PageHead title="团队协作" lead="全队当天都完成每日任务，全员 XP 加成。"
         action={<Link href="/teams/new" className={buttonClass('primary', 'md', 'shrink-0')}><Riso name="plus" size={18} plain /> 新建</Link>} />
 
       {invites.length > 0 && (

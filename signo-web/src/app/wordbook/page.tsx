@@ -23,7 +23,7 @@ export default async function WordbookPage({ searchParams }: { searchParams: Pro
   ])
   const href = (overrides: Record<string, string>) => `/wordbook?${new URLSearchParams({ tab: book.tab, sort: book.sort, q: book.q, unitId, ...overrides })}`
   return <div className="stack-lg">
-    <PageHead title="词语本" lead="收好学过的词，也把容易混淆的再练一遍。" />
+    <PageHead title="词语本" />
     <div className="lookup">
       <div className="lookup-side stack">
         <nav aria-label="词语本分类" className="seg">
@@ -32,7 +32,6 @@ export default async function WordbookPage({ searchParams }: { searchParams: Pro
               {label} <span className="num">{count}</span>
             </Link>)}
         </nav>
-        <p className="small muted">{book.tab === 'mistakes' ? '同一个词合并记录错频，复习后仍保留错误历史。' : '收录实际答对过的词；通关时跳过的词不会自动加入。'}</p>
         <form key={`${book.tab}:${book.sort}:${book.q}:${unitId}`} action={withBasePath('/wordbook')} className="stack" style={{ gap: 14 }}>
           <input type="hidden" name="tab" value={book.tab} />
           <label className="field"><span className="field-label">查找词语</span>
@@ -61,14 +60,12 @@ export default async function WordbookPage({ searchParams }: { searchParams: Pro
               <Image src={`/api/signs/image/${word.signId}`} alt={word.label} fill unoptimized sizes="96px" /></Link>
             <div className="word-body">
               <p className="word-name"><span className="latin muted">{word.initial}</span><Link href={`/dictionary/${word.signId}`}>{word.label}</Link></p>
-              <p className="small muted">{word.units.map((unit) => unit.title).join(' · ')}</p>
               <p className="small muted">{book.tab === 'mistakes' ? <>答错 <span className="num">{word.wrongCount}</span> 次 · <span className={word.needsReview ? 'tag tag--heart' : 'tag tag--leaf'}>{word.needsReview ? '待巩固' : '已复习'}</span></> : `首次答对 ${dateLabel(word.firstLearnedAt)}`}</p>
-              {book.tab === 'mistakes' && <p className="small muted">最近答错 {dateLabel(word.lastWrongAt)}</p>}
               <div className="word-actions"><Link href={`/dictionary/${word.signId}`} className="text-link">查看动作说明</Link>
                 <Link href={`/review?${new URLSearchParams({ signId: String(word.signId), ...(unitId ? { unitId } : {}) })}`} className="text-link">练习这个词 <Riso name="arrowRight" size={16} plain /></Link></div>
             </div>
           </li>)}
-        </ul> : <p className="empty">{book.q || unitId ? '当前条件下还没有词语，试试其他章节或关键词。' : book.tab === 'mistakes' ? '暂时没有记录到错词，继续学习吧。' : '实际答对一个词后，它就会出现在这里。'}</p>}
+        </ul> : <p className="empty">{book.q || unitId ? '没有符合条件的词语。' : book.tab === 'mistakes' ? '还没有错词。' : '还没有学过的词。'}</p>}
         <nav aria-label="词语本翻页" className="pager">
           {book.page > 1 ? <Link href={href({ page: String(book.page - 1) })} className="text-link"><Riso name="arrowLeft" size={16} plain /> 上一页</Link> : <span />}
           <span className="num">{book.page} / {book.pages}</span>

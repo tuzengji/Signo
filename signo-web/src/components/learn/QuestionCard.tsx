@@ -35,8 +35,6 @@ type Props = {
   questionIndex: number
   totalCount: number
   onAnswered: (choiceIdx: number, isCorrect: boolean) => void
-  /** 覆盖「轻轻选一片叶子」这行小字 */
-  hint?: string
 }
 
 const LETTERS = ['A', 'B', 'C', 'D']
@@ -54,7 +52,6 @@ export function QuestionCard({
   questionIndex,
   totalCount,
   onAnswered,
-  hint,
 }: Props) {
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [pending, setPending] = useState(false)
@@ -189,10 +186,7 @@ export function QuestionCard({
               '这是哪一个？'
             )}
           </h2>
-          <p>
-            {hint ?? (sentence ? '选出这句手语的意思' : choicesAreImages ? '从下面 4 张图里选一张' : '轻轻选一片叶子')}
-            <span className="sr-only"> 第 {questionIndex + 1} 题，共 {totalCount} 题</span>
-          </p>
+          <p className="sr-only">第 {questionIndex + 1} 题，共 {totalCount} 题</p>
         </div>
 
         {choicesAreImages ? (

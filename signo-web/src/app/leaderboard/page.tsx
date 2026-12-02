@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { buttonClass } from '@/components/ui/button'
 import { PageHead } from '@/components/ui/blocks'
-import { Mascot, TIER_MASCOT, MASCOT_LABEL } from '@/components/forest/Mascot'
+import { Mascot, TIER_MASCOT } from '@/components/forest/Mascot'
 import { getSessionUser } from '@/lib/auth/session'
 import { getWeeklyLeaders } from '@/lib/progress/service'
 import { cn } from '@/lib/utils'
@@ -17,7 +17,7 @@ export default async function LeaderboardPage() {
 
   return (
     <div className="stack-lg">
-      <PageHead title="本周排行" lead="从本周一 0 点起累计的学习 XP。" />
+      <PageHead title="本周排行" />
 
       {leaders.length === 0 ? (
         <div className="empty stack">
@@ -40,7 +40,6 @@ export default async function LeaderboardPage() {
                     {row.nickname}
                     {isMe && <span className="tag tag--butter ml-2">你</span>}
                   </p>
-                  <p className="small muted">{MASCOT_LABEL[mascot]} · <span className="num">L{row.tier}</span></p>
                 </div>
                 <p className="rank-score"><span className="num">{row.weeklyXp}</span><small>XP</small></p>
               </li>
@@ -48,8 +47,6 @@ export default async function LeaderboardPage() {
           })}
         </ol>
       )}
-
-      <p className="small muted text-center">每周一 0 点重新开始 · 前 5 名升段（W3 开启）</p>
     </div>
   )
 }
