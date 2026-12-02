@@ -1,4 +1,5 @@
 import { Card } from '@/components/ui/card'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { SketchDivider } from '@/components/forest/SketchDivider'
 import { Mascot, TIER_MASCOT, MASCOT_LABEL } from '@/components/forest/Mascot'
@@ -26,9 +27,9 @@ export default async function LeaderboardPage() {
       {leaders.length === 0 ? (
         <Card className="text-center py-8">
           <p className="text-[14px] text-bark/65">本周还没人种下第一片叶子。</p>
-          <a href="/" className="inline-block mt-4">
+          <Link href="/" className="inline-block mt-4">
             <Button>去种第一片</Button>
-          </a>
+          </Link>
         </Card>
       ) : (
         <Card density="tight">

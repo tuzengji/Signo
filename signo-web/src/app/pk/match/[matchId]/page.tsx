@@ -1,10 +1,13 @@
 'use client'
+
+import { appFetch, withBasePath } from '@/lib/basePath'
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { DuelChoice, DuelHud } from '@/components/pk/DuelChoice'
 import { CompletionDuel } from '@/components/pk/CompletionDuel'
+import { difficultyFromConfig } from '@/lib/pk/difficulty'
 
 type StateEvent = {
   type: 'state'
@@ -12,10 +15,13 @@ type StateEvent = {
   questionIndex: number
   scores: Record<string, number>
   countdownRemainingMs: number
-  currentQuestion: { signId: number; choices: string[] } | null
+  currentQuestion: { signId: number; choices: string[]; videoUrl?: string } | null
   questionDeadlineMs: number | null
-  endReason?: 'finished' | 'quit-a' | 'quit-b' | 'timeout'
+  endReason?: 'finished' | 'quit-a' | 'quit-b' | 'timeout' | 'interrupted'
   winnerId?: string | null
+  selfXp?: number
+  settled?: boolean
+  answeredUserIds?: string[]
 }
 
 type Meta = {
@@ -32,10 +38,12 @@ export default function PkMatchPage() {
   const [err, setErr] = useState<string | null>(null)
   const [oppNick, setOppNick] = useState<string>('对手')
   const submittingRef = useRef(false)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [settlementError, setSettlementError] = useState(false)
 
   useEffect(() => {
     let cancel = false
-    fetch(`/api/pk/match/${matchId}/state`)
+    appFetch(`/api/pk/match/${matchId}/state`)
       .then((r) => r.ok ? r.json() : Promise.reject(new Error(String(r.status))))
       .then((data: { meta: Meta; state: StateEvent }) => {
         if (cancel) return
@@ -49,26 +57,34 @@ export default function PkMatchPage() {
   // SSE subscription
   useEffect(() => {
     if (!meta || state?.phase === 'finished') return
-    const es = new EventSource(`/api/pk/match/${matchId}/events`)
+    const es = new EventSource(withBasePath(`/api/pk/match/${matchId}/events`))
     es.addEventListener('state', (e) => {
-      try { setState(JSON.parse((e as MessageEvent).data)) } catch {}
+      try {
+        const snapshot = JSON.parse((e as MessageEvent).data) as StateEvent
+        setState(snapshot)
+        setPicked(snapshot.answeredUserIds?.includes(meta.selfId) ? -1 : null)
+      } catch {}
     })
-    es.addEventListener('countdown', () => {
-      // countdown ticks update via state snapshot too; ignore for now
+    es.addEventListener('countdown', (e) => {
+      try {
+        const data = JSON.parse((e as MessageEvent).data) as { remaining: number }
+        setState((prev) => prev?.phase === 'countdown' ? { ...prev, countdownRemainingMs: data.remaining * 1000 } : prev)
+      } catch {}
     })
     es.addEventListener('question', (e) => {
       try {
         const data = JSON.parse((e as MessageEvent).data) as {
-          index: number; signId: number; choices: string[]; deadlineMs: number | null
+          index: number; signId: number; choices: string[]; videoUrl?: string; deadlineMs: number | null
         }
         setPicked(null)
         setState((prev) => prev ? {
           ...prev,
           phase: 'in-progress',
           questionIndex: data.index,
-          currentQuestion: { signId: data.signId, choices: data.choices },
+          currentQuestion: { signId: data.signId, choices: data.choices, videoUrl: data.videoUrl },
           questionDeadlineMs: data.deadlineMs,
           countdownRemainingMs: 0,
+          answeredUserIds: [],
         } : prev)
       } catch {}
     })
@@ -77,7 +93,7 @@ export default function PkMatchPage() {
         const data = JSON.parse((e as MessageEvent).data) as {
           userId: string; scores: Record<string, number>
         }
-        setState((prev) => prev ? { ...prev, scores: data.scores } : prev)
+        setState((prev) => prev ? { ...prev, scores: data.scores, answeredUserIds: [...new Set([...(prev.answeredUserIds ?? []), data.userId])] } : prev)
       } catch {}
     })
     es.addEventListener('finished', (e) => {
@@ -98,11 +114,32 @@ export default function PkMatchPage() {
     return () => es.close()
   }, [meta, matchId, state?.phase])
 
+  // The finish event can arrive before the reward transaction commits.
+  useEffect(() => {
+    if (state?.phase !== 'finished' || state.settled) return
+    let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let attempts = 0
+    async function syncReward() {
+      try {
+        const response = await appFetch(`/api/pk/match/${matchId}/state`, { cache: 'no-store' })
+        if (!response.ok) throw new Error('state unavailable')
+        const data = await response.json() as { state: StateEvent }
+        if (cancelled) return
+        if (data.state.settled) { setState(data.state); return }
+      } catch { if (cancelled) return }
+      if (++attempts < 8) timer = setTimeout(syncReward, 1000)
+      else setSettlementError(true)
+    }
+    void syncReward()
+    return () => { cancelled = true; if (timer) clearTimeout(timer) }
+  }, [matchId, state?.phase, state?.settled])
+
   // Lookup opponent nickname (best-effort — uses public profile by friend code via a lightweight endpoint).
   useEffect(() => {
     if (!meta) return
     const oppId = meta.selfId === meta.aId ? meta.bId : meta.aId
-    fetch(`/api/pk/who?userId=${oppId}`).then(async (r) => {
+    appFetch(`/api/pk/who?userId=${oppId}`).then(async (r) => {
       if (r.ok) {
         const j = await r.json()
         if (j?.nickname) setOppNick(j.nickname)
@@ -138,6 +175,8 @@ export default function PkMatchPage() {
           bId={meta.bId}
           scores={state.scores}
           winnerId={state.winnerId ?? null}
+          selfXp={state.selfXp}
+          settlementError={settlementError}
           onBack={() => router.push('/pk')}
         />
       </div>
@@ -149,6 +188,7 @@ export default function PkMatchPage() {
     return (
       <div className="py-10 text-center space-y-3 bloom-in" data-testid="duel-countdown">
         <p className="text-[13px] text-bark/55">即将开始</p>
+        <p className="text-[14px] text-moss">{meta.theme} · {difficultyFromConfig(meta.modeConfig)?.label ?? '原有题组'}</p>
         <div className="brush-text text-[72px] text-hazel tabular-nums leading-none">
           {sec > 0 ? sec : '开始'}
         </div>
@@ -164,30 +204,38 @@ export default function PkMatchPage() {
   }
 
   async function pick(i: number) {
-    if (submittingRef.current || picked !== null) return
+    if (submittingRef.current || picked !== null || state?.answeredUserIds?.includes(meta!.selfId)) return
     submittingRef.current = true
     setPicked(i)
+    setActionError(null)
     try {
-      const res = await fetch(`/api/pk/match/${matchId}/answer`, {
+      const res = await appFetch(`/api/pk/match/${matchId}/answer`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ qIndex: state!.questionIndex, choice: i }),
       })
       if (!res.ok) {
-        // server rejected (e.g. round already advanced); unlock for next question
-        setPicked(null)
+        const data = await res.json().catch(() => ({}))
+        if (data.error !== 'already-answered') { setPicked(null); setActionError('答案未提交，请重试或刷新对局。') }
       }
+    } catch {
+      setPicked(null)
+      setActionError('连接中断，请重新提交答案。')
     } finally {
       submittingRef.current = false
     }
   }
 
   async function quit() {
-    await fetch(`/api/pk/match/${matchId}/quit`, { method: 'POST' })
+    try {
+      const response = await appFetch(`/api/pk/match/${matchId}/quit`, { method: 'POST' })
+      if (!response.ok) throw new Error('quit failed')
+    } catch { setActionError('退出未成功，请重试。') }
   }
 
   return (
     <div className="py-5 space-y-4 bloom-in">
+      <p className="text-center text-[12px] text-moss">{meta.theme} · {difficultyFromConfig(meta.modeConfig)?.label ?? '原有题组'}</p>
       <DuelHud
         selfName="你"
         oppName={oppNick}
@@ -196,14 +244,16 @@ export default function PkMatchPage() {
       />
       <DuelChoice
         signId={q.signId}
+        videoUrl={q.videoUrl}
         choices={q.choices}
         questionIndex={state.questionIndex}
         total={15}
         deadlineMs={state.questionDeadlineMs}
         picked={picked}
-        locked={picked !== null}
+        locked={picked !== null || !!state.answeredUserIds?.includes(meta.selfId)}
         onPick={pick}
       />
+      {actionError && <p role="alert" className="text-center text-[12px] text-ochre">{actionError}</p>}
       <button
         onClick={quit}
         className="block mx-auto text-[12px] text-bark/45 hover:text-ochre underline-offset-2 hover:underline"

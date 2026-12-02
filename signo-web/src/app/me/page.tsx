@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import { withBasePath } from '@/lib/basePath'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { SketchDivider } from '@/components/forest/SketchDivider'
@@ -27,7 +28,7 @@ export default async function MePage() {
   const mascot = TIER_MASCOT[Math.min(Math.max(progress.tier, 1), 7)]
 
   return (
-    <div className="py-6 space-y-5 bloom-in">
+    <div className="page-forest-shell page-forest-me py-6 space-y-5 bloom-in">
       <Card tilt="left" tape density="cozy" className="overflow-visible">
         {/* vine draping from top-right + berry cluster pinned at top-left of card */}
         <Vine className="absolute -top-3 -right-2 w-10 h-28 opacity-85 pointer-events-none z-10" mirror />
@@ -72,6 +73,48 @@ export default async function MePage() {
           <Stat label="通关" value={progress.lessonsClearedTotal.toString()} unit="次" />
         </div>
       </Card>
+
+      <Section title="练习" hint="拾起你错过的">
+        <ul className="space-y-2">
+          <li>
+            <Link href="/dictionary" className="flex items-center justify-between rounded-[14px] px-3 py-3 bg-cream/70 border border-bark/10 text-[13px] text-ink" data-testid="me-dictionary-link">
+              <span>📖 手语词库 · 查词与动作说明</span><span className="text-moss">→</span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/wordbook"
+              className="group flex items-center gap-3 rounded-[14px] px-3 py-2 bg-cream/70 hover:bg-cream hover:-translate-y-[1px] transition-all border border-bark/10"
+              data-testid="me-mistakes-link"
+            >
+              <span className="h-9 w-9 shrink-0 rounded-full bg-ochre/15 flex items-center justify-center text-ochre">
+                📓
+              </span>
+              <div className="flex-1 min-w-0">
+                <div className="text-[13px] text-ink">词语本</div>
+                <div className="text-[10px] text-bark/55">错词与已学词语，都收在这里</div>
+              </div>
+              <span className="text-[12px] text-hazel">→</span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/review"
+              className="group flex items-center gap-3 rounded-[14px] px-3 py-2 bg-cream/70 hover:bg-cream hover:-translate-y-[1px] transition-all border border-bark/10"
+              data-testid="me-review-link"
+            >
+              <span className="h-9 w-9 shrink-0 rounded-full bg-moss/15 flex items-center justify-center text-moss">
+                🌿
+              </span>
+              <div className="flex-1 min-w-0">
+                <div className="text-[13px] text-ink">今日复习</div>
+                <div className="text-[10px] text-bark/55">巩固错词与到期的词语</div>
+              </div>
+              <span className="text-[12px] text-hazel">→</span>
+            </Link>
+          </li>
+        </ul>
+      </Section>
 
       <Section
         title="团队协作"
@@ -153,7 +196,7 @@ export default async function MePage() {
         <Link href={`/profile/${user.friendCode}`}>
           <Button variant="ink" className="w-full">公开主页</Button>
         </Link>
-        <form action="/api/auth/logout" method="post">
+        <form action={withBasePath('/api/auth/logout')} method="post">
           <Button type="submit" variant="ink" className="w-full text-ochre border-ochre/40">
             退出登录
           </Button>

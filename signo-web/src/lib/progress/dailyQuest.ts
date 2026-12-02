@@ -1,5 +1,5 @@
-import { prisma } from '@/lib/db'
 import { ECONOMY } from '@/config/economy'
+import { transaction, type Transaction } from '@/lib/transaction'
 
 export type DailyQuestEvent = 'already-claimed' | 'not-yet' | 'just-crossed'
 
@@ -63,7 +63,8 @@ export async function claimDailyQuestIfEligible(args: {
   previousXp: number
   newXp: number
   alreadyClaimed: boolean
-}): Promise<DailyQuestDelta> {
+}, db?: Transaction): Promise<DailyQuestDelta> {
+  if (!db) return transaction((tx) => claimDailyQuestIfEligible(args, tx))
   const delta = computeDailyQuest({
     previousXp: args.previousXp,
     newXp: args.newXp,
@@ -71,23 +72,25 @@ export async function claimDailyQuestIfEligible(args: {
   })
   if (delta.event !== 'just-crossed') return delta
 
-  await prisma.$transaction([
-    prisma.dailyStat.update({
-      where: { userId_date: { userId: args.userId, date: args.today } },
+  const claimed = await db.dailyStat.updateMany({
+      where: { userId: args.userId, date: args.today, dailyQuestClaimedAt: null, xp: { gte: ECONOMY.DAILY_QUEST_THRESHOLD } },
       data: {
         xp: { increment: delta.bonusXp },
         leaves: { increment: delta.bonusLeaves },
         dailyQuestClaimedAt: new Date(),
       },
-    }),
-    prisma.user.update({
+    })
+  if (!claimed.count) {
+    const current = await db.dailyStat.findUnique({ where: { userId_date: { userId: args.userId, date: args.today } } })
+    return computeDailyQuest({ previousXp: current?.xp ?? 0, newXp: current?.xp ?? 0, alreadyClaimed: !!current?.dailyQuestClaimedAt })
+  }
+  await db.user.update({
       where: { id: args.userId },
       data: {
         totalXp: { increment: delta.bonusXp },
         weeklyXp: { increment: delta.bonusXp },
         leaves: { increment: delta.bonusLeaves },
       },
-    }),
-  ])
+    })
   return delta
 }

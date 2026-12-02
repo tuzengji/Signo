@@ -1,14 +1,12 @@
 import { prisma } from '@/lib/db'
+import { beijingIsoDate } from '@/lib/date'
 import { determineWinner, type MatchCore } from './matchEngine'
+import { transaction } from '@/lib/transaction'
 
 const PK_DAILY_CAP = 3
 const WIN_XP = 20
 const LOSE_XP = 15
 const DRAW_XP = 10
-
-function todayIsoDate(): string {
-  return new Date().toISOString().slice(0, 10)
-}
 
 export type PkXpAward = {
   aXp: number
@@ -21,14 +19,16 @@ export type PkXpAward = {
  *  Idempotency: caller must guarantee endedAt was null before calling
  *  (we transition it inside the same transaction). */
 export async function awardPkXp(core: MatchCore): Promise<PkXpAward> {
+  if (core.phase !== 'finished') throw new Error('PK_NOT_FINISHED')
   const reason = core.endReason ?? 'finished'
   const winnerId = determineWinner(core)
-  const date = todayIsoDate()
+  const date = beijingIsoDate()
 
-  return prisma.$transaction(async (tx) => {
+  return transaction(async (tx) => {
     // Lock the match row by checking endedAt — bail out if already settled.
     const existing = await tx.pkMatch.findUnique({ where: { id: core.matchId } })
     if (!existing) throw new Error(`pk.awardXp: match ${core.matchId} not found`)
+    if (existing.aId !== core.aId || existing.bId !== core.bId) throw new Error('PK_PLAYER_MISMATCH')
     if (existing.endedAt) {
       return {
         aXp: existing.aXpAwarded,
@@ -108,7 +108,7 @@ export async function awardPkXp(core: MatchCore): Promise<PkXpAward> {
 }
 
 export async function getPkDailyCount(userId: string): Promise<number> {
-  const date = todayIsoDate()
+  const date = beijingIsoDate()
   const row = await prisma.pkDailyXp.findUnique({
     where: { userId_date: { userId, date } },
   })

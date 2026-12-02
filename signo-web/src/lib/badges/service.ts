@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db'
 import { BADGES } from './defs'
 import { evaluateBadgeRules, type BadgeContext } from './rules'
+import type { Transaction } from '@/lib/transaction'
 
 export type EarnedBadge = {
   slug: string
@@ -31,16 +32,17 @@ export async function ensureBadgesSeeded() {
 export async function awardBadges(
   userId: string,
   ctx: BadgeContext,
+  db: Transaction = prisma,
 ): Promise<EarnedBadge[]> {
   const candidateSlugs = evaluateBadgeRules(ctx)
   if (candidateSlugs.length === 0) return []
 
-  const candidates = await prisma.badge.findMany({
+  const candidates = await db.badge.findMany({
     where: { slug: { in: candidateSlugs } },
   })
   if (candidates.length === 0) return []
 
-  const existing = await prisma.userBadge.findMany({
+  const existing = await db.userBadge.findMany({
     where: { userId, badgeId: { in: candidates.map((b) => b.id) } },
     select: { badgeId: true },
   })
@@ -49,7 +51,7 @@ export async function awardBadges(
   const toAward = candidates.filter((b) => !have.has(b.id))
   if (toAward.length === 0) return []
 
-  await prisma.userBadge.createMany({
+  await db.userBadge.createMany({
     data: toAward.map((b) => ({ userId, badgeId: b.id })),
   })
 

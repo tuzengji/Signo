@@ -1,12 +1,14 @@
 'use client'
 import { useEffect, useState } from 'react'
-import Image from 'next/image'
+import Image from '@/components/ui/AppImage'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import { SignMediaPair } from '@/components/learn/SignMediaPair'
 
 type Props = {
   signId: number
+  videoUrl?: string
   choices: string[]
   questionIndex: number
   total: number
@@ -17,7 +19,7 @@ type Props = {
 }
 
 export function DuelChoice({
-  signId, choices, questionIndex, total, deadlineMs, picked, locked, onPick,
+  signId, videoUrl, choices, questionIndex, total, deadlineMs, picked, locked, onPick,
 }: Props) {
   return (
     <div className="space-y-4">
@@ -25,7 +27,7 @@ export function DuelChoice({
         第 {questionIndex + 1} / {total} 题
         {deadlineMs !== null && <DeadlineCountdown deadlineMs={deadlineMs} />}
       </div>
-      <div className="relative mx-auto w-full max-w-[340px]">
+      <SignMediaPair videoUrl={videoUrl}><div className="relative mx-auto w-full max-w-[340px]">
         <div className="paper rounded-[8px] p-3">
           <div className="relative w-full aspect-square rounded-[6px] overflow-hidden bg-oat border border-bark/10">
             <Image
@@ -40,7 +42,7 @@ export function DuelChoice({
             />
           </div>
         </div>
-      </div>
+      </div></SignMediaPair>
       <ul className="grid grid-cols-1 gap-2">
         {choices.map((c, i) => (
           <li key={i}>
@@ -73,12 +75,24 @@ export function DuelChoice({
 }
 
 function DeadlineCountdown({ deadlineMs }: { deadlineMs: number }) {
-  const [now, setNow] = useState(Date.now())
+  const [now, setNow] = useState<number | null>(null)
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 100)
-    return () => clearInterval(id)
+    const tick = () => setNow(Date.now())
+    const initial = setTimeout(tick, 0)
+    const id = setInterval(tick, 100)
+    return () => {
+      clearTimeout(initial)
+      clearInterval(id)
+    }
   }, [])
-  const remain = Math.max(0, deadlineMs - now)
+  const remain = now === null ? null : Math.max(0, deadlineMs - now)
+  if (remain === null) {
+    return (
+      <span className="ml-2 text-bark/65" data-testid="duel-deadline">
+        · …
+      </span>
+    )
+  }
   const sec = Math.ceil(remain / 1000)
   return (
     <span className={cn('ml-2', sec <= 1 ? 'text-ochre' : 'text-bark/65')} data-testid="duel-deadline">

@@ -1,47 +1,56 @@
 'use client'
-import { useState } from 'react'
+
+import { appFetch } from '@/lib/basePath'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import { DifficultyPicker } from './DifficultyPicker'
+import { pkDifficulty, type PkDifficulty } from '@/lib/pk/difficulty'
 
 type Friend = { id: string; nickname: string; friendCode: string; tier: number }
 
-const THEMES = ['常用语', '数字', '身体'] as const
+const THEMES = ['综合日常', '常用语', '数字', '身体'] as const
 const MODES = [
-  { key: 'casual', label: '休闲', desc: '不计时 · 答对+1 / 答错-1' },
+  { key: 'casual', label: '慢慢想', desc: '不计时 · 答对+1 / 答错-1' },
   { key: 'timed',  label: '限时', desc: '总时长内尽量答 · +1/-1' },
-  { key: 'hell',   label: '地狱', desc: '每题 5s · 3s 内 +10 / 否则 +5 / 错或超 0' },
+  { key: 'hell',   label: '闪电挑战', desc: '每题 5 秒 · 前 3 秒答对 +10，之后答对 +5 · 答错不扣分' },
 ] as const
 const TIMED_OPTIONS = [30, 60, 90] as const
 
 export function ChallengePanel({ friends }: { friends: Friend[] }) {
   const router = useRouter()
-  const [theme, setTheme] = useState<typeof THEMES[number]>('常用语')
+  const [theme, setTheme] = useState<typeof THEMES[number]>('综合日常')
+  const [difficulty, setDifficulty] = useState<PkDifficulty>('seedling')
   const [mode, setMode] = useState<typeof MODES[number]['key']>('casual')
   const [timedSec, setTimedSec] = useState<typeof TIMED_OPTIONS[number]>(60)
   const [friendCode, setFriendCode] = useState<string>(friends[0]?.friendCode ?? '')
   const [pending, setPending] = useState<{ inviteId: string; expiresAt: string } | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const cancelRef = useRef(false)
+  useEffect(() => () => { cancelRef.current = true }, [])
 
   if (friends.length === 0) {
     return (
       <Card density="cozy" className="text-center text-[13px] text-bark/65">
-        还没有林友 — 先去 <a href="/friends" className="text-moss underline">加林友</a>，回来才能开战。
+        还没有林友 — 先去 <Link href="/friends" className="text-moss underline">加林友</Link>，回来才能开战。
       </Card>
     )
   }
 
   async function send() {
     if (!friendCode || busy) return
+    cancelRef.current = false
     setErr(null); setBusy(true)
     const modeConfig = mode === 'timed' ? { mode, totalSec: timedSec } : { mode }
     try {
-      const res = await fetch('/api/pk/invite', {
+      const res = await appFetch('/api/pk/invite', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ friendCode, theme, mode, modeConfig }),
+        body: JSON.stringify({ friendCode, theme, difficulty, mode, modeConfig }),
       })
       const data = await res.json()
       if (!res.ok) {
@@ -55,16 +64,24 @@ export function ChallengePanel({ friends }: { friends: Friend[] }) {
       // is not shown — we instead poll the invite status.)
       const start = Date.now()
       while (Date.now() - start < 65_000) {
+        if (cancelRef.current) return
         await new Promise((r) => setTimeout(r, 2000))
-        const s = await fetch(`/api/pk/invite/status?inviteId=${data.inviteId}`)
+        if (cancelRef.current) return
+        const s = await appFetch(`/api/pk/invite/status?inviteId=${data.inviteId}`)
         if (s.ok) {
           const sd = await s.json()
           if (sd.status === 'accepted' && sd.matchId) {
             router.push(`/pk/match/${sd.matchId}`)
             return
           }
-          if (sd.status === 'declined' || sd.status === 'timeout') {
-            setErr(sd.status === 'declined' ? '对方拒绝了挑战' : '邀请超时')
+          if (sd.status === 'declined' || sd.status === 'timeout' || sd.status === 'cancelled') {
+            setErr(
+              sd.status === 'declined'
+                ? '对方拒绝了挑战'
+                : sd.status === 'cancelled'
+                  ? '邀请已取消'
+                  : '邀请超时',
+            )
             setPending(null)
             return
           }
@@ -72,17 +89,34 @@ export function ChallengePanel({ friends }: { friends: Friend[] }) {
       }
       setErr('邀请超时')
       setPending(null)
+    } catch {
+      setPending(null)
+      setErr('连接中断，请重新发起挑战。')
     } finally {
       setBusy(false)
     }
+  }
+
+  async function cancelPending() {
+    if (!pending) return
+    cancelRef.current = true
+    const inviteId = pending.inviteId
+    setPending(null)
+    setErr(null)
+    await appFetch('/api/pk/invite/cancel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ inviteId }),
+    }).catch(() => {})
   }
 
   if (pending) {
     return (
       <Card density="cozy" className="text-center space-y-2">
         <p className="brush-text text-[16px] text-ink">等待对方接受...</p>
+        <p className="text-[13px] text-moss">{theme} · {pkDifficulty(difficulty).label} · 15 题</p>
         <p className="text-[12px] text-bark/55">最长 60 秒，超时会自动取消</p>
-        <Button variant="ink" size="md" onClick={() => { setPending(null); setErr(null) }}>
+        <Button variant="ink" size="md" onClick={cancelPending}>
           取消等待
         </Button>
       </Card>
@@ -91,6 +125,7 @@ export function ChallengePanel({ friends }: { friends: Friend[] }) {
 
   return (
     <Card density="cozy" className="space-y-4">
+      <DifficultyPicker value={difficulty} onChange={setDifficulty} />
       <div>
         <Label>主题</Label>
         <div className="flex flex-wrap gap-2 mt-1.5">
@@ -163,6 +198,7 @@ function Chip({
   return (
     <button
       type="button"
+      aria-pressed={active}
       onClick={onClick}
       data-testid={testid}
       className={cn(

@@ -24,6 +24,7 @@ export async function POST(req: Request) {
       theme: parsed.data.theme as PkTheme,
       mode: parsed.data.mode as PkMode,
       modeConfig: parsed.data.modeConfig,
+      difficulty: parsed.data.difficulty,
     })
     if (!result.ok) {
       const status =

@@ -1,12 +1,8 @@
 import { NextResponse } from 'next/server'
 import { ClearReviewInput } from '@/lib/curriculum/learn.schema'
-import {
-  getQuestionsMapByIds,
-} from '@/lib/curriculum/service'
-import { onReviewClear } from '@/lib/progress/service'
+import { completeReview } from '@/lib/vocabulary/review'
 import { getSessionUser } from '@/lib/auth/session'
 import { logger } from '@/lib/logger'
-import type { GradedAnswer } from '@/lib/progress/types'
 
 export async function POST(req: Request) {
   const user = await getSessionUser()
@@ -16,20 +12,12 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: 'bad input' }, { status: 400 })
 
   try {
-    const { answers } = parsed.data
-    const ids = answers.map((a) => a.questionId)
-    const correctMap = await getQuestionsMapByIds(ids)
-
-    const graded: GradedAnswer[] = answers.map((a) => ({
-      questionId: a.questionId,
-      choice: a.choice,
-      msSpent: a.msSpent,
-      isCorrect: correctMap.get(a.questionId) === a.choice,
-    }))
-
-    const result = await onReviewClear({ userId: user.id, graded })
+    const result = await completeReview(user.id, parsed.data.sessionId, parsed.data.answers)
     return NextResponse.json(result)
   } catch (err) {
+    if (err instanceof Error && ['REVIEW_SESSION_INVALID', 'REVIEW_PROCESSING', 'INCOMPLETE', 'DUPLICATE_QUESTION', 'BAD_QUESTIONS', 'NOT_ALL_CORRECT'].includes(err.message)) {
+      return NextResponse.json({ error: err.message }, { status: err.message === 'REVIEW_SESSION_INVALID' ? 403 : 409 })
+    }
     logger.error({ err }, 'clear-review: service failed')
     return NextResponse.json({ error: 'server error' }, { status: 500 })
   }

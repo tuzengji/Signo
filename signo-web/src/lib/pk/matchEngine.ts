@@ -26,6 +26,7 @@ export type MatchCore = {
   answeredThisRound: Set<string>
   endReason?: 'finished' | 'quit-a' | 'quit-b' | 'timeout'
   startedAt: number // ms epoch when match was created (countdown started)
+  playStartedAt?: number
 }
 
 export function createMatchCore(args: {
@@ -104,12 +105,15 @@ function recordTimeoutForUnanswered(state: MatchCore, now: number): MatchCore {
 
 export function applyAction(state: MatchCore, action: Action): ApplyResult {
   if (state.phase === 'finished') return { ok: false, error: 'phase-mismatch' }
+  if ((action.type === 'answer' || action.type === 'quit') && action.userId !== state.aId && action.userId !== state.bId) {
+    return { ok: false, error: 'unknown-user' }
+  }
 
   if (action.type === 'countdown-end') {
     if (state.phase !== 'countdown') return { ok: false, error: 'phase-mismatch' }
     return {
       ok: true,
-      state: { ...state, phase: 'in-progress', questionStartedAt: action.now },
+      state: { ...state, phase: 'in-progress', questionStartedAt: action.now, playStartedAt: action.now },
       advanced: true,
       ended: false,
     }
@@ -127,7 +131,19 @@ export function applyAction(state: MatchCore, action: Action): ApplyResult {
 
   if (state.phase !== 'in-progress') return { ok: false, error: 'phase-mismatch' }
 
+  // Enforce server deadlines even if a busy event loop has delayed its timers.
+  if (action.type === 'answer') {
+    if (state.mode === 'timed' && action.now >= (state.playStartedAt ?? state.startedAt + COUNTDOWN_MS) + (state.modeConfig.totalSec ?? 60) * 1000) {
+      return applyAction(state, { type: 'global-timeout', now: action.now })
+    }
+    const deadline = perQuestionDeadlineMs(state.mode)
+    if (deadline !== null && action.now >= state.questionStartedAt + deadline) {
+      return applyAction(state, { type: 'round-timeout', now: action.now })
+    }
+  }
+
   if (action.type === 'global-timeout') {
+    if (state.mode !== 'timed') return { ok: false, error: 'phase-mismatch' }
     let next = recordTimeoutForUnanswered(state, action.now)
     next = { ...next, phase: 'finished', endReason: 'timeout' }
     return { ok: true, state: next, advanced: false, ended: true }

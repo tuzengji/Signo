@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db'
+import type { Transaction } from '@/lib/transaction'
 
 export type StreakDelta = {
   currentStreak: number
@@ -43,8 +44,8 @@ function yesterdayOf(today: string): string {
   return d.toISOString().slice(0, 10)
 }
 
-export async function bumpStreakOnClear(userId: string, today: string): Promise<StreakDelta> {
-  const u = await prisma.user.findUnique({
+export async function bumpStreakOnClear(userId: string, today: string, db: Transaction = prisma): Promise<StreakDelta> {
+  const u = await db.user.findUnique({
     where: { id: userId },
     select: { currentStreak: true, bestStreak: true, lastClearDate: true },
   })
@@ -55,7 +56,7 @@ export async function bumpStreakOnClear(userId: string, today: string): Promise<
     currentStreak: u.currentStreak,
     bestStreak: u.bestStreak,
   })
-  await prisma.user.update({
+  await db.user.update({
     where: { id: userId },
     data: {
       currentStreak: delta.currentStreak,

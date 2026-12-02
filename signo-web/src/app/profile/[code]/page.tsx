@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import Link from 'next/link'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { SketchDivider } from '@/components/forest/SketchDivider'
@@ -54,9 +55,9 @@ export default async function ProfilePage({ params }: { params: Promise<{ code: 
 
       <div className="flex gap-2 pt-2">
         {isSelf ? (
-          <a href="/friends" className="flex-1">
+          <Link href="/friends" className="flex-1">
             <Button className="w-full">管理林友</Button>
-          </a>
+          </Link>
         ) : isFriend ? (
           <div className="flex-1">
             <Button variant="ink" className="w-full" disabled>
@@ -68,13 +69,13 @@ export default async function ProfilePage({ params }: { params: Promise<{ code: 
             <AddProfileButton friendCode={profile.friendCode} />
           </div>
         ) : (
-          <a href="/login" className="flex-1">
+          <Link href="/login" className="flex-1">
             <Button className="w-full">登录后加为林友</Button>
-          </a>
+          </Link>
         )}
-        <a href="/">
+        <Link href="/">
           <Button variant="ink">回森林</Button>
-        </a>
+        </Link>
       </div>
     </div>
   )

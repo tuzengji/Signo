@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db'
+import { getWeeklyXpByUser } from '@/lib/progress/weekly'
 
 export type FriendSummary = {
   id: string
@@ -36,7 +37,7 @@ export async function addFriendByCode(
   userId: string,
   targetCode: string,
 ): Promise<AddFriendResult> {
-  const target = await prisma.user.findUnique({ where: { friendCode: targetCode.toUpperCase() } })
+  const target = await prisma.user.findUnique({ where: { friendCode: targetCode.trim().toUpperCase() } })
   if (!target) return { ok: false, code: 'NOT_FOUND' }
   if (target.id === userId) return { ok: false, code: 'SELF' }
 
@@ -78,7 +79,8 @@ export async function listFriends(userId: string): Promise<FriendSummary[]> {
       totalXp: true, weeklyXp: true, currentStreak: true,
     },
   })
-  return users.map((u) => ({ ...u }))
+  const weekly = await getWeeklyXpByUser(ids)
+  return users.map((u) => ({ ...u, weeklyXp: weekly.get(u.id) ?? 0 }))
 }
 
 export async function isFriend(userId: string, otherId: string): Promise<boolean> {

@@ -5,7 +5,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'ink'
 type Size = 'md' | 'lg' | 'sm'
 
 const base =
-  'relative inline-flex items-center justify-center gap-2 rounded-btn transition-all duration-200 ' +
+  'forest-button relative inline-flex items-center justify-center gap-2 rounded-btn overflow-hidden transition-all duration-200 ' +
   'font-[family-name:var(--font-book)] tracking-[0.02em] select-none ' +
   'disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 ' +
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-hazel/40 focus-visible:ring-offset-2 focus-visible:ring-offset-oat'

@@ -1,4 +1,6 @@
 'use client'
+
+import { appFetch } from '@/lib/basePath'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -19,7 +21,7 @@ export function InviteForm({ teamId }: { teamId: string }) {
     setOk(null)
     setBusy(true)
     try {
-      const res = await fetch(`/api/teams/${teamId}/invite`, {
+      const res = await appFetch(`/api/teams/${teamId}/invite`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ friendCode: code.trim().toUpperCase() }),
@@ -32,6 +34,8 @@ export function InviteForm({ teamId }: { teamId: string }) {
       setOk(`已向 ${j.invite.inviteeNickname} 发送邀请`)
       setCode('')
       router.refresh()
+    } catch {
+      setErr('邀请失败，请检查网络后重试')
     } finally {
       setBusy(false)
     }

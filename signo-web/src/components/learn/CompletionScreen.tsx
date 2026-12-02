@@ -51,7 +51,7 @@ export function CompletionScreen({
           <Firefly className="absolute -top-2 -left-4" intensity={1} />
           <Firefly className="absolute -top-1 -right-5" intensity={0.8} period={2.8} />
           <Firefly className="absolute top-8 left-12" intensity={0.6} period={4} />
-          <Mascot name={mascot} className="h-28 w-28 mx-auto text-bark" />
+          <Mascot name={mascot} className="h-28 w-28 mx-auto text-bark animal-bob" />
         </div>
         <h1 className="brush-text text-[28px] mt-2">
           {perfect ? perfectTitle : passingTitle}

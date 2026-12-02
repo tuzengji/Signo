@@ -1,4 +1,6 @@
 'use client'
+
+import { appFetch } from '@/lib/basePath'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -12,14 +14,22 @@ type Props = {
 export function LeaveTeamButton({ teamId, isOwner }: Props) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
 
   async function leave() {
+    setErr(null)
     setBusy(true)
     try {
-      await fetch(`/api/teams/${teamId}/leave`, { method: 'POST' })
+      const response = await appFetch(`/api/teams/${teamId}/leave`, { method: 'POST' })
+      if (!response.ok) {
+        setErr('退出失败，请稍后重试')
+        return
+      }
       router.push('/teams')
       router.refresh()
+    } catch {
+      setErr('退出失败，请检查网络后重试')
     } finally {
       setBusy(false)
     }
@@ -39,6 +49,7 @@ export function LeaveTeamButton({ teamId, isOwner }: Props) {
   }
   return (
     <div className="space-y-2">
+      {err && <p role="alert" className="text-[12px] text-ochre">{err}</p>}
       <p className="text-[12px] text-bark/70 text-center">
         {isOwner
           ? '你是队长，退出后将把队伍转给最早加入的成员。确定继续？'

@@ -20,45 +20,48 @@ export function DailyQuestBanner({
 
   if (alreadyClaimed) {
     return (
-      <div className="rounded-[16px] border border-moss/40 bg-moss/10 px-4 py-3 flex items-center gap-3">
-        <div className="h-9 w-9 rounded-full bg-moss text-cream flex items-center justify-center shrink-0">
+      <div className="paper rounded-[18px] border border-moss/35 bg-moss/10 px-4 py-3 flex items-center gap-3 overflow-hidden">
+        <div className="absolute -right-8 -top-7 h-24 w-24 rounded-full border border-moss/15" aria-hidden />
+        <div className="relative z-10 h-10 w-10 rounded-full bg-moss text-cream flex items-center justify-center shrink-0 shadow-[0_8px_16px_-10px_rgba(95,125,79,0.65)]">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 12 L 10 17 L 19 7" />
           </svg>
         </div>
-        <div className="flex-1 min-w-0">
-          <div className="text-[13px] text-moss font-medium">今日任务已完成</div>
-          <div className="text-[11px] text-bark/55 mt-0.5">继续练习更多 XP 不再额外发放，明天见。</div>
+        <div className="relative z-10 flex-1 min-w-0">
+          <div className="text-[14px] text-moss font-semibold">今日任务已完成</div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="rounded-[16px] border border-bark/15 bg-cream/80 px-4 py-3">
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-1.5 text-[13px] text-ink font-medium">
-          <LeafCoin iconOnly size={16} />
-          <span>今日任务</span>
-          <span className="text-[11px] text-bark/55 font-normal ml-1">
+    <div className="paper rounded-[18px] border border-bark/15 bg-cream/85 px-4 py-3 overflow-hidden">
+      <LeafCoin iconOnly size={46} className="absolute -right-2 -top-3 opacity-15 rotate-12" />
+      <div className="relative z-10 flex items-start justify-between gap-3 mb-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 text-[14px] text-ink font-semibold">
+            <LeafCoin iconOnly size={16} />
+            <span>今日任务</span>
+          </div>
+          <div className="mt-1 text-[12px] text-bark/60 leading-snug">
             达到 {threshold} XP → +{bonusXp} XP · +{bonusLeaves} 落叶
-          </span>
+          </div>
         </div>
-        <span className="tabular-nums text-[12px] text-bark/60">
+        <span className="shrink-0 tabular-nums text-[13px] font-medium text-bark/70">
           {todayXp} / {threshold}
         </span>
       </div>
-      <div className="relative h-2 rounded-full bg-bark/10 overflow-hidden">
+      <div className="relative z-10 h-2 rounded-full bg-bark/10 overflow-hidden">
         <div
           className={cn(
-            'absolute left-0 top-0 bottom-0 rounded-full transition-all duration-500',
+            'quest-progress-fill absolute left-0 top-0 bottom-0 rounded-full transition-all duration-700',
             todayXp >= threshold ? 'bg-moss' : 'bg-hazel',
           )}
           style={{ width: `${pct}%` }}
         />
       </div>
       {todayXp >= threshold && (
-        <p className="mt-2 text-[11px] text-moss font-medium">
+        <p className="relative z-10 mt-2 text-[12px] text-moss font-semibold">
           已经到线，下次通关自动领取奖励。
         </p>
       )}

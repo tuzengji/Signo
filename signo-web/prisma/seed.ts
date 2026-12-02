@@ -3,6 +3,7 @@ import { PrismaClient } from '../src/generated/prisma/client'
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
 import { CHAPTERS } from './seed-data'
 import { getMeanings, getSign, getImageAbsolutePath } from '../src/lib/signDb/service'
+import { installThemedChapters } from '../src/lib/curriculum/installThemedChapters'
 
 const adapter = new PrismaBetterSqlite3({
   url: process.env.DATABASE_URL ?? 'file:./dev.db',
@@ -50,6 +51,7 @@ function shuffle<T>(arr: T[], rand: () => number): T[] {
 }
 
 async function resetCurriculum() {
+  await db.unitFinalExamPass.deleteMany()
   await db.attempt.deleteMany()
   await db.lessonClear.deleteMany()
   await db.question.deleteMany()
@@ -142,6 +144,7 @@ async function main() {
   await resetCurriculum()
   await seedBadges()
   await seedChapters()
+  await installThemedChapters(db)
   const [u, l, q, m, b] = await Promise.all([
     db.unit.count(), db.lesson.count(), db.question.count(), db.media.count(), db.badge.count(),
   ])

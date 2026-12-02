@@ -1,5 +1,22 @@
 import { prisma } from '@/lib/db'
-import type { LearnQuestion, LessonTreeItem, MistakeItem } from './types'
+import type { LearnQuestion, LessonTreeItem, MistakeItem, QuestionType, SentenceFeedback } from './types'
+import { getDictionaryIllustrations, type DictionaryIllustration } from '@/lib/signDb/library'
+import { getSignImageVideoUrl } from '@/lib/signDb/video'
+import { EXAM_QUESTION_COUNT } from '@/config/exam'
+import type { ExamAnswer } from './exam.schema'
+import { mainChapterLessonId, mainChapterSentenceId, sentenceChapters } from '@/lib/sentences/chapters'
+import { buildSentenceLesson } from '@/lib/sentences/library'
+
+const themedUnitIds = sentenceChapters.map((chapter) => chapter.mainUnitId)
+const sentenceQuestions = new Map(sentenceChapters.flatMap((chapter) => chapter.units.flatMap((unit) =>
+  unit.questions.map((question) => [
+    mainChapterSentenceId(mainChapterLessonId(chapter, unit.id), question.file), { unit, question },
+  ] as const),
+)))
+
+export async function getExamUnit(unitId: string) {
+  return prisma.unit.findUnique({ where: { id: unitId }, select: { id: true, title: true } })
+}
 
 export async function getLessonTree(): Promise<LessonTreeItem[]> {
   const units = await prisma.unit.findMany({
@@ -24,6 +41,7 @@ export async function getLessonTree(): Promise<LessonTreeItem[]> {
       id: l.id,
       order: l.order,
       title: l.title,
+      kind: l.kind,
       questionCount: l._count.questions,
     })),
   }))
@@ -41,22 +59,156 @@ export async function getQuestionsForLesson(
   return qs.map(toLearnQuestion)
 }
 
+/** Previously completed vocabulary chapters keep their unlocks when new scenes are appended. */
+export async function getCompletedUnitIds(userId: string): Promise<string[]> {
+  const [units, clears, passes] = await Promise.all([
+    prisma.unit.findMany({ select: { id: true, lessons: { where: { kind: { in: ['vocabulary', 'themed'] } }, select: { id: true } } } }),
+    prisma.lessonClear.findMany({ where: { userId }, select: { lessonId: true } }),
+    prisma.unitFinalExamPass.findMany({ where: { userId }, select: { unitId: true } }),
+  ])
+  const completed = new Set(clears.map((clear) => clear.lessonId))
+  return [...new Set([...passes.map((pass) => pass.unitId), ...units.filter((unit) => unit.lessons.length > 0 && unit.lessons.every((lesson) => completed.has(lesson.id))).map((unit) => unit.id)])]
+}
+
+export async function isLessonUnlockedForUser(
+  userId: string,
+  lessonId: string,
+): Promise<boolean> {
+  const target = await prisma.lesson.findUnique({
+    where: { id: lessonId },
+    select: {
+      id: true,
+      order: true,
+      unitId: true,
+      unit: { select: { order: true } },
+    },
+  })
+  if (!target) return false
+
+  const passedUnits = await getCompletedUnitIds(userId)
+  if (passedUnits.includes(target.unitId)) return true
+  if (await prisma.lessonClear.findFirst({ where: { userId, lessonId }, select: { id: true } })) return true
+
+  const themed = themedUnitIds.includes(target.unitId)
+  const previousLessons = await prisma.lesson.findMany({
+    where: themed
+      ? { unitId: target.unitId, order: { lt: target.order } }
+      : {
+        unitId: { notIn: [...passedUnits, ...themedUnitIds] },
+        OR: [
+          { unit: { order: { lt: target.unit.order } } },
+          { unit: { order: target.unit.order }, order: { lt: target.order } },
+        ],
+      },
+    select: { id: true },
+  })
+
+  if (previousLessons.length === 0) return true
+
+  const previousIds = previousLessons.map((l) => l.id)
+  const cleared = await prisma.lessonClear.findMany({
+    where: { userId, lessonId: { in: previousIds } },
+    select: { lessonId: true },
+  })
+
+  return new Set(cleared.map((c) => c.lessonId)).size === previousIds.length
+}
+
+export async function isQuestionUnlockedForUser(
+  userId: string,
+  questionId: string,
+): Promise<boolean> {
+  const q = await prisma.question.findUnique({
+    where: { id: questionId },
+    select: { lessonId: true },
+  })
+  if (!q) return false
+  return isLessonUnlockedForUser(userId, q.lessonId)
+}
+
 function toLearnQuestion(q: {
   id: string
   order: number
   type: string
   promptText: string | null
+  contextText?: string | null
   promptMedia: { path: string } | null
   choicesJson: string
 }): LearnQuestion {
+  const type = questionType(q.type)
+  const promptMediaPath = q.promptMedia?.path ?? null
+  const promptVideoUrl = type === 'sentence-meaning' ? promptMediaPath ?? undefined
+    : type === 'sign2word' ? getSignImageVideoUrl(promptMediaPath) : undefined
   return {
     id: q.id,
     order: q.order,
-    type: (q.type === 'word2sign' ? 'word2sign' : 'sign2word') as LearnQuestion['type'],
+    type,
     promptText: q.promptText,
-    promptMediaPath: q.promptMedia?.path ?? null,
+    contextText: q.contextText ?? null,
+    promptMediaPath: type === 'sentence-meaning' ? null : promptMediaPath,
+    ...(promptVideoUrl ? { promptVideoUrl } : {}),
     choices: safeParseChoices(q.choicesJson),
   }
+}
+
+function questionType(type: string): QuestionType {
+  return type === 'word2sign' || type === 'sentence-meaning' ? type : 'sign2word'
+}
+
+export async function getQuestionsByIds(ids: string[]): Promise<LearnQuestion[]> {
+  const rows = await prisma.question.findMany({ where: { id: { in: ids } }, include: { promptMedia: true } })
+  const byId = new Map(rows.map((row) => [row.id, row]))
+  return ids.flatMap((id) => byId.has(id) ? [toLearnQuestion(byId.get(id)!)] : [])
+}
+
+/** Random-shuffle helper; uses Math.random by default but accepts a stub for tests. */
+function shuffleSlice<T>(arr: T[], n: number, rand: () => number): T[] {
+  const copy = arr.slice()
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+  }
+  return copy.slice(0, n)
+}
+
+/** Pull `size` random questions across every lesson in a unit (期末考试题库)。
+ *  Returns LearnQuestion-shaped DTOs without answerIndex; grade via /api/learn/grade-question. */
+export async function getExamPoolForUnit(
+  unitId: string,
+  size = EXAM_QUESTION_COUNT,
+  rand: () => number = Math.random,
+): Promise<LearnQuestion[]> {
+  const qs = await prisma.question.findMany({
+    where: { lesson: { unitId } },
+    include: { promptMedia: true },
+  })
+  if (qs.length < size) return []
+  if (themedUnitIds.includes(unitId)) {
+    const sentencePool = qs.filter((q) => q.type === 'sentence-meaning')
+    const sentences = shuffleSlice(sentencePool, Math.min(sentencePool.length, size), rand)
+    const words = shuffleSlice(qs.filter((q) => q.type !== 'sentence-meaning'), size - sentences.length, rand)
+    return [...words, ...sentences].map(toLearnQuestion)
+  }
+  return shuffleSlice(qs, size, rand).map(toLearnQuestion)
+}
+
+/** Verify a full, distinct set of answers from this unit before awarding a pass. */
+export async function validateExamAnswers(
+  unitId: string,
+  answers: ExamAnswer[],
+): Promise<'BAD_QUESTIONS' | 'NOT_ALL_CORRECT' | null> {
+  const ids = answers.map((answer) => answer.questionId)
+  if (answers.length !== EXAM_QUESTION_COUNT || new Set(ids).size !== EXAM_QUESTION_COUNT) {
+    return 'BAD_QUESTIONS'
+  }
+  const rows = await prisma.question.findMany({
+    where: { id: { in: ids }, lesson: { unitId } },
+    select: { id: true, answerIndex: true },
+  })
+  if (rows.length !== EXAM_QUESTION_COUNT) return 'BAD_QUESTIONS'
+  const key = new Map(rows.map((row) => [row.id, row.answerIndex]))
+  return answers.some((answer) => key.get(answer.questionId) !== answer.choice)
+    ? 'NOT_ALL_CORRECT' : null
 }
 
 export async function gradeAnswer(
@@ -68,21 +220,33 @@ export async function gradeAnswer(
   return { correct: q.answerIndex === choiceIndex }
 }
 
-/** 前端逐题反馈用：返回是否正确 + 正解索引 + 打法解释。
- *  不落 Attempt 行 —— Attempt 只在 onLessonClear / onReviewClear 写入。 */
+/** Pure grading lookup for feedback; attempts.gradeAndRecord records observed answers.
+ * Completion rewards never manufacture learning history. */
 export async function gradeQuestionDetailed(
   questionId: string,
   choiceIndex: number,
-): Promise<{ isCorrect: boolean; correctIndex: number; explanation: string | null } | null> {
+): Promise<{ isCorrect: boolean; correctIndex: number; explanation: string | null; illustrations: DictionaryIllustration[]; answerVideoUrl?: string; sentence?: SentenceFeedback } | null> {
   const q = await prisma.question.findUnique({
     where: { id: questionId },
-    select: { answerIndex: true, explanation: true },
+    select: { answerIndex: true, explanation: true, type: true, choicesJson: true, promptMedia: { select: { path: true } } },
   })
   if (!q) return null
+  const imagePath = q.type === 'word2sign' ? safeParseChoices(q.choicesJson)[q.answerIndex] : q.promptMedia?.path
+  const signId = imagePath?.match(/^\/api\/signs\/image\/(\d+)$/)?.[1]
+  const answerVideoUrl = q.type === 'word2sign' ? getSignImageVideoUrl(imagePath) : undefined
+  const scene = q.type === 'sentence-meaning' ? sentenceQuestions.get(questionId) : undefined
+  const sentence = scene ? {
+    translation: scene.question.translation,
+    words: scene.question.words,
+    dictionary: buildSentenceLesson({ ...scene.unit, preparation: [], questions: [scene.question] }, 'sentence').words,
+  } : undefined
   return {
     isCorrect: q.answerIndex === choiceIndex,
     correctIndex: q.answerIndex,
     explanation: q.explanation,
+    illustrations: signId ? getDictionaryIllustrations(Number(signId)) : [],
+    ...(answerVideoUrl ? { answerVideoUrl } : {}),
+    ...(sentence ? { sentence } : {}),
   }
 }
 
@@ -122,8 +286,8 @@ export async function getRecentMistakes(
       lessonId: q.lessonId,
       lessonTitle: q.lesson.title,
       promptText: q.promptText,
-      promptMediaPath: q.promptMedia?.path ?? null,
-      type: (q.type === 'word2sign' ? 'word2sign' : 'sign2word') as MistakeItem['type'],
+      promptMediaPath: q.type === 'sentence-meaning' ? null : q.promptMedia?.path ?? null,
+      type: questionType(q.type),
       timesWrong: 1,
       lastWrongAt: w.answeredAt,
     })

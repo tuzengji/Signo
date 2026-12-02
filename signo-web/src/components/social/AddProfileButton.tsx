@@ -1,4 +1,6 @@
 'use client'
+
+import { appFetch } from '@/lib/basePath'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -13,7 +15,7 @@ export function AddProfileButton({ friendCode }: { friendCode: string }) {
     setBusy(true)
     setErr(null)
     try {
-      const res = await fetch('/api/friends/add', {
+      const res = await appFetch('/api/friends/add', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: friendCode }),

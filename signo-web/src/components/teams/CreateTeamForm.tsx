@@ -1,4 +1,6 @@
 'use client'
+
+import { appFetch } from '@/lib/basePath'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -17,7 +19,7 @@ export function CreateTeamForm() {
     setErr(null)
     setBusy(true)
     try {
-      const res = await fetch('/api/teams/create', {
+      const res = await appFetch('/api/teams/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: name.trim() }),
@@ -29,6 +31,8 @@ export function CreateTeamForm() {
       }
       router.push(`/teams/${j.team.id}`)
       router.refresh()
+    } catch {
+      setErr('创建失败，请检查网络后重试')
     } finally {
       setBusy(false)
     }

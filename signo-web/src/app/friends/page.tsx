@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import Link from 'next/link'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { SketchDivider } from '@/components/forest/SketchDivider'
@@ -52,7 +53,7 @@ export default async function FriendsPage() {
               const mascot = TIER_MASCOT[Math.min(Math.max(f.tier, 1), 7)]
               return (
                 <li key={f.id}>
-                  <a
+                  <Link
                     href={`/profile/${f.friendCode}`}
                     className="group flex items-center gap-3 rounded-[14px] px-3 py-2.5 bg-cream/70 hover:bg-cream hover:-translate-y-[1px] transition-all border border-bark/10 shadow-[0_2px_0_rgba(74,58,44,0.06)]"
                   >
@@ -66,7 +67,7 @@ export default async function FriendsPage() {
                     <div className="text-[14px] text-hazel group-hover:translate-x-0.5 transition-transform">
                       去 →
                     </div>
-                  </a>
+                  </Link>
                 </li>
               )
             })}
@@ -75,7 +76,7 @@ export default async function FriendsPage() {
       </div>
 
       <div className="pt-4">
-        <a href="/"><Button variant="ink" className="w-full">回到森林</Button></a>
+        <Link href="/"><Button variant="ink" className="w-full">回到森林</Button></Link>
       </div>
     </div>
   )

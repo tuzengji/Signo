@@ -1,5 +1,5 @@
-import { prisma } from '@/lib/db'
 import type { TeamBonusGrant } from './types'
+import { transaction, type Transaction } from '@/lib/transaction'
 
 /**
  * 团队加成基点（basis points，1 bps = 0.01%）。
@@ -31,8 +31,10 @@ export function computeBonusXp(dayXp: number, bps: number): number {
 export async function settleTeamBonusesForUser(
   userId: string,
   today: string,
+  db?: Transaction,
 ): Promise<TeamBonusGrant[]> {
-  const memberships = await prisma.teamMember.findMany({
+  if (!db) return transaction((tx) => settleTeamBonusesForUser(userId, today, tx))
+  const memberships = await db.teamMember.findMany({
     where: { userId },
     include: {
       team: {
@@ -53,7 +55,7 @@ export async function settleTeamBonusesForUser(
     if (bps == null) continue
 
     const memberIds = members.map((x) => x.userId)
-    const stats = await prisma.dailyStat.findMany({
+    const stats = await db.dailyStat.findMany({
       where: { userId: { in: memberIds }, date: today },
     })
     const statMap = new Map(stats.map((s) => [s.userId, s]))
@@ -62,27 +64,26 @@ export async function settleTeamBonusesForUser(
 
     // 占坑：TeamBonusEvent @@unique([teamId, date]) 拦截并发重复结算
     try {
-      await prisma.teamBonusEvent.create({
+      await db.teamBonusEvent.create({
         data: { teamId: m.teamId, date: today, pctBps: bps, memberCount: size },
       })
-    } catch {
-      continue
+    } catch (error) {
+      if (error && typeof error === 'object' && 'code' in error && error.code === 'P2002') continue
+      throw error
     }
 
     for (const mem of members) {
       const dayXp = statMap.get(mem.userId)?.xp ?? 0
       const bonusXp = computeBonusXp(dayXp, bps)
       if (bonusXp <= 0) continue
-      await prisma.$transaction([
-        prisma.dailyStat.update({
+      await db.dailyStat.update({
           where: { userId_date: { userId: mem.userId, date: today } },
           data: { xp: { increment: bonusXp } },
-        }),
-        prisma.user.update({
+        })
+      await db.user.update({
           where: { id: mem.userId },
           data: { totalXp: { increment: bonusXp }, weeklyXp: { increment: bonusXp } },
-        }),
-      ])
+        })
       if (mem.userId === userId) {
         grants.push({
           teamId: m.teamId,

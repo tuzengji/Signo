@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getSessionUser } from '@/lib/auth/session'
-import { prisma } from '@/lib/db'
+import { getMatchForPlayer } from '@/lib/pk/service'
 import { logger } from '@/lib/logger'
 import { AnswerInput } from '@/lib/pk/pk.schema'
 import { submitAnswer } from '@/lib/pk/matchStore'
@@ -18,11 +18,8 @@ export async function POST(
     return NextResponse.json({ error: 'bad input' }, { status: 400 })
   }
 
-  const dbMatch = await prisma.pkMatch.findUnique({ where: { id: matchId } })
-  if (!dbMatch) return NextResponse.json({ error: 'not found' }, { status: 404 })
-  if (dbMatch.aId !== user.id && dbMatch.bId !== user.id) {
-    return NextResponse.json({ error: 'forbidden' }, { status: 403 })
-  }
+  const access = await getMatchForPlayer(user.id, matchId)
+  if (!access.ok) return NextResponse.json({ error: access.code }, { status: access.code === 'NOT_FOUND' ? 404 : 403 })
 
   try {
     const result = submitAnswer(matchId, user.id, parsed.data.qIndex, parsed.data.choice)

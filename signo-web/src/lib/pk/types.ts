@@ -1,7 +1,7 @@
 /** PK domain shared types. Pure TS — no React, no Prisma here. */
 
-export type PkTheme = '常用语' | '数字' | '身体'
-export const PK_THEMES: PkTheme[] = ['常用语', '数字', '身体']
+export type PkTheme = '综合日常' | '常用语' | '数字' | '身体'
+export const PK_THEMES: PkTheme[] = ['综合日常', '常用语', '数字', '身体']
 
 export type PkMode = 'casual' | 'timed' | 'hell'
 export const PK_MODES: PkMode[] = ['casual', 'timed', 'hell']
@@ -25,6 +25,7 @@ export type PkQuestionInternal = {
 export type PkQuestionPublic = {
   signId: number
   choices: string[]
+  videoUrl?: string
 }
 
 export type MatchPhase = 'countdown' | 'in-progress' | 'finished'

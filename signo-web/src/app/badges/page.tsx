@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import Link from 'next/link'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { SketchDivider } from '@/components/forest/SketchDivider'
@@ -60,7 +61,7 @@ export default async function BadgesPage() {
       </ul>
 
       <div className="pt-4">
-        <a href="/"><Button variant="ink" className="w-full">回到森林</Button></a>
+        <Link href="/"><Button variant="ink" className="w-full">回到森林</Button></Link>
       </div>
     </div>
   )

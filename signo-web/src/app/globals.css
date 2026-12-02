@@ -58,12 +58,17 @@ body {
   background-size: cover, cover, cover, 220px 220px;
 }
 
+::selection {
+  background: color-mix(in oklab, var(--color-firefly) 45%, white);
+  color: var(--color-ink);
+}
+
 /* ——— 标题专用类：一律 HarmonyOS Bold + 稍紧字距 ——— */
 .brush-text {
   font-family: var(--font-harmony);
   font-weight: 700;
   color: var(--color-ink);
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 
 /* ——— 手账元件：纸张 / 胶带 / 墨迹下划线 ——— */
@@ -72,6 +77,7 @@ body {
   border: 1px solid color-mix(in oklab, var(--color-bark) 10%, transparent);
   box-shadow: var(--shadow-paper);
   position: relative;
+  isolation: isolate;
 }
 .paper::before {
   content: "";
@@ -80,6 +86,20 @@ body {
   border-radius: inherit;
   mix-blend-mode: multiply;
   opacity: 0.55;
+  z-index: 0;
+}
+
+.paper::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,0.32), transparent 34%),
+    linear-gradient(315deg, rgba(95,125,79,0.08), transparent 38%);
+  opacity: 0.75;
+  z-index: 0;
 }
 
 .tape {
@@ -135,9 +155,952 @@ body {
   50%  { transform: translateX(3%);  opacity: 0.55; }
   100% { transform: translateX(-3%); opacity: 0.35; }
 }
+@keyframes canopy-sway {
+  0%, 100% { transform: translate3d(0, 0, 0) skewX(0deg); }
+  50%      { transform: translate3d(-10px, -2px, 0) skewX(-1deg); }
+}
+@keyframes leaf-drift-down {
+  0%   { transform: translate3d(0, -90px, 0) rotate(-8deg); opacity: 0; }
+  9%   { opacity: 0.55; }
+  50%  { transform: translate3d(28px, 48vh, 0) rotate(76deg); opacity: 0.45; }
+  91%  { opacity: 0.2; }
+  100% { transform: translate3d(-16px, 108vh, 0) rotate(138deg); opacity: 0; }
+}
+@keyframes path-dash {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -40; }
+}
+@keyframes path-glow {
+  0%, 100% { opacity: 0.18; }
+  50%      { opacity: 0.55; }
+}
+@keyframes node-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.88); filter: blur(3px); }
+  to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes node-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-3px) scale(1.025); }
+}
+@keyframes current-ring {
+  0%   { transform: scale(0.92); opacity: 0.5; }
+  70%  { transform: scale(1.38); opacity: 0; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+@keyframes animal-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-3px) rotate(-1deg); }
+}
+@keyframes progress-glow {
+  0%   { transform: translateX(-80%); opacity: 0; }
+  30%  { opacity: 0.7; }
+  100% { transform: translateX(120%); opacity: 0; }
+}
+@keyframes nav-bloom {
+  from { transform: translateY(12px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
 
 .bloom-in { animation: bloom-in 700ms cubic-bezier(.2,.7,.1,1) both; }
 .leaf-breathe { animation: leaf-float 5s ease-in-out infinite; transform-origin: center; }
 
+.forest-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.forest-canopy {
+  position: absolute;
+  top: -22px;
+  left: 0;
+  width: 100%;
+  height: 178px;
+  filter: blur(0.2px);
+  animation: canopy-sway 14s ease-in-out infinite;
+  transform-origin: 50% 0;
+}
+
+.forest-mist {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  height: 130px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, transparent, rgba(156,186,201,0.16), rgba(251,245,227,0.30), transparent);
+  filter: blur(18px);
+  animation: mist-roll 13s ease-in-out infinite;
+}
+.forest-mist-a { top: 24%; opacity: 0.42; }
+.forest-mist-b { bottom: 18%; opacity: 0.34; animation-duration: 17s; animation-delay: -5s; }
+
+.floating-leaf {
+  position: absolute;
+  top: 0;
+  display: inline-block;
+  animation-name: leaf-drift-down;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.page-forest-shell {
+  --page-bg-image: var(--forest-spring);
+  --page-tint: rgba(255, 252, 242, 0.72);
+  --page-accent: var(--color-moss);
+  position: relative;
+  margin-inline: -6px;
+  padding-inline: 10px;
+  padding-block: 24px 128px;
+  min-height: calc(100svh - 154px);
+  isolation: isolate;
+}
+.page-forest-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: 30px;
+  background:
+    linear-gradient(180deg, var(--page-tint), rgba(255, 255, 255, 0.42)),
+    var(--page-bg-image);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  border: 1px solid color-mix(in oklab, var(--page-accent) 18%, white);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.62) inset,
+    0 20px 42px -36px color-mix(in oklab, var(--page-accent) 55%, transparent);
+}
+.page-forest-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 30px;
+  background:
+    radial-gradient(120px 64px at 8% 12%, color-mix(in oklab, var(--page-accent) 12%, transparent), transparent 72%),
+    radial-gradient(140px 70px at 92% 84%, rgba(255,255,255,0.34), transparent 74%),
+    linear-gradient(180deg, transparent 68%, rgba(255,255,255,0.28));
+}
+.page-forest-pk {
+  --page-bg-image: var(--forest-summer);
+  --page-tint: rgba(244, 252, 229, 0.70);
+  --page-accent: #2f8b67;
+}
+.page-forest-me {
+  --page-bg-image: var(--forest-spring);
+  --page-tint: rgba(255, 250, 245, 0.72);
+  --page-accent: #79ad5a;
+}
+
+.forest-ornament {
+  filter: drop-shadow(0 8px 12px rgba(74,58,44,0.08));
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-cream) 82%, white);
+  border: 1px solid color-mix(in oklab, var(--color-bark) 12%, transparent);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.7) inset,
+    0 12px 24px -18px rgba(74,58,44,0.26);
+  backdrop-filter: blur(8px);
+  transition:
+    transform 260ms cubic-bezier(.2,.7,.1,1),
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+}
+.brand-mark:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in oklab, var(--color-moss) 34%, transparent);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.75) inset,
+    0 16px 28px -18px rgba(74,58,44,0.32);
+}
+.brand-mark svg {
+  transition: transform 260ms ease, filter 260ms ease;
+}
+.brand-mark:hover svg {
+  transform: translateY(-1px) scale(1.03);
+  filter: drop-shadow(0 6px 8px rgba(95,125,79,0.18));
+}
+.brand-wordmark {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.brand-title {
+  color: var(--color-ink);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  transition: color 260ms ease;
+}
+.brand-mark:hover .brand-title { color: var(--color-moss); }
+.brand-subtitle {
+  color: color-mix(in oklab, var(--color-bark) 68%, transparent);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.forest-button::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 25%, rgba(255,255,255,0.34) 45%, transparent 62%);
+  transform: translateX(-120%);
+  transition: transform 520ms cubic-bezier(.2,.7,.1,1);
+  z-index: 0;
+}
+.forest-button > span { z-index: 1; }
+.forest-button:hover::after { transform: translateX(120%); }
+
+.forest-card {
+  transition:
+    transform 280ms cubic-bezier(.2,.7,.1,1),
+    box-shadow 280ms ease,
+    border-color 280ms ease;
+}
+
+.forest-path-stack {
+  display: grid;
+  gap: 28px;
+}
+
+.forest-unit-section {
+  --season-accent: #7ea255;
+  --season-ink: #315f3d;
+  --season-muted: rgba(49, 95, 61, 0.62);
+  --season-line: #315f3d;
+  --season-leaf: #a6d77f;
+  --season-flower: #f2b7c8;
+  --season-sun: #f5ca67;
+  --season-acorn: #b98950;
+  --season-pine: #789d5c;
+  --season-snow: #f6fbff;
+  --season-path: #689c5b;
+  --season-road-bed: rgba(210, 232, 190, 0.88);
+  --season-glow: #f0a8bc;
+  --season-header: rgba(255, 255, 255, 0.58);
+  --season-bg-image: var(--forest-spring);
+  --season-bg:
+    radial-gradient(160px 95px at 16% 10%, rgba(242, 183, 200, 0.24), transparent 72%),
+    radial-gradient(180px 120px at 84% 74%, rgba(166, 215, 127, 0.24), transparent 72%),
+    linear-gradient(180deg, #fbf8e6 0%, #edf6d7 54%, #f8e8ec 100%);
+  --season-pattern:
+    radial-gradient(circle at 18% 20%, rgba(242, 183, 200, 0.36) 0 2px, transparent 3px),
+    radial-gradient(circle at 78% 18%, rgba(255, 255, 255, 0.48) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 82%, rgba(126, 162, 85, 0.12) 0 5px, transparent 6px);
+  position: relative;
+  margin-inline: -8px;
+  padding: 10px 10px 18px;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--season-accent) 36%, white);
+  border-radius: 30px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.38)),
+    var(--season-bg-image),
+    var(--season-bg);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover, cover, auto;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.62) inset,
+    0 22px 42px -34px color-mix(in oklab, var(--season-ink) 62%, transparent);
+  isolation: isolate;
+}
+.forest-unit-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--season-pattern);
+  background-size: 96px 96px, 118px 118px, 140px 140px;
+  opacity: 0.28;
+}
+.forest-unit-section::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 78px;
+  pointer-events: none;
+  background:
+    radial-gradient(100px 36px at 14% 96%, color-mix(in oklab, var(--season-accent) 28%, transparent), transparent 72%),
+    radial-gradient(120px 40px at 74% 96%, color-mix(in oklab, var(--season-ink) 18%, transparent), transparent 72%),
+    linear-gradient(180deg, transparent, rgba(255,255,255,0.28));
+}
+.season-spring {
+  --season-bg-image: var(--forest-spring);
+  --season-accent: #79ad5a;
+  --season-ink: #2d6842;
+  --season-muted: rgba(45, 104, 66, 0.60);
+  --season-line: #456f45;
+  --season-leaf: #a7db7e;
+  --season-flower: #f4b7c9;
+  --season-road-bed: rgba(218, 238, 198, 0.92);
+  --season-path: #6b9f55;
+  --season-glow: #f2aac1;
+  --season-header: rgba(255, 250, 248, 0.66);
+  --season-bg:
+    radial-gradient(150px 92px at 14% 9%, rgba(244, 183, 201, 0.28), transparent 72%),
+    radial-gradient(180px 120px at 86% 70%, rgba(167, 219, 126, 0.24), transparent 72%),
+    linear-gradient(180deg, #fbf7e8 0%, #edf7d9 58%, #f7e8ee 100%);
+}
+.season-summer {
+  --season-bg-image: var(--forest-summer);
+  --season-accent: #f1c55b;
+  --season-ink: #16483d;
+  --season-muted: rgba(22, 72, 61, 0.66);
+  --season-line: #173f37;
+  --season-leaf: #2f8b67;
+  --season-flower: #dff1a2;
+  --season-sun: #f7cf67;
+  --season-road-bed: rgba(44, 122, 92, 0.34);
+  --season-path: #236f58;
+  --season-glow: #f7cf67;
+  --season-header: rgba(246, 252, 224, 0.68);
+  --season-bg:
+    radial-gradient(120px 120px at 84% 5%, rgba(247, 207, 103, 0.32), transparent 68%),
+    radial-gradient(180px 120px at 18% 18%, rgba(32, 102, 79, 0.18), transparent 74%),
+    linear-gradient(180deg, #e6f2d1 0%, #bddf9f 42%, #eaf3cf 100%);
+  --season-pattern:
+    radial-gradient(circle at 78% 17%, rgba(247, 207, 103, 0.52) 0 3px, transparent 4px),
+    radial-gradient(circle at 22% 64%, rgba(247, 207, 103, 0.58) 0 2px, transparent 3px),
+    linear-gradient(135deg, rgba(35, 111, 88, 0.08) 0 6px, transparent 6px 30px);
+}
+.season-autumn {
+  --season-bg-image: var(--forest-autumn);
+  --season-accent: #c67937;
+  --season-ink: #764423;
+  --season-muted: rgba(118, 68, 35, 0.66);
+  --season-line: #7f4c2c;
+  --season-leaf: #d8893a;
+  --season-flower: #e6b24e;
+  --season-acorn: #8f5b31;
+  --season-road-bed: rgba(222, 166, 84, 0.32);
+  --season-path: #a66233;
+  --season-glow: #e3ad46;
+  --season-header: rgba(255, 245, 224, 0.70);
+  --season-bg:
+    radial-gradient(150px 100px at 14% 12%, rgba(215, 128, 56, 0.26), transparent 72%),
+    radial-gradient(170px 120px at 82% 78%, rgba(234, 192, 98, 0.22), transparent 72%),
+    linear-gradient(180deg, #fff1d4 0%, #f4cf8d 54%, #f8e8c7 100%);
+  --season-pattern:
+    radial-gradient(circle at 20% 22%, rgba(166, 98, 51, 0.24) 0 4px, transparent 5px),
+    radial-gradient(circle at 74% 20%, rgba(227, 173, 70, 0.34) 0 3px, transparent 4px),
+    radial-gradient(circle at 76% 78%, rgba(141, 86, 43, 0.18) 0 5px, transparent 6px);
+}
+.season-winter {
+  --season-bg-image: var(--forest-winter);
+  --season-accent: #6e9fb4;
+  --season-ink: #2f6476;
+  --season-muted: rgba(47, 100, 118, 0.64);
+  --season-line: #426f7d;
+  --season-leaf: #b7d6df;
+  --season-flower: #e9f6f9;
+  --season-pine: #7fa0a1;
+  --season-snow: #fbfeff;
+  --season-road-bed: rgba(244, 252, 255, 0.78);
+  --season-path: #6695a8;
+  --season-glow: #f7fdff;
+  --season-header: rgba(252, 254, 255, 0.76);
+  --season-bg:
+    radial-gradient(150px 100px at 18% 10%, rgba(255, 255, 255, 0.62), transparent 70%),
+    radial-gradient(180px 120px at 86% 72%, rgba(157, 194, 205, 0.24), transparent 72%),
+    linear-gradient(180deg, #f9fcf7 0%, #dceef2 58%, #f4f8f0 100%);
+  --season-pattern:
+    radial-gradient(circle at 17% 23%, rgba(255, 255, 255, 0.84) 0 2px, transparent 3px),
+    radial-gradient(circle at 68% 18%, rgba(255, 255, 255, 0.72) 0 2px, transparent 3px),
+    radial-gradient(circle at 78% 78%, rgba(110, 159, 180, 0.16) 0 5px, transparent 6px);
+}
+
+.season-scenery {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.season-orb {
+  position: absolute;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--season-glow) 58%, transparent);
+  filter: blur(7px);
+  animation: light-pulse 4.6s ease-in-out infinite alternate;
+}
+.season-orb-a {
+  top: 34px;
+  right: 22px;
+  width: 34px;
+  height: 34px;
+}
+.season-orb-b {
+  left: 10px;
+  bottom: 72px;
+  width: 24px;
+  height: 24px;
+  animation-delay: -2s;
+}
+.season-dot,
+.season-ground-sprig {
+  position: absolute;
+  pointer-events: none;
+}
+.season-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--season-glow) 72%, white);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--season-glow) 18%, transparent);
+}
+.season-dot-a { left: 18%; top: 26%; }
+.season-dot-b { right: 18%; top: 58%; }
+.season-ground-sprig {
+  width: 34px;
+  height: 46px;
+  border-left: 3px solid color-mix(in oklab, var(--season-line) 42%, transparent);
+  border-radius: 60% 0 0 0;
+  opacity: 0.46;
+}
+.season-ground-sprig::before,
+.season-ground-sprig::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 9px;
+  border-radius: 999px 0 999px 0;
+  background: color-mix(in oklab, var(--season-leaf) 66%, transparent);
+  border: 1px solid color-mix(in oklab, var(--season-line) 20%, transparent);
+}
+.season-ground-sprig::before {
+  left: 4px;
+  top: 9px;
+  transform: rotate(-24deg);
+}
+.season-ground-sprig::after {
+  left: 1px;
+  top: 24px;
+  transform: rotate(18deg);
+}
+.season-ground-a {
+  left: 14px;
+  bottom: 80px;
+}
+.season-ground-b {
+  right: 22px;
+  bottom: 118px;
+  transform: scaleX(-1);
+}
+.season-critter {
+  position: absolute;
+  color: color-mix(in oklab, var(--season-line) 82%, transparent);
+  opacity: 0.42;
+  filter: drop-shadow(0 6px 10px rgba(74,58,44,0.08));
+  animation: animal-bob 5.4s ease-in-out infinite;
+}
+.season-critter-a {
+  right: 20px;
+  top: 150px;
+  width: 38px;
+  height: 38px;
+}
+.season-critter-b {
+  left: 20px;
+  bottom: 150px;
+  width: 30px;
+  height: 30px;
+  animation-delay: -2.2s;
+}
+.season-floating-glyph {
+  position: absolute;
+  color: color-mix(in oklab, var(--season-line) 74%, transparent);
+  width: 34px;
+  height: 34px;
+  opacity: 0.24;
+  animation: leaf-float 6.5s ease-in-out infinite;
+}
+.season-floating-a {
+  right: 30px;
+  top: 84px;
+  width: 38px;
+  height: 38px;
+  transform: rotate(14deg);
+}
+.season-floating-b {
+  left: 24px;
+  top: 335px;
+  width: 32px;
+  height: 32px;
+  transform: rotate(-16deg);
+  animation-delay: -2.4s;
+}
+.season-floating-c {
+  right: 46px;
+  bottom: 34px;
+  width: 30px;
+  height: 30px;
+  transform: rotate(8deg);
+  animation-delay: -4.2s;
+}
+
+.forest-sticker {
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+.mascot-image {
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 7px 9px rgba(68, 50, 34, 0.13));
+}
+.season-sticker {
+  position: absolute;
+  object-fit: contain;
+  opacity: 0.76;
+  filter: drop-shadow(0 9px 12px rgba(68, 50, 34, 0.12));
+  animation: leaf-float 7.5s ease-in-out infinite;
+}
+.season-sticker-friend {
+  right: 8px;
+  top: 112px;
+  width: 78px;
+  height: 70px;
+}
+.season-sticker-accent {
+  left: 8px;
+  bottom: 122px;
+  width: 72px;
+  height: 64px;
+  animation-delay: -2.1s;
+}
+.season-sticker-plant {
+  right: 12px;
+  bottom: 54px;
+  width: 84px;
+  height: 66px;
+  opacity: 0.68;
+  animation-delay: -3.6s;
+}
+.season-sticker-icon {
+  left: 18px;
+  top: 284px;
+  width: 58px;
+  height: 52px;
+  opacity: 0.55;
+  animation-delay: -4.8s;
+}
+.forest-season-medallion .forest-sticker {
+  width: 48px;
+  height: 48px;
+  filter: drop-shadow(0 7px 8px rgba(68, 50, 34, 0.12));
+}
+.forest-unit-progress .forest-sticker {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 3px;
+  filter: drop-shadow(0 5px 7px rgba(68, 50, 34, 0.12));
+}
+
+.forest-unit-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px;
+  border-radius: 24px;
+  background: var(--season-header);
+  border: 1px solid color-mix(in oklab, var(--season-accent) 28%, white);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.68) inset,
+    0 14px 26px -22px color-mix(in oklab, var(--season-ink) 54%, transparent);
+  backdrop-filter: blur(10px);
+}
+.forest-season-medallion {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 20px;
+  color: var(--season-line);
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255,255,255,0.72), transparent 42%),
+    color-mix(in oklab, var(--season-accent) 20%, white);
+  border: 1px solid color-mix(in oklab, var(--season-accent) 42%, white);
+  box-shadow: 0 12px 22px -18px color-mix(in oklab, var(--season-ink) 62%, transparent);
+}
+.season-glyph {
+  display: block;
+  color: var(--season-line);
+}
+.forest-chapter-code {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 8px;
+  color: var(--season-ink);
+  background: color-mix(in oklab, var(--season-accent) 14%, white);
+  border: 1px solid color-mix(in oklab, var(--season-accent) 28%, transparent);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.forest-unit-progress {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: 46px;
+  color: var(--season-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+.forest-road {
+  z-index: 1;
+  margin-top: 8px;
+}
+.forest-path-bed {
+  opacity: 0.82;
+}
+.forest-path-line {
+  animation: path-dash 9s linear infinite;
+}
+.forest-path-glow {
+  animation: path-glow 4.8s ease-in-out infinite;
+}
+.forest-node-entry {
+  animation: node-rise 520ms cubic-bezier(.2,.75,.18,1) both;
+  animation-delay: var(--node-delay, 0ms);
+}
+.forest-node-core {
+  border: 2px solid color-mix(in oklab, var(--season-accent) 44%, white);
+  transition:
+    transform 260ms cubic-bezier(.2,.7,.1,1),
+    box-shadow 260ms ease,
+    border-color 260ms ease,
+    background-color 260ms ease;
+}
+.forest-node-shine {
+  position: absolute;
+  inset: 7px 10px auto;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.52), transparent);
+  pointer-events: none;
+}
+.forest-node-cleared-core {
+  background:
+    radial-gradient(circle at 34% 24%, rgba(255,255,255,0.72), transparent 34%),
+    color-mix(in oklab, var(--season-accent) 18%, var(--color-cream));
+  color: var(--season-ink);
+  box-shadow:
+    0 14px 24px -18px color-mix(in oklab, var(--season-ink) 64%, transparent),
+    0 0 0 7px color-mix(in oklab, var(--season-accent) 13%, transparent);
+}
+.forest-node-current-core {
+  background:
+    radial-gradient(circle at 34% 24%, rgba(255,255,255,0.78), transparent 34%),
+    var(--color-cream);
+  border-color: var(--season-accent);
+  color: var(--season-accent);
+  box-shadow:
+    0 18px 30px -16px color-mix(in oklab, var(--season-accent) 76%, transparent),
+    0 0 0 8px color-mix(in oklab, var(--season-accent) 16%, transparent);
+}
+.forest-node-locked-core {
+  background:
+    linear-gradient(145deg, rgba(255,255,255,0.42), transparent),
+    color-mix(in oklab, var(--color-cream) 70%, #d7d0be);
+  border-style: dashed;
+  border-color: color-mix(in oklab, var(--color-bark) 18%, transparent);
+  box-shadow: 0 8px 16px -14px rgba(74,58,44,0.25);
+}
+.forest-node-locked {
+  opacity: 0.78;
+}
+.forest-node-number-current {
+  color: var(--season-accent);
+  text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+}
+.forest-node-label {
+  position: absolute;
+  left: 50%;
+  top: 84px;
+  width: 124px;
+  min-height: 34px;
+  transform: translateX(-50%);
+  border-radius: 17px;
+  padding: 6px 8px;
+  text-align: center;
+  background: rgba(255,255,255,0.58);
+  box-shadow: 0 8px 18px -18px rgba(74,58,44,0.28);
+  backdrop-filter: blur(3px);
+}
+.group:hover .forest-node-core {
+  transform: translateY(-5px) scale(1.05);
+}
+.group:hover .forest-node-label {
+  background: rgba(255,255,255,0.55);
+}
+.forest-node-current {
+  animation: node-rise 520ms cubic-bezier(.2,.75,.18,1) both, node-breathe 3.6s ease-in-out 700ms infinite;
+}
+.forest-current-ring {
+  position: absolute;
+  inset: -11px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--season-accent) 52%, transparent);
+  animation: current-ring 2.8s ease-out infinite;
+}
+.forest-current-ring:nth-child(2) { animation-delay: 1.25s; }
+.season-exam-button {
+  border-color: var(--season-accent) !important;
+  color: var(--season-ink) !important;
+  background: color-mix(in oklab, white 58%, var(--season-accent) 20%) !important;
+}
+.season-exam-button:hover {
+  color: var(--color-cream) !important;
+  background: var(--season-ink) !important;
+}
+.season-exam-status {
+  color: var(--season-ink);
+  border: 1px solid color-mix(in oklab, var(--season-accent) 42%, transparent);
+  background: color-mix(in oklab, white 58%, var(--season-accent) 18%);
+}
+.season-exam-locked {
+  color: color-mix(in oklab, var(--season-ink) 62%, transparent);
+  border: 1px solid color-mix(in oklab, var(--season-ink) 16%, transparent);
+  background: rgba(255,255,255,0.34);
+}
+
+.animal-bob { animation: animal-bob 4.2s ease-in-out infinite; }
+
+.quest-progress-fill {
+  overflow: hidden;
+}
+.quest-progress-fill::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+  animation: progress-glow 2.2s ease-in-out infinite;
+}
+
+.bottom-nav-shell {
+  animation: nav-bloom 520ms cubic-bezier(.2,.7,.1,1) both;
+}
+.bottom-nav-shell::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -10px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(74,58,44,0.14);
+  filter: blur(12px);
+  z-index: -1;
+}
+
+.quiz-screen {
+  min-height: 100svh;
+  max-height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: max(env(safe-area-inset-top), 10px) 0 max(env(safe-area-inset-bottom), 12px);
+}
+.quiz-progress {
+  flex: 0 0 auto;
+}
+.quiz-topbar {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+}
+.quiz-close-button {
+  display: inline-flex;
+  height: 32px;
+  width: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--color-bark);
+  background: color-mix(in oklab, var(--color-cream) 88%, white);
+  border: 1px solid color-mix(in oklab, var(--color-bark) 16%, transparent);
+  box-shadow: 0 8px 16px -12px rgba(74,58,44,0.28);
+}
+.quiz-count {
+  justify-self: end;
+  font-size: 12px;
+  color: color-mix(in oklab, var(--color-bark) 62%, transparent);
+}
+.quiz-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding: 14px !important;
+  transform: none !important;
+}
+.quiz-question-card {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+/* Keep answers and feedback reachable below a stacked player. */
+.quiz-card:has(.quiz-question-card > :is(.sign-media-pair, .quiz-sentence-clip)) {
+  overflow-y: auto;
+}
+.quiz-question-card:has(> :is(.sign-media-pair, .quiz-sentence-clip)) {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+  justify-content: flex-start;
+}
+.quiz-media-wrap {
+  flex: 0 1 auto;
+  max-width: min(72svw, 270px);
+}
+.quiz-media-paper {
+  padding: 8px 8px 22px;
+}
+.quiz-media-frame {
+  height: min(31svh, 230px);
+}
+.quiz-image-count {
+  margin-top: 6px;
+}
+.quiz-prompt {
+  flex: 0 0 auto;
+}
+.quiz-choice-list,
+.quiz-choice-grid,
+.quiz-feedback {
+  flex: 0 0 auto;
+}
+.quiz-text-choice {
+  height: 42px !important;
+  min-height: 42px !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+.quiz-question-card:has(> .quiz-sentence-clip) .quiz-text-choice {
+  height: auto !important;
+  min-height: 42px !important;
+}
+.quiz-choice-image-frame {
+  height: min(20svh, 132px);
+}
+.quiz-feedback {
+  padding: 10px !important;
+}
+.quiz-feedback-explanation {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.quiz-question-card:has(> .quiz-sentence-clip) .quiz-feedback-explanation {
+  display: block;
+}
+.quiz-next-button {
+  height: 40px !important;
+  min-height: 40px !important;
+}
+
+@media (max-height: 760px) {
+  .quiz-screen {
+    gap: 7px;
+    padding-top: max(env(safe-area-inset-top), 7px);
+    padding-bottom: max(env(safe-area-inset-bottom), 8px);
+  }
+  .quiz-card {
+    padding: 10px !important;
+  }
+  .quiz-question-card {
+    gap: 7px;
+  }
+  .quiz-media-wrap {
+    max-width: min(66svw, 230px);
+  }
+  .quiz-media-paper {
+    padding: 7px 7px 18px;
+  }
+  .quiz-media-frame {
+    height: min(27svh, 188px);
+  }
+  .quiz-image-count {
+    margin-top: 4px;
+  }
+  .quiz-text-choice {
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+  .quiz-choice-list {
+    gap: 6px;
+  }
+  .quiz-choice-image-frame {
+    height: min(17svh, 112px);
+  }
+  .quiz-feedback {
+    padding: 8px !important;
+  }
+  .quiz-feedback-explanation {
+    -webkit-line-clamp: 2;
+  }
+  .quiz-next-button {
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+}
+
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
+  }
+}

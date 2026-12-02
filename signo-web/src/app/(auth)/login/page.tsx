@@ -1,6 +1,9 @@
 'use client'
+
+import { appFetch } from '@/lib/basePath'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Mascot } from '@/components/forest/Mascot'
@@ -27,7 +30,7 @@ export default function LoginPage() {
     setErr('')
     setBusy(true)
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await appFetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
@@ -111,9 +114,9 @@ export default function LoginPage() {
 
         <SketchDivider className="my-5" />
 
-        <a href="/register" className="block text-center text-[13px] text-bark/60 hover:text-moss">
+        <Link href="/register" className="block text-center text-[13px] text-bark/60 hover:text-moss">
           还没有<span className="ink-underline mx-1">林间小屋</span>·先来盖一间
-        </a>
+        </Link>
       </Card>
     </div>
   )

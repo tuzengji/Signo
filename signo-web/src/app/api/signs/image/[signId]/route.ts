@@ -1,5 +1,6 @@
 import { createReadStream } from 'node:fs'
 import { Readable } from 'node:stream'
+import { extname } from 'node:path'
 import { getImageAbsolutePath } from '@/lib/signDb/service'
 
 export const dynamic = 'force-dynamic'
@@ -21,7 +22,7 @@ export async function GET(
   const webStream = Readable.toWeb(nodeStream) as unknown as ReadableStream<Uint8Array>
   return new Response(webStream, {
     headers: {
-      'Content-Type': 'image/jpeg',
+      'Content-Type': extname(abs).toLowerCase() === '.png' ? 'image/png' : extname(abs).toLowerCase() === '.webp' ? 'image/webp' : 'image/jpeg',
       'Cache-Control': 'public, max-age=31536000, immutable',
     },
   })

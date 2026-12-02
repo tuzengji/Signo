@@ -37,7 +37,7 @@ export function Card({
     <div
       {...rest}
       className={cn(
-        'relative rounded-card',
+        'forest-card relative rounded-card',
         paper
           ? 'paper'
           : 'bg-cream border border-bark/10 shadow-[var(--shadow-soft)]',
@@ -49,12 +49,12 @@ export function Card({
     >
       {tape && (
         <span
-          className="tape rounded-[2px]"
+          className="tape rounded-[2px] z-10"
           style={{ top: -9, left: '50%', transform: 'translateX(-50%) rotate(-3deg)' }}
           aria-hidden
         />
       )}
-      <div className="relative">{children}</div>
+      <div className="relative z-10 h-full">{children}</div>
     </div>
   )
 }

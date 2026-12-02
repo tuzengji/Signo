@@ -26,6 +26,7 @@ export type ClearResult = {
 }
 
 export type OnLessonClearArgs = {
+  practiceId?: string
   userId: string
   lessonId: string
   graded: GradedAnswer[]

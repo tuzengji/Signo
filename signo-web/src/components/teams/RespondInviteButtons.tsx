@@ -1,4 +1,6 @@
 'use client'
+
+import { appFetch } from '@/lib/basePath'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -14,7 +16,7 @@ export function RespondInviteButtons({ inviteId }: Props) {
     setErr(null)
     setBusy(accept ? 'accept' : 'decline')
     try {
-      const res = await fetch('/api/teams/respond', {
+      const res = await appFetch('/api/teams/respond', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ inviteId, accept }),
@@ -25,6 +27,8 @@ export function RespondInviteButtons({ inviteId }: Props) {
         return
       }
       router.refresh()
+    } catch {
+      setErr('操作失败，请检查网络后重试')
     } finally {
       setBusy(null)
     }

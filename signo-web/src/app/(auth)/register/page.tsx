@@ -1,6 +1,9 @@
 'use client'
+
+import { appFetch } from '@/lib/basePath'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Mascot } from '@/components/forest/Mascot'
@@ -27,7 +30,7 @@ export default function RegisterPage() {
     setErr('')
     setBusy(true)
     try {
-      const res = await fetch('/api/auth/register', {
+      const res = await appFetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
@@ -111,9 +114,9 @@ export default function RegisterPage() {
 
         <SketchDivider className="my-5" />
 
-        <a href="/login" className="block text-center text-[13px] text-bark/60 hover:text-moss">
+        <Link href="/login" className="block text-center text-[13px] text-bark/60 hover:text-moss">
           这已经是<span className="ink-underline mx-1">我的森林</span>·回去继续
-        </a>
+        </Link>
       </Card>
     </div>
   )

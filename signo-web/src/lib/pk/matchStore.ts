@@ -6,6 +6,7 @@ import {
   determineWinner,
 } from './matchEngine'
 import { perQuestionDeadlineMs } from './modes'
+import { getSignVideoUrl } from '@/lib/signDb/video'
 import { COUNTDOWN_MS, type PkPlayerScores, type PkQuestionPublic } from './types'
 
 export type MatchEvent =
@@ -19,9 +20,10 @@ export type MatchEvent =
       questionDeadlineMs: number | null
       endReason?: MatchCore['endReason']
       winnerId?: string | null
+      answeredUserIds: string[]
     }
   | { type: 'countdown'; remaining: 3 | 2 | 1 | 0 }
-  | { type: 'question'; index: number; signId: number; choices: string[]; deadlineMs: number | null }
+  | ({ type: 'question'; index: number; deadlineMs: number | null } & PkQuestionPublic)
   | {
       type: 'answered'
       userId: string
@@ -46,9 +48,12 @@ type Slot = {
   roundTimer: NodeJS.Timeout | null
   globalTimer: NodeJS.Timeout | null
   onFinished: ((core: MatchCore) => void | Promise<void>) | null
+  settlement: Promise<void> | null
+  cleanupTimer: NodeJS.Timeout | null
 }
 
-const STORE = new Map<string, Slot>()
+const shared = globalThis as unknown as { signoMatches?: Map<string, Slot> }
+const STORE = shared.signoMatches ??= new Map<string, Slot>()
 
 function broadcast(slot: Slot, e: MatchEvent) {
   for (const s of slot.subscribers) {
@@ -59,7 +64,8 @@ function broadcast(slot: Slot, e: MatchEvent) {
 function publicQuestion(core: MatchCore): PkQuestionPublic | null {
   const q = core.questions[core.questionIndex]
   if (!q) return null
-  return { signId: q.signId, choices: q.choices }
+  const videoUrl = getSignVideoUrl(q.signId)
+  return { signId: q.signId, choices: q.choices, ...(videoUrl ? { videoUrl } : {}) }
 }
 
 function questionDeadline(core: MatchCore): number | null {
@@ -74,8 +80,7 @@ function emitQuestion(slot: Slot) {
   broadcast(slot, {
     type: 'question',
     index: slot.core.questionIndex,
-    signId: q.signId,
-    choices: q.choices,
+    ...q,
     deadlineMs: questionDeadline(slot.core),
   })
 }
@@ -95,6 +100,7 @@ function clearAllTimers(slot: Slot) {
     clearTimeout(slot.globalTimer)
     slot.globalTimer = null
   }
+  if (slot.cleanupTimer) { clearTimeout(slot.cleanupTimer); slot.cleanupTimer = null }
 }
 
 function scheduleRoundTimer(slot: Slot) {
@@ -104,7 +110,7 @@ function scheduleRoundTimer(slot: Slot) {
   if (ms === null) return
   slot.roundTimer = setTimeout(() => {
     runAction(slot, { type: 'round-timeout', now: Date.now() })
-  }, ms)
+  }, Math.max(0, slot.core.questionStartedAt + ms - Date.now()))
 }
 
 function scheduleGlobalTimer(slot: Slot) {
@@ -113,7 +119,7 @@ function scheduleGlobalTimer(slot: Slot) {
   const totalSec = slot.core.modeConfig.totalSec ?? 60
   slot.globalTimer = setTimeout(() => {
     runAction(slot, { type: 'global-timeout', now: Date.now() })
-  }, totalSec * 1000)
+  }, Math.max(0, (slot.core.playStartedAt ?? slot.core.startedAt + COUNTDOWN_MS) + totalSec * 1000 - Date.now()))
 }
 
 function runAction(slot: Slot, action: Action): ApplyResult {
@@ -153,6 +159,8 @@ function runAction(slot: Slot, action: Action): ApplyResult {
 
   if (slot.core.phase === 'finished') {
     clearAllTimers(slot)
+    slot.settlement = Promise.resolve().then(() => slot.onFinished?.(slot.core))
+    void slot.settlement.catch(() => {}) // The settlement owner logs the failure.
     const winnerId = determineWinner(slot.core)
     broadcast(slot, {
       type: 'finished',
@@ -160,9 +168,8 @@ function runAction(slot: Slot, action: Action): ApplyResult {
       scores: { ...slot.core.scores },
       winnerId,
     })
-    if (slot.onFinished) {
-      Promise.resolve(slot.onFinished(slot.core)).catch(() => {})
-    }
+    slot.cleanupTimer = setTimeout(() => disposeMatch(slot.core.matchId), 10 * 60_000)
+    slot.cleanupTimer.unref?.()
   }
   return result
 }
@@ -179,6 +186,8 @@ export function spawnMatch(
     roundTimer: null,
     globalTimer: null,
     onFinished: onFinished ?? null,
+    settlement: null,
+    cleanupTimer: null,
   }
   STORE.set(core.matchId, slot)
 
@@ -199,7 +208,7 @@ export function getMatch(matchId: string): MatchCore | null {
   return STORE.get(matchId)?.core ?? null
 }
 
-export function snapshot(core: MatchCore): MatchEvent {
+export function snapshot(core: MatchCore): Extract<MatchEvent, { type: 'state' }> {
   return {
     type: 'state',
     phase: core.phase,
@@ -213,7 +222,12 @@ export function snapshot(core: MatchCore): MatchEvent {
     questionDeadlineMs: core.phase === 'in-progress' ? questionDeadline(core) : null,
     endReason: core.endReason,
     winnerId: core.phase === 'finished' ? determineWinner(core) : null,
+    answeredUserIds: [...core.answeredThisRound],
   }
+}
+
+export async function waitForSettlement(matchId: string) {
+  await STORE.get(matchId)?.settlement
 }
 
 export function subscribe(matchId: string, fn: Subscriber): () => void {

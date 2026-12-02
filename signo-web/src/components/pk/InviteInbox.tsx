@@ -1,8 +1,11 @@
 'use client'
+
+import { appFetch } from '@/lib/basePath'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { pkDifficulty } from '@/lib/pk/difficulty'
 
 type InboxItem = {
   id: string
@@ -17,9 +20,9 @@ type InboxItem = {
 }
 
 const MODE_LABEL: Record<string, string> = {
-  casual: '休闲',
+  casual: '慢慢想',
   timed: '限时',
-  hell: '地狱',
+  hell: '闪电挑战',
 }
 
 export function InviteInbox() {
@@ -32,7 +35,7 @@ export function InviteInbox() {
     let cancel = false
     const tick = async () => {
       try {
-        const r = await fetch('/api/pk/invite/inbox', { cache: 'no-store' })
+        const r = await appFetch('/api/pk/invite/inbox', { cache: 'no-store' })
         if (!r.ok) return
         const data = await r.json()
         if (!cancel) setItems(data.invites ?? [])
@@ -48,7 +51,7 @@ export function InviteInbox() {
   async function respond(inviteId: string, accept: boolean) {
     setBusyId(inviteId); setErr(null)
     try {
-      const res = await fetch('/api/pk/invite/respond', {
+      const res = await appFetch('/api/pk/invite/respond', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ inviteId, accept }),
@@ -64,6 +67,8 @@ export function InviteInbox() {
       }
       // Decline path → just refresh local list.
       setItems((xs) => xs.filter((x) => x.id !== inviteId))
+    } catch {
+      setErr('连接中断，请重新处理邀请。')
     } finally {
       setBusyId(null)
     }
@@ -86,7 +91,7 @@ export function InviteInbox() {
               <div className="flex-1 min-w-0">
                 <div className="text-[14px] text-ink truncate">{iv.inviterNickname}</div>
                 <div className="text-[11px] text-bark/55 mt-0.5">
-                  {iv.theme} · {MODE_LABEL[iv.mode] ?? iv.mode}{tail ? ' · ' + tail : ''}
+                  {iv.theme} · {pkDifficulty(cfg?.difficulty).label} · {MODE_LABEL[iv.mode] ?? iv.mode}{tail ? ' · ' + tail : ''}
                 </div>
               </div>
               <Button
@@ -104,7 +109,7 @@ export function InviteInbox() {
                 disabled={busyId === iv.id}
                 data-testid="invite-decline"
               >
-                拒绝
+                这次先不了
               </Button>
             </li>
           )

@@ -2,6 +2,7 @@
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
+import { isImmersiveRoute } from './routeChrome'
 
 type Tab = {
   href: string
@@ -16,9 +17,9 @@ const TABS: Tab[] = [
     label: '主线',
     match: (p) =>
       p === '/' ||
+      p.startsWith('/dictionary') ||
       p.startsWith('/learn') ||
-      p === '/mistakes' ||
-      p === '/review',
+      p.startsWith('/exam'),
     icon: <IconLeaf />,
   },
   {
@@ -26,6 +27,12 @@ const TABS: Tab[] = [
     label: '知识竞赛',
     match: (p) => p.startsWith('/pk') || p === '/leaderboard',
     icon: <IconCrossSwords />,
+  },
+  {
+    href: '/wordbook',
+    label: '词语本',
+    match: (p) => p.startsWith('/wordbook') || p === '/mistakes' || p === '/review',
+    icon: <span className="text-[19px] leading-none" aria-hidden>▤</span>,
   },
   {
     href: '/me',
@@ -45,7 +52,7 @@ const HIDE_ON = new Set(['/login', '/register'])
 
 export function BottomNav() {
   const pathname = usePathname() ?? '/'
-  if (HIDE_ON.has(pathname)) return null
+  if (HIDE_ON.has(pathname) || isImmersiveRoute(pathname)) return null
 
   return (
     <nav
@@ -55,7 +62,7 @@ export function BottomNav() {
     >
       <div className="max-w-[520px] mx-auto px-4 pointer-events-auto">
         <div
-          className="flex items-stretch gap-1 rounded-full p-1.5"
+          className="bottom-nav-shell relative flex items-stretch gap-1 rounded-full p-1.5"
           style={{
             background: 'color-mix(in oklab, var(--color-cream) 95%, white)',
             border: '1px solid color-mix(in oklab, var(--color-bark) 14%, transparent)',
@@ -71,13 +78,13 @@ export function BottomNav() {
                 href={t.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-full transition-all duration-200',
+                  'group flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-full transition-all duration-200',
                   active
                     ? 'bg-hazel text-cream shadow-[0_2px_0_rgba(74,58,44,0.18),inset_0_1px_0_rgba(255,255,255,0.18)]'
                     : 'text-bark/60 hover:text-bark/85',
                 )}
               >
-                <span className={cn('h-5 w-5 transition-transform', active && 'scale-105')}>
+                <span className={cn('h-5 w-5 transition-transform', active ? 'scale-105 animal-bob' : 'group-hover:-translate-y-0.5')}>
                   {t.icon}
                 </span>
                 <span className="text-[11px] leading-none font-medium tracking-[0.05em]">
