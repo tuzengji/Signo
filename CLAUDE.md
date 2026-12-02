@@ -79,7 +79,7 @@ Pages and routes should not import `prisma`. Three test and helper routes still 
 | `vocabulary/` | `Attempt` read side, `ReviewSession` | `service.ts` (getWordbook, createReview, getChapterMistakeCounts), `review.ts` (completeReview), `records.ts` (pure) |
 | `sentences/` | Themed chapters, sentence units, dialogues (static JSON) | `chapters.ts`, `library.ts`, `dialogues.ts` |
 | `signDb/` | **Read-only** wrapper around `data/sign-database/` | `service.ts` (signs, meanings, themes, image paths), `library.ts` (dictionary browsing and search), `video.ts` and `source-original.ts` (sign videos) |
-| `pk/` | `PkInvite/PkMatch/PkDailyXp` | `activity.ts` (single-device 现场竞赛), `service.ts` (invites), `matchEngine.ts` (pure reducer), `matchStore.ts` (in-process state, SSE), `questionBank.ts`, `modes.ts`, `difficulty.ts`, `awardXp.ts` |
+| `pk/` | `PkInvite/PkMatch/PkDailyXp` | `activity.ts` (single-device 现场竞赛), `roomStore.ts` (in-process rooms), `service.ts` (starts a match from a room), `matchEngine.ts` (pure reducer), `matchStore.ts` (in-process state, per-player snapshots), `questionBank.ts`, `difficulty.ts`, `awardXp.ts`. `PkInvite` is a leftover table from the old invite flow; nothing reads it |
 | `badges/` | `Badge/UserBadge` | `defs.ts` (5 badges), `rules.ts` (pure), `service.ts` |
 | `social/` | `Friendship` | `service.ts` (canonical-pair friendships, public profiles) |
 | `teams/` | `Team/TeamMember/TeamInvite/TeamBonusEvent` | `service.ts`, `bonus.ts` |
@@ -91,7 +91,7 @@ Front end and API import the **same** zod object and inferred type. Do not redef
 
 - `lib/curriculum/learn.schema.ts`: `ClearLessonInput`, `ClearReviewInput`, `ClearLessonResult`
 - `lib/curriculum/exam.schema.ts`: `ExamPoolInput`, `ExamPassInput`
-- `lib/pk/pk.schema.ts`: invite, activity and answer inputs
+- `lib/pk/pk.schema.ts`: room, activity and answer inputs
 - `lib/social/friends.schema.ts`: `AddFriendInput`
 - `lib/teams/team.schema.ts`: `CreateTeamInput`, `InviteByCodeInput`, `RespondInviteInput`
 
@@ -143,11 +143,11 @@ Lessons therefore always end at correct == total, and `lessonStars` returns 3 fo
 Two things share the page:
 
 - **现场竞赛** (`ActivityPanel`, `lib/pk/activity.ts`, `POST /api/pk/activity`): one device, four difficulty levels (`difficulty.ts`), works without signing in.
-- **好友对战**: pick a theme (综合日常 / 常用语 / 数字 / 身体), a mode and a friend. The invite expires after 60 seconds; the invitee sees it in an inbox polled every 2.5 s; on accept both go to `/pk/match/[matchId]` and play 15 questions after a 3-second countdown.
+- **联机对战** (`RoomEntry`, `/pk/room/[code]`, `/pk/match/[matchId]`): two signed-in players meet in a room and race.
+  - Rooms (`roomStore.ts`): `POST /api/pk/room` creates one and returns a 4-digit code; opening `/pk/room/[code]` joins it (`POST /api/pk/room/[code]`), no friendship needed, two players at most. The host picks theme and difficulty (`PATCH`), either side can leave (`DELETE`; the host leaving closes the room). `GET /api/pk/room/[code]/events` pushes every change. The room knows who has the room page open (`present`); the host can only start while the guest is present. A room survives its matches, so the result screen links back to it for a rematch, and closes after 15 idle minutes.
+  - Race (`matchEngine.ts`): `POST /api/pk/room/[code]/start` builds one set of 15 questions and creates the match. After a 4-second countdown both players start at the same server moment and work through the same questions independently. A right answer moves that player on; a wrong one voids that choice and locks the player out for 3 seconds (`WRONG_LOCK_MS`). The first player to clear all 15 ends the match and wins. Quitting hands the win to the other player. After 5 minutes (`MATCH_MAX_MS`) the player who is further along wins, equal progress is a draw. `PkMatch.aScore/bScore` hold the number of questions each player cleared; `mode` is `race`.
 
-Modes (`modes.ts`): `casual` is untimed, +1 right and −1 wrong; `timed` has a total limit the inviter picks, same scoring; `hell` gives 5 s per question, +10 if right within 3 s, +5 if right later, 0 otherwise.
-
-Transport: server to client is **SSE** (`GET /api/pk/match/[id]/events`), client to server is plain `POST`. Match state, subscribers and timers live in an in-process `Map` in `matchStore.ts`, which matches the single-process SQLite deployment. A restart loses matches in progress; finished matches are in `PkMatch`. The server computes time spent itself and does not trust the client.
+Transport: server to client is **SSE** (`lib/sse.ts`), client to server is plain `POST`. Every push to a player is that player's full snapshot (`MatchState`: own question, own voided choices, own remaining lock, both scores) with a `seq` number. The answer `POST` returns the same kind of snapshot, and the page drops any snapshot older than the one it has, because the two arrive on different connections. Countdown and lock timers on the page run on the local clock from "milliseconds remaining", so the two devices do not need matching clocks. Match state, rooms, subscribers and timers live in in-process `Map`s on `globalThis`, which matches the single-process SQLite deployment. A restart loses rooms and matches in progress (the page shows 对局已中断, no XP); finished matches are in `PkMatch`. `/pk/match/*` is an immersive route (no header or bottom nav).
 
 XP (`awardXp.ts`): win 20, lose 15, draw 10; only the first 3 matches per user per day count. PK does not go through `onLessonClear`, so it does not touch streak, leaves, the daily quest or team bonuses.
 
@@ -161,12 +161,13 @@ The interface is a 2D riso (套印) system: warm white paper, ink-green lines, a
 - `components/forest/`: `ForestPath` (collapsible units on the home page), `Mascot` (`TIER_MASCOT[1..7]` maps tier to one of seven animals in `public/art/mascots/`), `TierBadge`.
 - Navigation (`components/nav/`): four tabs (主线, 知识竞赛, 词语本, 个人), top bar at 900 px and wider, bottom bar below. `routeChrome.ts` decides which routes hide the chrome (lessons, exams, review).
 - Motion respects `prefers-reduced-motion`.
-- Keep `data-testid` attributes; `tests/e2e/` depends on `passport-login`, `nickname-input`, `register-submit`, `logout`, `lesson-link`, `choice-N`, `answer-feedback`, `next-question`, `lesson-complete`, `xp-gain`, `pk-theme-*`, `pk-mode-*`, `pk-friend-select`, `pk-send-invite`, `invite-accept`, `duel-question`, `duel-choice-N`, `duel-finished`.
+- Keep `data-testid` attributes; `tests/e2e/` depends on `passport-login`, `nickname-input`, `register-submit`, `logout`, `lesson-link`, `choice-N`, `answer-feedback`, `next-question`, `lesson-complete`, `xp-gain`, `pk-room-create`, `pk-room-code-input`, `pk-room-join`, `room-code`, `room-guest`, `room-settings`, `room-theme-*`, `pk-difficulty-*`, `room-start`, `room-wait`, `room-leave`, `room-gone`, `duel-question` (carries `data-question-index`), `duel-choice-N`, `duel-lock`, `duel-score-opponent`, `duel-again`, `duel-finished`.
 
 ## Testing notes
 
-- **Vitest** unit tests in `tests/unit/` (85 cases in 12 files), all pure functions except `signDb.service` and `pk.questionBank`, which read `data/sign-database/`.
-- **Playwright** e2e in `tests/e2e/` (4 cases): `login.spec.ts`, `happy-path.spec.ts`, `pk-duel.spec.ts`. The config starts the passport stub on port 3000 and the dev server on port 3001; tests talk to port 3000. A global setup (`tests/e2e/support/warm-up.ts`) requests every route the specs use before they run, because the dev server reloads open pages the first time it compiles a route and that drops in-page state such as a pending duel invite. Add new routes to that list when a spec starts using them. `NEXT_PUBLIC_BASE_PATH` must be unset. Determinism comes from test-only routes that return answer keys (`/api/test/lesson-answers`, `/api/test/exam-answer-key`, `/api/pk/match/[id]/answer-key`); they answer 404 when `NODE_ENV=production`.
+- **Vitest** unit tests in `tests/unit/` (86 cases in 12 files), all pure functions except `signDb.service` and `pk.questionBank`, which read `data/sign-database/`.
+- **Playwright** e2e in `tests/e2e/` (4 cases): `login.spec.ts`, `happy-path.spec.ts`, `pk-duel.spec.ts`. The config starts the passport stub on port 3000 and the dev server on port 3001; tests talk to port 3000. A global setup (`tests/e2e/support/warm-up.ts`) requests every route the specs use before they run, because the dev server reloads open pages the first time it compiles a route and that drops in-page state such as a player waiting in a room. Add new routes to that list when a spec starts using them. `NEXT_PUBLIC_BASE_PATH` must be unset. Determinism comes from test-only routes that return answer keys (`/api/test/lesson-answers`, `/api/test/exam-answer-key`, `/api/pk/match/[id]/answer-key`); they answer 404 when `NODE_ENV=production`. The passport stub also relays a browser disconnect to the dev server; room presence depends on that.
+- `scripts/qa/race.py` drives the whole 联机对战 flow with three accounts on two screen widths. `race.py dev <dir>` runs against the e2e setup above; `race.py qa <dir>` runs against a production build started with `PASSPORT_URL` pointing at `scripts/qa/qa-stub.cjs`, behind `scripts/qa/edge.mjs` (a local HTTPS front that strips `/signo` like the production proxy). Without the answer key it finds answers by trial.
 - Web changes should be checked at desktop and phone widths (1440, 390 and 320 px).
 
 ## Known gaps

@@ -1,83 +1,86 @@
-import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import { freshPhone, signUp } from './support/signIn'
 
-async function getFriendCode(page: Page): Promise<string> {
-  await page.goto('/me')
-  const code = (await page.locator('.code').first().innerText()).trim()
-  if (!/^[A-Z0-9]{6}$/.test(code)) throw new Error(`unexpected friend code on /me: ${code}`)
-  return code
+/** 等到对局页出现指定题号的题目。 */
+async function onQuestion(page: Page, index: number) {
+  await expect(page.getByTestId('duel-question').first()).toHaveAttribute('data-question-index', String(index), { timeout: 20_000 })
 }
 
-/** 好友对战收在知识竞赛页的折叠块里。等页面稳定后再展开，开发服务首次编译时会整页重载一次。 */
-async function openDuelPanel(page: Page) {
-  await page.goto('/pk', { waitUntil: 'networkidle' })
-  const fold = page.locator('details', { hasText: '好友对战' })
-  await fold.locator('summary').click()
-  await expect(fold).toHaveAttribute('open', '')
-}
-
-test('topic PK happy path: A invites B, both play 15 casual questions', async ({ browser }) => {
+test('room race: A opens a room, B joins by code, both start together, the faster one wins', async ({ browser }) => {
   test.setTimeout(120_000)
 
-  const ctxA: BrowserContext = await browser.newContext()
-  const ctxB: BrowserContext = await browser.newContext()
+  const ctxA = await browser.newContext()
+  const ctxB = await browser.newContext()
   const a = await ctxA.newPage()
   const b = await ctxB.newPage()
-
   await signUp(a, freshPhone(), '甲')
   await signUp(b, freshPhone(), '乙')
 
-  const codeB = await getFriendCode(b)
+  // 甲开房间，拿到 4 位房间号；一个人的时候不能开始
+  await a.goto('/pk', { waitUntil: 'networkidle' })
+  await a.getByTestId('pk-room-create').click()
+  await a.waitForURL(/\/pk\/room\/\d{4}$/)
+  const code = (await a.getByTestId('room-code').innerText()).trim()
+  expect(code).toMatch(/^\d{4}$/)
+  await expect(a.getByTestId('room-start')).toBeDisabled()
 
-  // A adds B as friend.
-  await a.goto('/friends')
-  await a.getByPlaceholder(/好友码/).fill(codeB)
-  await a.getByRole('button', { name: '加好友' }).click()
-  await expect(a.getByText('乙').first()).toBeVisible({ timeout: 5000 })
+  // 乙凭房间号进来，不需要先加好友
+  await b.goto('/pk', { waitUntil: 'networkidle' })
+  await b.getByTestId('pk-room-code-input').fill(code)
+  await b.getByTestId('pk-room-join').click()
+  await b.waitForURL(new RegExp(`/pk/room/${code}$`))
+  await expect(b.getByTestId('room-wait')).toBeVisible()
+  await expect(a.getByTestId('room-guest')).toContainText('乙')
 
-  // A goes to /pk and sends a 常用语 + casual invite.
-  await openDuelPanel(a)
-  await a.getByTestId('pk-theme-常用语').click()
-  await a.getByTestId('pk-mode-casual').click()
-  await a.getByTestId('pk-friend-select').selectOption({ index: 0 })
-  await a.getByTestId('pk-send-invite').click()
+  // 房主改设置，对方同步看到
+  await a.getByTestId('room-theme-常用语').click()
+  await expect(b.getByTestId('room-settings')).toHaveText('常用语 · 小树苗')
 
-  // B sees inbox, accepts.
-  await openDuelPanel(b)
-  const accept = b.getByTestId('invite-accept').first()
-  await expect(accept).toBeVisible({ timeout: 8000 })
-  await accept.click()
-
-  // Both lands on /pk/match/{id}; await countdown disappears.
-  await b.waitForURL(/\/pk\/match\//, { timeout: 20_000 })
+  // 开始：两边一起进对局，倒计时后同时看到第 1 题
+  await expect(a.getByTestId('room-start')).toBeEnabled()
+  await a.getByTestId('room-start').click()
   await a.waitForURL(/\/pk\/match\//, { timeout: 20_000 })
+  await b.waitForURL(/\/pk\/match\//, { timeout: 20_000 })
+  await Promise.all([onQuestion(a, 0), onQuestion(b, 0)])
 
-  await expect(a.getByTestId('duel-question').first()).toBeVisible({ timeout: 20_000 })
-  await expect(b.getByTestId('duel-question').first()).toBeVisible({ timeout: 20_000 })
-
-  // Pull answer key for both (test-only route).
+  // 标准答案（只在非生产环境开放的接口）
   const matchId = a.url().split('/pk/match/')[1]
   const keyRes = await a.request.get(`/api/pk/match/${matchId}/answer-key`)
   expect(keyRes.ok()).toBeTruthy()
   const { answerKey } = (await keyRes.json()) as { answerKey: number[] }
   expect(answerKey.length).toBe(15)
 
-  // Both answer all 15 correctly. Round only advances when both have answered.
-  for (let i = 0; i < 15; i++) {
-    await Promise.all([
-      a.getByTestId(`duel-choice-${answerKey[i]}`).click(),
-      b.getByTestId(`duel-choice-${answerKey[i]}`).click(),
-    ])
-    if (i < 14) {
-      // Wait for the next question to render — testid stays the same but image src changes.
-      // Cheap synchro: poll deadline / the choice buttons re-enable.
-      await a.waitForTimeout(400)
-      await b.waitForTimeout(400)
-    }
-  }
+  // 乙答错一次：罚停，停完那个选项不能再选
+  const wrong = (answerKey[0] + 1) % 4
+  await b.getByTestId(`duel-choice-${wrong}`).click()
+  await expect(b.getByTestId('duel-lock')).toContainText('秒后再选')
+  await expect(b.getByTestId(`duel-choice-${answerKey[0]}`)).toBeDisabled()
+  await expect(b.getByTestId(`duel-choice-${answerKey[0]}`)).toBeEnabled({ timeout: 6000 })
+  await expect(b.getByTestId(`duel-choice-${wrong}`)).toBeDisabled()
 
-  await expect(a.getByTestId('duel-finished')).toBeVisible({ timeout: 10_000 })
-  await expect(b.getByTestId('duel-finished')).toBeVisible({ timeout: 10_000 })
+  // 甲各做各的，不用等乙；乙那边实时看到甲的进度
+  for (let i = 0; i < 14; i++) {
+    await a.getByTestId(`duel-choice-${answerKey[i]}`).click()
+    await onQuestion(a, i + 1)
+  }
+  await expect(b.getByTestId('duel-score-opponent')).toHaveText('14/15')
+  await a.getByTestId(`duel-choice-${answerKey[14]}`).click()
+
+  // 甲先答完，对局立刻结束
+  await expect(a.getByTestId('duel-finished')).toContainText('获胜', { timeout: 10_000 })
+  await expect(b.getByTestId('duel-finished')).toContainText('对方先答完', { timeout: 10_000 })
+
+  // 回房间再来一局：对手回来之前不能开始
+  await a.getByTestId('duel-again').click()
+  await a.waitForURL(new RegExp(`/pk/room/${code}$`))
+  await expect(a.getByTestId('room-start')).toBeDisabled()
+  await b.getByTestId('duel-again').click()
+  await b.waitForURL(new RegExp(`/pk/room/${code}$`))
+  await expect(a.getByTestId('room-start')).toBeEnabled()
+
+  // 房主离开，房间关闭
+  await a.getByTestId('room-leave').click()
+  await expect(b.getByTestId('room-gone')).toContainText('房主关了房间')
 
   await ctxA.close()
   await ctxB.close()

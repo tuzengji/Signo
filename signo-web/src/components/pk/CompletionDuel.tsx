@@ -10,12 +10,14 @@ type Props = {
   scores: Record<string, number>
   winnerId: string | null
   onBack: () => void
+  /** 房间还在的话，可以回房间再来一局 */
+  onAgain?: () => void
   selfXp?: number
   settlementError?: boolean
 }
 
 export function CompletionDuel({
-  reason, selfId, aId, bId, scores, winnerId, onBack, selfXp, settlementError,
+  reason, selfId, aId, bId, scores, winnerId, onBack, onAgain, selfXp, settlementError,
 }: Props) {
   const oppId = selfId === aId ? bId : aId
   const self = scores[selfId] ?? 0
@@ -27,8 +29,8 @@ export function CompletionDuel({
   const title = reason === 'interrupted' ? '对局已中断' : selfQuit ? '你已退出'
     : oppQuit ? '对方退出，你获胜'
     : isDraw ? '平局'
-    : isWin ? '获胜'
-    : '惜败'
+    : isWin ? '你先答完，获胜'
+    : reason === 'timeout' ? '时间到，惜败' : '对方先答完'
   const mascot = isWin || oppQuit ? 'fox' : isDraw ? 'koala' : 'squirrel'
   return (
     <div className="finish" data-testid="duel-finished">
@@ -44,6 +46,7 @@ export function CompletionDuel({
       ) : (
         <p className="finish-note">{selfQuit ? '主动弃权，本场不计入经验。' : '今日计奖场次已用完，本场 +0 XP。'}</p>
       )}
+      {onAgain && <Button size="lg" onClick={onAgain} className="btn--block" data-testid="duel-again">回房间再来一局</Button>}
       <Button variant="ink" size="lg" onClick={onBack} className="btn--block">回到知识竞赛</Button>
     </div>
   )

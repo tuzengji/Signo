@@ -3,7 +3,7 @@ import { getSessionUser } from '@/lib/auth/session'
 import { getMatchForPlayer } from '@/lib/pk/service'
 import { logger } from '@/lib/logger'
 import { AnswerInput } from '@/lib/pk/pk.schema'
-import { submitAnswer } from '@/lib/pk/matchStore'
+import { submitAnswer, viewFor } from '@/lib/pk/matchStore'
 
 export async function POST(
   req: Request,
@@ -24,13 +24,11 @@ export async function POST(
   try {
     const result = submitAnswer(matchId, user.id, parsed.data.qIndex, parsed.data.choice)
     if (!result.ok) {
-      const status =
-        result.error === 'no-match' ? 410 :
-        result.error === 'wrong-qindex' ? 409 :
-        result.error === 'already-answered' ? 409 : 400
+      const status = result.error === 'no-match' ? 410 : result.error === 'unknown-user' ? 403 : 409
       return NextResponse.json({ error: result.error }, { status })
     }
-    return NextResponse.json({ ok: true })
+    // 答题的人马上拿到自己的新状态（下一题，或者罚停多久），不用等推送
+    return NextResponse.json({ ok: true, isCorrect: result.isCorrect ?? false, state: viewFor(matchId, user.id) })
   } catch (err) {
     logger.error({ err }, 'pk.answer: failed')
     return NextResponse.json({ error: 'server error' }, { status: 500 })

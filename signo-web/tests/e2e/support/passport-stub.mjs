@@ -86,6 +86,8 @@ const server = http.createServer((req, res) => {
     (reply) => { res.writeHead(reply.statusCode ?? 502, reply.headers); reply.pipe(res) },
   )
   upstream.on('error', () => { if (!res.headersSent) res.writeHead(502); res.end('app is not running') })
+  // 浏览器断开（比如关掉一条服务器推送）时把后面的连接也断掉，手诺靠这个知道人走了
+  res.on('close', () => upstream.destroy())
   req.pipe(upstream)
 })
 

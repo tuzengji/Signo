@@ -2,10 +2,8 @@ import Link from 'next/link'
 import { Riso } from '@/components/ui/Riso'
 import { PageHead, Section } from '@/components/ui/blocks'
 import { Mascot, TIER_MASCOT } from '@/components/forest/Mascot'
-import { ChallengePanel } from '@/components/pk/ChallengePanel'
-import { InviteInbox } from '@/components/pk/InviteInbox'
+import { RoomEntry } from '@/components/pk/RoomEntry'
 import { getSessionUser } from '@/lib/auth/session'
-import { listFriends } from '@/lib/social/service'
 import { getRecentMatches } from '@/lib/pk/service'
 import { getPkDailyCount, PK_REWARDS } from '@/lib/pk/awardXp'
 import { ActivityPanel } from '@/components/pk/ActivityPanel'
@@ -15,8 +13,7 @@ import { cn } from '@/lib/utils'
 export default async function PkHub() {
   const user = await getSessionUser()
 
-  const [friends, recent, dailyCount] = await Promise.all([
-    user ? listFriends(user.id) : Promise.resolve([]),
+  const [recent, dailyCount] = await Promise.all([
     user ? getRecentMatches(user.id, 8) : Promise.resolve([]),
     user ? getPkDailyCount(user.id) : Promise.resolve(0),
   ])
@@ -26,23 +23,13 @@ export default async function PkHub() {
       <PageHead title="手语知识竞赛"
         action={<Link href="/leaderboard" className="text-link shrink-0"><Riso name="crown" size={22} /> 本周排行</Link>} />
 
-      <ActivityPanel />
-
-      <details className="fold-big">
-        <summary>各用一台设备？打开好友对战 <Riso name="chevronDown" size={20} plain className="unit-caret" /></summary>
-        <div className="fold-body duel-hub">
-          {!user ? <p className="muted">好友对战请先 <Link href="/login" className="text-link">登录</Link>。</p> : <>
-            <div className="duel-hub-main stack-lg">
-              <InviteInbox />
-              <Section title="发起挑战">
-                <ChallengePanel
-                  friends={friends.map((f) => ({
-                    id: f.id, nickname: f.nickname, friendCode: f.friendCode, tier: f.tier,
-                  }))}
-                />
-              </Section>
-            </div>
-
+      <section className="duel-hub">
+        <div className="duel-hub-main">
+          <span className="tag tag--leaf">联机对战</span>
+          <h2 className="setup-title">进同一个房间，比谁答得快</h2>
+          {user ? <RoomEntry /> : <p className="muted">联机对战请先 <Link href="/login" className="text-link">登录</Link>。</p>}
+        </div>
+        {user && <>
             <div className="duel-hub-side stack-lg">
               <div className="notice">
                 <div className="quota">
@@ -82,9 +69,12 @@ export default async function PkHub() {
                 )}
               </Section>
             </div>
-          </>}
-        </div>
-      </details>
+        </>}
+      </section>
+
+      <hr className="rule" />
+
+      <ActivityPanel />
     </div>
   )
 }

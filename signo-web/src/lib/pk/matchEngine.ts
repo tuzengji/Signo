@@ -1,106 +1,76 @@
-import { perQuestionDeadlineMs, scoreAnswer } from './modes'
 import {
   COUNTDOWN_MS,
+  MATCH_MAX_MS,
   TOTAL_QUESTIONS,
-  type AnswerRecord,
+  WRONG_LOCK_MS,
   type MatchPhase,
-  type PkMode,
   type PkPlayerScores,
   type PkQuestionInternal,
 } from './types'
 
-/** Pure state for a single match. No timers, no subscribers — those live in matchStore. */
+/** 一局对战的纯状态。计时器和订阅者放在 matchStore 里。
+ *
+ *  玩法：两人拿到同一组题，倒计时结束后同时开始，各做各的。答对才进下一题；
+ *  答错的选项作废，并且要停 WRONG_LOCK_MS 才能再选。先答完全部题目的人获胜。 */
 export type MatchCore = {
   matchId: string
   theme: string
-  mode: PkMode
-  modeConfig: { totalSec?: number }
   aId: string
   bId: string
   questions: PkQuestionInternal[]
   phase: MatchPhase
-  questionIndex: number
-  questionStartedAt: number // ms epoch (server time)
+  /** 各自答对的题数，同时也是各自当前的题号 */
   scores: PkPlayerScores
-  perRound: Record<string, AnswerRecord[]>
-  answeredThisRound: Set<string>
+  /** 各自在当前这道题上已经选错的选项 */
+  wrongChoices: Record<string, number[]>
+  /** 各自被罚停到什么时候（毫秒时间戳） */
+  lockedUntil: Record<string, number>
+  /** 各自累计答错的次数 */
+  mistakes: Record<string, number>
   endReason?: 'finished' | 'quit-a' | 'quit-b' | 'timeout'
-  startedAt: number // ms epoch when match was created (countdown started)
+  startedAt: number // 建局（开始倒计时）的时间
   playStartedAt?: number
+  /** 这一局是从哪个房间开出来的 */
+  roomCode?: string
 }
 
 export function createMatchCore(args: {
   matchId: string
   theme: string
-  mode: PkMode
-  modeConfig: { totalSec?: number }
   aId: string
   bId: string
   questions: PkQuestionInternal[]
   now: number
+  roomCode?: string
 }): MatchCore {
   return {
     matchId: args.matchId,
     theme: args.theme,
-    mode: args.mode,
-    modeConfig: args.modeConfig,
     aId: args.aId,
     bId: args.bId,
     questions: args.questions,
     phase: 'countdown',
-    questionIndex: 0,
-    questionStartedAt: args.now + COUNTDOWN_MS,
     scores: { [args.aId]: 0, [args.bId]: 0 },
-    perRound: { [args.aId]: [], [args.bId]: [] },
-    answeredThisRound: new Set(),
+    wrongChoices: { [args.aId]: [], [args.bId]: [] },
+    lockedUntil: { [args.aId]: 0, [args.bId]: 0 },
+    mistakes: { [args.aId]: 0, [args.bId]: 0 },
     startedAt: args.now,
+    roomCode: args.roomCode,
   }
 }
 
 export type Action =
   | { type: 'countdown-end'; now: number }
   | { type: 'answer'; userId: string; qIndex: number; choice: number; now: number }
-  | { type: 'round-timeout'; now: number } // hell mode per-question timeout
-  | { type: 'global-timeout'; now: number } // timed mode total deadline
+  | { type: 'timeout'; now: number }
   | { type: 'quit'; userId: string; now: number }
 
 export type ApplyResult =
-  | { ok: true; state: MatchCore; advanced: boolean; ended: boolean }
-  | { ok: false; error: 'phase-mismatch' | 'wrong-qindex' | 'already-answered' | 'unknown-user' }
+  | { ok: true; state: MatchCore; ended: boolean; isCorrect?: boolean }
+  | { ok: false; error: 'phase-mismatch' | 'wrong-qindex' | 'locked' | 'already-tried' | 'unknown-user' }
 
-function advance(state: MatchCore, now: number): MatchCore {
-  const next = state.questionIndex + 1
-  if (next >= TOTAL_QUESTIONS) {
-    return { ...state, phase: 'finished', endReason: state.endReason ?? 'finished' }
-  }
-  return {
-    ...state,
-    questionIndex: next,
-    questionStartedAt: now,
-    answeredThisRound: new Set(),
-  }
-}
-
-function recordTimeoutForUnanswered(state: MatchCore, now: number): MatchCore {
-  const next = { ...state, perRound: { ...state.perRound } }
-  for (const uid of [state.aId, state.bId]) {
-    if (state.answeredThisRound.has(uid)) continue
-    const delta = scoreAnswer(state.mode, false, now - state.questionStartedAt, true)
-    next.perRound[uid] = [
-      ...next.perRound[uid],
-      {
-        qIndex: state.questionIndex,
-        choice: -1,
-        msSpent: now - state.questionStartedAt,
-        scoreDelta: delta,
-        isCorrect: false,
-      },
-    ]
-    if (delta !== 0) {
-      next.scores = { ...next.scores, [uid]: (next.scores[uid] ?? 0) + delta }
-    }
-  }
-  return next
+export function matchDeadline(state: MatchCore): number {
+  return (state.playStartedAt ?? state.startedAt + COUNTDOWN_MS) + MATCH_MAX_MS
 }
 
 export function applyAction(state: MatchCore, action: Action): ApplyResult {
@@ -111,86 +81,55 @@ export function applyAction(state: MatchCore, action: Action): ApplyResult {
 
   if (action.type === 'countdown-end') {
     if (state.phase !== 'countdown') return { ok: false, error: 'phase-mismatch' }
-    return {
-      ok: true,
-      state: { ...state, phase: 'in-progress', questionStartedAt: action.now, playStartedAt: action.now },
-      advanced: true,
-      ended: false,
-    }
+    return { ok: true, state: { ...state, phase: 'in-progress', playStartedAt: action.now }, ended: false }
   }
 
   if (action.type === 'quit') {
-    const reason: 'quit-a' | 'quit-b' = action.userId === state.aId ? 'quit-a' : 'quit-b'
-    return {
-      ok: true,
-      state: { ...state, phase: 'finished', endReason: reason },
-      advanced: false,
-      ended: true,
-    }
+    return { ok: true, state: { ...state, phase: 'finished', endReason: action.userId === state.aId ? 'quit-a' : 'quit-b' }, ended: true }
   }
 
   if (state.phase !== 'in-progress') return { ok: false, error: 'phase-mismatch' }
 
-  // Enforce server deadlines even if a busy event loop has delayed its timers.
-  if (action.type === 'answer') {
-    if (state.mode === 'timed' && action.now >= (state.playStartedAt ?? state.startedAt + COUNTDOWN_MS) + (state.modeConfig.totalSec ?? 60) * 1000) {
-      return applyAction(state, { type: 'global-timeout', now: action.now })
+  // 就算计时器被繁忙的事件循环拖晚了，也按服务器时间收局
+  if (action.type === 'timeout' || action.now >= matchDeadline(state)) {
+    return { ok: true, state: { ...state, phase: 'finished', endReason: 'timeout' }, ended: true }
+  }
+
+  const { userId, qIndex, choice, now } = action
+  const at = state.scores[userId] ?? 0
+  if (qIndex !== at) return { ok: false, error: 'wrong-qindex' }
+  if (now < (state.lockedUntil[userId] ?? 0)) return { ok: false, error: 'locked' }
+  if (state.wrongChoices[userId]?.includes(choice)) return { ok: false, error: 'already-tried' }
+
+  if (choice !== state.questions[at].answerIndex) {
+    return {
+      ok: true,
+      ended: false,
+      isCorrect: false,
+      state: {
+        ...state,
+        wrongChoices: { ...state.wrongChoices, [userId]: [...(state.wrongChoices[userId] ?? []), choice] },
+        lockedUntil: { ...state.lockedUntil, [userId]: now + WRONG_LOCK_MS },
+        mistakes: { ...state.mistakes, [userId]: (state.mistakes[userId] ?? 0) + 1 },
+      },
     }
-    const deadline = perQuestionDeadlineMs(state.mode)
-    if (deadline !== null && action.now >= state.questionStartedAt + deadline) {
-      return applyAction(state, { type: 'round-timeout', now: action.now })
-    }
   }
 
-  if (action.type === 'global-timeout') {
-    if (state.mode !== 'timed') return { ok: false, error: 'phase-mismatch' }
-    let next = recordTimeoutForUnanswered(state, action.now)
-    next = { ...next, phase: 'finished', endReason: 'timeout' }
-    return { ok: true, state: next, advanced: false, ended: true }
-  }
-
-  if (action.type === 'round-timeout') {
-    if (perQuestionDeadlineMs(state.mode) === null) return { ok: false, error: 'phase-mismatch' }
-    const recorded = recordTimeoutForUnanswered(state, action.now)
-    const advanced = advance(recorded, action.now)
-    return { ok: true, state: advanced, advanced: true, ended: advanced.phase === 'finished' }
-  }
-
-  // type === 'answer'
-  if (action.userId !== state.aId && action.userId !== state.bId) {
-    return { ok: false, error: 'unknown-user' }
-  }
-  if (action.qIndex !== state.questionIndex) return { ok: false, error: 'wrong-qindex' }
-  if (state.answeredThisRound.has(action.userId)) {
-    return { ok: false, error: 'already-answered' }
-  }
-
-  const q = state.questions[state.questionIndex]
-  const isCorrect = action.choice === q.answerIndex
-  const msSpent = Math.max(0, action.now - state.questionStartedAt)
-  const delta = scoreAnswer(state.mode, isCorrect, msSpent, false)
-  const newAnswered = new Set(state.answeredThisRound)
-  newAnswered.add(action.userId)
-  let next: MatchCore = {
-    ...state,
-    answeredThisRound: newAnswered,
-    perRound: {
-      ...state.perRound,
-      [action.userId]: [
-        ...state.perRound[action.userId],
-        { qIndex: state.questionIndex, choice: action.choice, msSpent, scoreDelta: delta, isCorrect },
-      ],
+  const done = at + 1 >= TOTAL_QUESTIONS
+  return {
+    ok: true,
+    ended: done,
+    isCorrect: true,
+    state: {
+      ...state,
+      scores: { ...state.scores, [userId]: at + 1 },
+      wrongChoices: { ...state.wrongChoices, [userId]: [] },
+      ...(done ? { phase: 'finished' as const, endReason: 'finished' as const } : {}),
     },
-    scores: { ...state.scores, [action.userId]: (state.scores[action.userId] ?? 0) + delta },
   }
-  // Both players answered this round → advance immediately.
-  if (newAnswered.size === 2) {
-    next = advance(next, action.now)
-    return { ok: true, state: next, advanced: true, ended: next.phase === 'finished' }
-  }
-  return { ok: true, state: next, advanced: false, ended: false }
 }
 
+/** 弃权的人输；否则进度多的人赢；进度一样（只会出现在超时）算平局。 */
 export function determineWinner(state: MatchCore): string | null {
   if (state.endReason === 'quit-a') return state.bId
   if (state.endReason === 'quit-b') return state.aId
