@@ -5,8 +5,6 @@
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",
-    "open:local": "node scripts/open-local.cjs",
-    "open:lan": "node scripts/open-local.cjs --lan",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
