@@ -2,7 +2,8 @@ import type { LessonTreeItem } from '@/lib/curriculum/types'
 import type { LessonProgressMap } from '@/lib/progress/service'
 import type { ExamGate } from '@/lib/progress/finalExam'
 import { UnitJump } from './UnitJump'
-import { UnitSection, type LessonState, type UnitData } from './UnitSection'
+import { UnitSection, type LessonState, type Scenery, type UnitData } from './UnitSection'
+import type { MascotName } from './Mascot'
 import chapters from '../../../prisma/seed-data/authorized-expansion.json'
 import { sentenceChapters } from '@/lib/sentences/chapters'
 
@@ -17,6 +18,9 @@ const STEP_Y = 116
 const TOP = 50
 const CURATED_TOPICS = new Map(chapters.map((chapter) => [`dict-ext-unit-${chapter.key}`, chapter.key]))
 const THEMED_CHAPTERS = new Map(sentenceChapters.map((chapter) => [chapter.mainUnitId, chapter]))
+/* 路两边的花草树木（scripts/build-mascots.py 画的像素画）。大的放在两关之间的空地上，小的点在另一侧。 */
+const BIG_SCENERY = ['tree', 'pine', 'bush', 'mushroom', 'tree', 'bush', 'pine'] as const
+const SMALL_SCENERY = ['flower', 'grass', 'stone', 'grass', 'flower'] as const
 const PLATES = ['var(--color-leaf)', 'var(--color-butter)', 'var(--color-sky)', 'var(--color-peach)', 'var(--color-lilac)', 'var(--color-heart)']
 
 type Props = {
@@ -25,9 +29,11 @@ type Props = {
   examGates?: Record<string, ExamGate>
   mistakeCounts?: Record<string, number>
   completedUnitIds?: string[]
+  /** 站在「正在学的那一关」旁边的小动物（这位同学现在的等级） */
+  buddy?: MascotName
 }
 
-export function ForestPath({ units, progress, examGates, mistakeCounts = {}, completedUnitIds = [] }: Props) {
+export function ForestPath({ units, progress, examGates, mistakeCounts = {}, completedUnitIds = [], buddy = 'squirrel' }: Props) {
   const firstUnclearedLessonId = units
     .filter((unit) => !THEMED_CHAPTERS.has(unit.unit.id) && examGates?.[unit.unit.id]?.state !== 'locked-passed' && !completedUnitIds.includes(unit.unit.id))
     .flatMap((u) => u.lessons)
@@ -51,6 +57,7 @@ export function ForestPath({ units, progress, examGates, mistakeCounts = {}, com
               item: u,
               progress,
               index: ui,
+              buddy,
               open: u.unit.id === open?.unit.id,
               examGate: examGates?.[u.unit.id],
               mistakeCount: mistakeCounts[u.unit.id] ?? 0,
@@ -66,7 +73,7 @@ export function ForestPath({ units, progress, examGates, mistakeCounts = {}, com
   )
 }
 
-function unitData({ item, progress, index, open, examGate, mistakeCount, completedUnit, firstUnclearedLessonId }: {
+function unitData({ item, progress, index, open, examGate, mistakeCount, completedUnit, firstUnclearedLessonId, buddy }: {
   item: LessonTreeItem
   progress: LessonProgressMap
   index: number
@@ -75,6 +82,7 @@ function unitData({ item, progress, index, open, examGate, mistakeCount, complet
   mistakeCount: number
   completedUnit: boolean
   firstUnclearedLessonId: string | null
+  buddy: MascotName
 }): UnitData {
   const { unit, lessons } = item
   const nodes = lessons.map((lesson, i) => {
@@ -90,6 +98,18 @@ function unitData({ item, progress, index, open, examGate, mistakeCount, complet
     }
   })
   const chapter = THEMED_CHAPTERS.get(unit.id)
+  // 两关之间那段路的两侧是空的：一侧放一棵大的（或者小动物），另一侧点一株小的
+  const nextIndex = nodes.findIndex((node) => node.next)
+  const buddySlot = nextIndex < 0 ? -1 : Math.min(nextIndex, nodes.length - 2)
+  const scenery: Scenery[] = []
+  for (let i = 0; i + 1 < nodes.length; i++) {
+    const y = (nodes[i].y + nodes[i + 1].y) / 2
+    const bigOnLeft = nodes[i].x > 50
+    scenery.push(i === buddySlot
+      ? { kind: 'buddy', name: buddy, x: bigOnLeft ? 10 : 90, y: y - 4, size: 52 }
+      : { kind: 'plant', name: BIG_SCENERY[(index * 3 + i) % BIG_SCENERY.length], x: bigOnLeft ? 9 : 91, y, size: 44 })
+    if ((index + i) % 2 === 0) scenery.push({ kind: 'plant', name: SMALL_SCENERY[(index + i * 2) % SMALL_SCENERY.length], x: bigOnLeft ? 88 : 12, y: y + 14, size: 28 })
+  }
   return {
     id: unit.id,
     title: unit.title,
@@ -102,6 +122,7 @@ function unitData({ item, progress, index, open, examGate, mistakeCount, complet
     pathAhead: buildPath(nodes, () => true),
     pathDone: buildPath(nodes, (i) => nodes[i].state !== 'locked'),
     nodes,
+    scenery,
     mistakeCount,
     topic: CURATED_TOPICS.get(unit.id) ?? null,
     gate: examGate ?? { state: 'available' },

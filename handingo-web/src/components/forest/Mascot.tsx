@@ -38,7 +38,7 @@ const PICTURE: Record<MascotName, string> = {
   ant: 'ant', firefly: 'firefly', squirrel: 'squirrel', fox: 'fox', owl: 'owl', badger: 'badger', deer: 'deer', koala: 'owl', boar: 'badger',
 }
 
-/* 每只小动物身后垫一块错开的套印色，和主站「图片类图标」的印法一样 */
+/* 小动物是像素画（scripts/build-mascots.py 画的，32×32 格），身后垫一块圆形的浅色 */
 const PLATE: Record<MascotName, string> = {
   ant: 'var(--color-peach)', firefly: 'var(--color-butter)', squirrel: 'var(--color-peach)', fox: 'var(--color-leaf)',
   owl: 'var(--color-sky)', badger: 'var(--color-sage)', deer: 'var(--color-lilac)', koala: 'var(--color-sky)', boar: 'var(--color-sage)',
@@ -57,7 +57,7 @@ export function Mascot({ name, className, title, bare = false }: Props) {
   return (
     <span className={cn('mascot', bare && 'mascot--bare', className)} style={{ ['--plate' as string]: PLATE[name] }}>
       <Image
-        src={`/art/mascots/${PICTURE[name]}.webp`}
+        src={`/art/mascots/${PICTURE[name]}.svg`}
         alt={title ?? ''}
         aria-hidden={title ? undefined : true}
         width={160}

@@ -12,7 +12,7 @@ import {
 } from '@/lib/progress/finalExam'
 import { ECONOMY } from '@/config/economy'
 import { ForestPath } from '@/components/forest/ForestPath'
-import { Mascot } from '@/components/forest/Mascot'
+import { Mascot, TIER_MASCOT } from '@/components/forest/Mascot'
 import { DailyQuestBanner } from '@/components/home/DailyQuestBanner'
 import { StreakCard } from '@/components/home/StreakCard'
 import { LevelCard } from '@/components/home/LevelCard'
@@ -28,6 +28,7 @@ export default async function Home() {
       getCompletedUnitIds(user.id), listUnitPasses(user.id), getHud(user.id), getWeekActivity(user.id),
     ])
     : [{}, null, {}, [], [], null, []]
+  const buddy = TIER_MASCOT[user?.tier ?? 0] ?? 'squirrel'
   const themedIds = new Set(sentenceChapters.map((chapter) => chapter.mainUnitId))
   const themed = tree.filter((entry) => themedIds.has(entry.unit.id))
   const vocabulary = tree.filter((entry) => !themedIds.has(entry.unit.id))
@@ -68,7 +69,7 @@ export default async function Home() {
         {tree.length === 0 ? (
           <p className="empty">还没有课程。</p>
         ) : (
-          <ForestPath units={themed.length ? themed : tree} progress={progress} examGates={examGates} mistakeCounts={mistakeCounts} completedUnitIds={completedUnitIds} />
+          <ForestPath units={themed.length ? themed : tree} progress={progress} examGates={examGates} mistakeCounts={mistakeCounts} completedUnitIds={completedUnitIds} buddy={buddy} />
         )}
         {themed.length > 0 && vocabulary.length > 0 && <details className="more-units">
           <summary className="more-units-head">
@@ -76,7 +77,7 @@ export default async function Home() {
             <span className="grow">专项词汇练习</span>
             <Riso name="chevronDown" size={20} plain className="unit-caret" />
           </summary>
-          <ForestPath units={vocabulary} progress={progress} examGates={examGates} mistakeCounts={mistakeCounts} completedUnitIds={completedUnitIds} />
+          <ForestPath units={vocabulary} progress={progress} examGates={examGates} mistakeCounts={mistakeCounts} completedUnitIds={completedUnitIds} buddy={buddy} />
         </details>}
       </section>
 

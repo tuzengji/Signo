@@ -124,7 +124,8 @@ handingo-web/
 │  ├─ migrations/
 │  ├─ seed.ts                  # 导入基础章节、主题章节和徽章
 │  └─ seed-data/               # 各章节的选词；authorized-expansion.json 是扩充章节的目录
-├─ public/art/mascots/         # 七只段位小动物
+├─ public/art/                 # 像素画：avatars 头像，mascots 七只段位小动物，badges 徽章，scenery 路边的花草树木
+│                              # （都由 scripts/build-avatars.py 和 scripts/build-mascots.py 画出来，不要手改）
 ├─ scripts/
 │  ├─ build-fonts.py           # 生成标题和数字的字体子集
 │  ├─ install-themed-chapters.ts

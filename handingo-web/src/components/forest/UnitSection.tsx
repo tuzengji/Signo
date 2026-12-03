@@ -5,6 +5,8 @@ import { useState, type CSSProperties } from 'react'
 import type { ExamGate } from '@/lib/progress/finalExam'
 import { cn } from '@/lib/utils'
 import { Riso } from '@/components/ui/Riso'
+import Image from '@/components/ui/AppImage'
+import { Mascot, type MascotName } from './Mascot'
 import { FinalExamGate } from './FinalExamGate'
 
 export type LessonState = 'cleared' | 'current' | 'locked'
@@ -21,6 +23,11 @@ export type UnitNode = {
   y: number
 }
 
+/** 路边的东西：一株花草树木，或者站在当前关卡旁边的小动物。x 是百分比，y 是像素。 */
+export type Scenery =
+  | { kind: 'plant'; name: string; x: number; y: number; size: number }
+  | { kind: 'buddy'; name: MascotName; x: number; y: number; size: number }
+
 export type UnitData = {
   id: string
   title: string
@@ -33,6 +40,7 @@ export type UnitData = {
   pathAhead: string
   pathDone: string
   nodes: UnitNode[]
+  scenery: Scenery[]
   mistakeCount: number
   /** 词库里对应的主题；有的话给一个「先看看本章词语」的入口 */
   topic: string | null
@@ -66,6 +74,14 @@ export function UnitSection({ unit }: { unit: UnitData }) {
                 <path d={unit.pathAhead} className="route-ahead" vectorEffect="non-scaling-stroke" />
                 <path d={unit.pathDone} className="route-done" vectorEffect="non-scaling-stroke" />
               </svg>
+              {unit.scenery.map((item, i) => (
+                <span key={i} aria-hidden className={cn('scene', item.kind === 'buddy' && 'scene--buddy')}
+                  style={{ left: `${item.x}%`, top: item.y, width: item.size, height: item.size, '--d': `${i * 60}ms` } as CSSProperties}>
+                  {item.kind === 'buddy'
+                    ? <Mascot name={item.name} bare className="h-full w-full" />
+                    : <Image src={`/art/scenery/${item.name}.svg`} alt="" width={item.size} height={item.size} unoptimized />}
+                </span>
+              ))}
               {unit.nodes.map((node, i) => <LessonNode key={node.id} node={node} order={i + 1} />)}
             </div>
           )}

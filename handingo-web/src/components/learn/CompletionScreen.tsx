@@ -1,4 +1,6 @@
 'use client'
+import Image from '@/components/ui/AppImage'
+import { BADGE_ART } from '@/lib/badges/art'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Button } from '@/components/ui/button'
 import { Mascot, MASCOT_LABEL, TIER_MASCOT, type MascotName } from '@/components/forest/Mascot'
@@ -51,11 +53,11 @@ export function CompletionScreen({
     return () => timers.forEach((timer) => window.clearTimeout(timer))
   }, [result.stars, levelledUp])
 
-  const news: { key: string; icon: Parameters<typeof Riso>[0]['name']; plate: string; text: string }[] = []
+  const news: { key: string; icon: Parameters<typeof Riso>[0]['name']; plate: string; text: string; art?: string }[] = []
   if (streakMsg) news.push({ key: 'streak', icon: 'flame', plate: 'var(--color-peach)', text: streakMsg })
   if (result.dailyQuest.event === 'just-crossed') news.push({ key: 'quest', icon: 'chestOpen', plate: 'var(--color-butter)', text: `今日宝箱打开了 · +${result.dailyQuest.bonusXp} XP · +${result.dailyQuest.bonusLeaves} 落叶` })
   for (const team of result.teamBonuses ?? []) news.push({ key: team.teamId, icon: 'users', plate: 'var(--color-sky)', text: `《${team.teamName}》全员达成 · +${team.pctBps / 100}% · 你 +${team.xpCredited} XP` })
-  for (const badge of result.badgesEarned ?? []) news.push({ key: badge.slug, icon: 'medal', plate: 'var(--color-lilac)', text: `获得徽章「${badge.title}」` })
+  for (const badge of result.badgesEarned ?? []) news.push({ key: badge.slug, icon: 'medal', plate: BADGE_ART[badge.slug]?.seal ?? 'var(--color-lilac)', text: `获得徽章「${badge.title}」`, art: BADGE_ART[badge.slug] ? `/art/badges/${badge.slug}.svg` : undefined })
 
   return (
     <div className="quiz quiz-screen">
@@ -120,7 +122,7 @@ export function CompletionScreen({
         {news.length > 0 && (
           <ul className="finish-news">
             {news.map((item, i) => (
-              <li key={item.key} style={{ '--plate': item.plate, '--d': `${0.85 + i * 0.1}s` } as CSSProperties}><Riso name={item.icon} size={26} /> {item.text}</li>
+              <li key={item.key} style={{ '--plate': item.plate, '--d': `${0.85 + i * 0.1}s` } as CSSProperties}>{item.art ? <Image src={item.art} alt="" width={28} height={28} unoptimized className="pixel" /> : <Riso name={item.icon} size={26} />} {item.text}</li>
             ))}
           </ul>
         )}
