@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { buttonClass } from '@/components/ui/button'
 import { Riso } from '@/components/ui/Riso'
-import { getCompletedUnitIds, getLessonTree, getLockedUnitIds } from '@/lib/curriculum/service'
+import { getCompletedUnitIds, getLessonTree, getUnitAccess } from '@/lib/curriculum/service'
 import { getSessionUser } from '@/lib/auth/session'
 import { getLessonProgressMap, getUserProgress } from '@/lib/progress/service'
 import {
@@ -22,7 +22,7 @@ import { sentenceChapters } from '@/lib/sentences/chapters'
 
 export default async function Home() {
   const [tree, user] = await Promise.all([getLessonTree(), getSessionUser()])
-  const lockedUnitIds = await getLockedUnitIds(user?.id ?? null)
+  const access = await getUnitAccess(user?.id ?? null)
   const [progress, userProgress, mistakeCounts, completedUnitIds, passes, hud, week] = user
     ? await Promise.all([
       getLessonProgressMap(user.id), getUserProgress(user.id), getMistakeCountsByUnit(user.id),
@@ -70,7 +70,7 @@ export default async function Home() {
         {tree.length === 0 ? (
           <p className="empty">还没有课程。</p>
         ) : (
-          <ForestPath units={themed.length ? themed : tree} progress={progress} examGates={examGates} mistakeCounts={mistakeCounts} completedUnitIds={completedUnitIds} lockedUnitIds={lockedUnitIds} buddy={buddy} />
+          <ForestPath units={themed.length ? themed : tree} progress={progress} examGates={examGates} mistakeCounts={mistakeCounts} completedUnitIds={completedUnitIds} lockedUnitIds={access.locked} credits={access.credits.themed} buddy={buddy} />
         )}
         {themed.length > 0 && vocabulary.length > 0 && <details className="more-units">
           <summary className="more-units-head">
@@ -78,7 +78,7 @@ export default async function Home() {
             <span className="grow">专项词汇练习</span>
             <Riso name="chevronDown" size={20} plain className="unit-caret" />
           </summary>
-          <ForestPath units={vocabulary} progress={progress} examGates={examGates} mistakeCounts={mistakeCounts} completedUnitIds={completedUnitIds} lockedUnitIds={lockedUnitIds} buddy={buddy} />
+          <ForestPath units={vocabulary} progress={progress} examGates={examGates} mistakeCounts={mistakeCounts} completedUnitIds={completedUnitIds} lockedUnitIds={access.locked} credits={access.credits.vocabulary} buddy={buddy} />
         </details>}
       </section>
 

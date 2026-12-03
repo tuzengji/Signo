@@ -7,7 +7,7 @@ import { EXAM_QUESTION_COUNT } from '@/config/exam'
 import type { ExamAnswer } from './exam.schema'
 import { mainChapterLessonId, mainChapterSentenceId, sentenceChapters } from '@/lib/sentences/chapters'
 import { buildSentenceLesson } from '@/lib/sentences/library'
-import { lockedUnitIds, type TrackUnit } from './unlock'
+import { trackAccess, type TrackUnit } from './unlock'
 
 const themedUnitIds = sentenceChapters.map((chapter) => chapter.mainUnitId)
 const sentenceQuestions = new Map(sentenceChapters.flatMap((chapter) => chapter.units.flatMap((unit) =>
@@ -72,41 +72,59 @@ export async function getCompletedUnitIds(userId: string): Promise<string[]> {
   return [...new Set([...passes.map((pass) => pass.unitId), ...units.filter((unit) => unit.lessons.length > 0 && unit.lessons.every((lesson) => completed.has(lesson.id))).map((unit) => unit.id)])]
 }
 
-/** 这位同学（或游客，传 null）现在还锁着的单元。主题单元和专项词汇各是一条线，各自从头往后开。 */
-export async function getLockedUnitIds(userId: string | null): Promise<string[]> {
-  const [units, clears, passes] = await Promise.all([
+export type UnitAccess = {
+  /** 还锁着的单元（两条线的都在里面） */
+  locked: string[]
+  /** 两条线各自还有几个开放名额：主题单元一条线，专项词汇一条线 */
+  credits: { themed: number; vocabulary: number }
+}
+
+/** 这位同学（或游客，传 null）的单元开放情况。规则见 unlock.ts。 */
+export async function getUnitAccess(userId: string | null): Promise<UnitAccess> {
+  const [units, clears, passes, chosen] = await Promise.all([
     prisma.unit.findMany({ orderBy: { order: 'asc' }, select: { id: true, lessons: { select: { id: true, kind: true } } } }),
     userId ? prisma.lessonClear.findMany({ where: { userId }, select: { lessonId: true } }) : [],
     userId ? prisma.unitFinalExamPass.findMany({ where: { userId }, select: { unitId: true } }) : [],
+    userId ? prisma.unitUnlock.findMany({ where: { userId }, select: { unitId: true } }) : [],
   ])
   const cleared = new Set(clears.map((clear) => clear.lessonId))
   const passed = new Set(passes.map((pass) => pass.unitId))
+  const picked = new Set(chosen.map((row) => row.unitId))
   const toTrack = (unit: (typeof units)[number]): TrackUnit => {
     const core = unit.lessons.filter((lesson) => lesson.kind === 'vocabulary' || lesson.kind === 'themed')
     return {
       id: unit.id,
-      // 没有关卡的单元不挡路
+      // 没有关卡的单元算通关，不占着位置
       completed: passed.has(unit.id) || core.every((lesson) => cleared.has(lesson.id)),
       started: unit.lessons.some((lesson) => cleared.has(lesson.id)),
+      chosen: picked.has(unit.id),
     }
   }
-  return [
-    ...lockedUnitIds(units.filter((unit) => themedUnitIds.includes(unit.id)).map(toTrack)),
-    ...lockedUnitIds(units.filter((unit) => !themedUnitIds.includes(unit.id)).map(toTrack)),
-  ]
+  const themed = trackAccess(units.filter((unit) => themedUnitIds.includes(unit.id)).map(toTrack))
+  const vocabulary = trackAccess(units.filter((unit) => !themedUnitIds.includes(unit.id)).map(toTrack))
+  return { locked: [...themed.locked, ...vocabulary.locked], credits: { themed: themed.credits, vocabulary: vocabulary.credits } }
 }
 
 export async function isUnitUnlockedForUser(userId: string, unitId: string): Promise<boolean> {
-  return !(await getLockedUnitIds(userId)).includes(unitId)
+  return !(await getUnitAccess(userId)).locked.includes(unitId)
 }
 
-/** 一次通关之后新开的单元：拿通关前锁着的名单和现在比。 */
-export async function getNewlyUnlockedUnits(userId: string, lockedBefore: string[]): Promise<{ id: string; title: string }[]> {
-  if (lockedBefore.length === 0) return []
-  const lockedNow = new Set(await getLockedUnitIds(userId))
-  const opened = lockedBefore.filter((id) => !lockedNow.has(id))
-  if (opened.length === 0) return []
-  return prisma.unit.findMany({ where: { id: { in: opened } }, orderBy: { order: 'asc' }, select: { id: true, title: true } })
+export type ChooseUnitResult = 'OK' | 'NOT_FOUND' | 'NOT_LOCKED' | 'NO_CREDIT'
+
+/** 用一个名额开放一个锁着的单元。 */
+export async function chooseUnit(userId: string, unitId: string): Promise<ChooseUnitResult> {
+  if (!await prisma.unit.findUnique({ where: { id: unitId }, select: { id: true } })) return 'NOT_FOUND'
+  const access = await getUnitAccess(userId)
+  if (!access.locked.includes(unitId)) return 'NOT_LOCKED'
+  if (access.credits[themedUnitIds.includes(unitId) ? 'themed' : 'vocabulary'] < 1) return 'NO_CREDIT'
+  await prisma.unitUnlock.upsert({ where: { userId_unitId: { userId, unitId } }, create: { userId, unitId }, update: {} })
+  return 'OK'
+}
+
+/** 手里的名额一共几个（两条线加起来）。通关前后各问一次，多出来的就是这次新得的。 */
+export async function countUnitCredits(userId: string): Promise<number> {
+  const { credits } = await getUnitAccess(userId)
+  return credits.themed + credits.vocabulary
 }
 
 export async function isLessonUnlockedForUser(
@@ -127,20 +145,12 @@ export async function isLessonUnlockedForUser(
   const passedUnits = await getCompletedUnitIds(userId)
   if (passedUnits.includes(target.unitId)) return true
   if (await prisma.lessonClear.findFirst({ where: { userId, lessonId }, select: { id: true } })) return true
-  // 单元还锁着（前面的单元没通关）：里面的关卡都进不去
+  // 单元还锁着：里面的关卡都进不去
   if (!await isUnitUnlockedForUser(userId, target.unitId)) return false
 
-  const themed = themedUnitIds.includes(target.unitId)
+  // 开着的单元里，关卡一关一关往下开（不同单元之间互不牵连）
   const previousLessons = await prisma.lesson.findMany({
-    where: themed
-      ? { unitId: target.unitId, order: { lt: target.order } }
-      : {
-        unitId: { notIn: [...passedUnits, ...themedUnitIds] },
-        OR: [
-          { unit: { order: { lt: target.unit.order } } },
-          { unit: { order: target.unit.order }, order: { lt: target.order } },
-        ],
-      },
+    where: { unitId: target.unitId, order: { lt: target.order } },
     select: { id: true },
   })
 

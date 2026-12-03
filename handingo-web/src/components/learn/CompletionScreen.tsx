@@ -57,7 +57,7 @@ export function CompletionScreen({
   if (streakMsg) news.push({ key: 'streak', icon: 'flame', plate: 'var(--color-peach)', text: streakMsg })
   if (result.dailyQuest.event === 'just-crossed') news.push({ key: 'quest', icon: 'chestOpen', plate: 'var(--color-butter)', text: `今日宝箱打开了 · +${result.dailyQuest.bonusXp} XP · +${result.dailyQuest.bonusLeaves} 落叶` })
   for (const team of result.teamBonuses ?? []) news.push({ key: team.teamId, icon: 'users', plate: 'var(--color-sky)', text: `《${team.teamName}》全员达成 · +${team.pctBps / 100}% · 你 +${team.xpCredited} XP` })
-  for (const unit of result.unlockedUnits ?? []) news.push({ key: `unit-${unit.id}`, icon: 'sprout', plate: 'var(--color-leaf)', text: `新单元开了「${unit.title}」` })
+  if (result.unitCredits) news.push({ key: 'unit-credit', icon: 'sprout', plate: 'var(--color-leaf)', text: '通关一个单元：可以再开放一个新单元' })
   for (const badge of result.badgesEarned ?? []) news.push({ key: badge.slug, icon: 'medal', plate: BADGE_ART[badge.slug]?.seal ?? 'var(--color-lilac)', text: `获得徽章「${badge.title}」`, art: BADGE_ART[badge.slug] ? `/art/badges/${badge.slug}.svg` : undefined })
 
   return (

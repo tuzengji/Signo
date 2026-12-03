@@ -29,24 +29,21 @@ type Props = {
   examGates?: Record<string, ExamGate>
   mistakeCounts?: Record<string, number>
   completedUnitIds?: string[]
-  /** 还锁着的单元（前面的没通关） */
+  /** 还锁着的单元 */
   lockedUnitIds?: string[]
+  /** 这条线上还有几个开放名额（每通关一个单元得一个） */
+  credits?: number
   /** 站在「正在学的那一关」旁边的小动物（这位同学现在的等级） */
   buddy?: MascotName
 }
 
-export function ForestPath({ units, progress, examGates, mistakeCounts = {}, completedUnitIds = [], lockedUnitIds = [], buddy = 'squirrel' }: Props) {
+export function ForestPath({ units, progress, examGates, mistakeCounts = {}, completedUnitIds = [], lockedUnitIds = [], credits = 0, buddy = 'squirrel' }: Props) {
   const isLocked = (u: LessonTreeItem) => lockedUnitIds.includes(u.unit.id)
-  const firstUnclearedLessonId = units
-    .filter((unit) => !THEMED_CHAPTERS.has(unit.unit.id) && examGates?.[unit.unit.id]?.state !== 'locked-passed' && !completedUnitIds.includes(unit.unit.id))
-    .flatMap((u) => u.lessons)
-    .find((lesson) => !progress[lesson.id])?.id ?? null
 
   // 默认展开正在学的那个单元：先找学到一半的，再找还没学完的。
   const cleared = (u: LessonTreeItem) => u.lessons.filter((lesson) => progress[lesson.id]).length
   const reachable = units.filter((u) => !isLocked(u))
   const open = reachable.find((u) => cleared(u) > 0 && cleared(u) < u.lessons.length)
-    ?? reachable.find((u) => u.lessons.some((lesson) => lesson.id === firstUnclearedLessonId))
     ?? reachable.find((u) => cleared(u) < u.lessons.length)
     ?? units[0]
 
@@ -63,13 +60,13 @@ export function ForestPath({ units, progress, examGates, mistakeCounts = {}, com
               index: ui,
               buddy,
               locked: isLocked(u),
+              credits,
               open: u.unit.id === open?.unit.id,
               examGate: examGates?.[u.unit.id],
               mistakeCount: mistakeCounts[u.unit.id] ?? 0,
               completedUnit: completedUnitIds.includes(u.unit.id),
-              firstUnclearedLessonId: THEMED_CHAPTERS.has(u.unit.id)
-                ? u.lessons.find((lesson) => !progress[lesson.id])?.id ?? null
-                : firstUnclearedLessonId,
+              // 每个开着的单元各有自己的「下一关」：单元之间互不牵连
+              firstUnclearedLessonId: u.lessons.find((lesson) => !progress[lesson.id])?.id ?? null,
             })}
           />
         ))}
@@ -78,7 +75,7 @@ export function ForestPath({ units, progress, examGates, mistakeCounts = {}, com
   )
 }
 
-function unitData({ item, progress, index, open, examGate, mistakeCount, completedUnit, firstUnclearedLessonId, buddy, locked }: {
+function unitData({ item, progress, index, open, examGate, mistakeCount, completedUnit, firstUnclearedLessonId, buddy, locked, credits }: {
   item: LessonTreeItem
   progress: LessonProgressMap
   index: number
@@ -89,12 +86,13 @@ function unitData({ item, progress, index, open, examGate, mistakeCount, complet
   firstUnclearedLessonId: string | null
   buddy: MascotName
   locked: boolean
+  credits: number
 }): UnitData {
   const { unit, lessons } = item
   // 锁着的单元只画一条横幅，里面的东西一概不用算
   if (locked) {
     return {
-      id: unit.id, title: unit.title, index, plate: PLATES[index % PLATES.length], locked: true,
+      id: unit.id, title: unit.title, index, plate: PLATES[index % PLATES.length], locked: true, credits,
       cleared: 0, total: lessons.length, open: false, height: 0, pathAhead: '', pathDone: '',
       nodes: [], scenery: [], mistakeCount: 0, topic: null, gate: { state: 'available' }, electives: [],
     }
@@ -130,6 +128,7 @@ function unitData({ item, progress, index, open, examGate, mistakeCount, complet
     index,
     plate: PLATES[index % PLATES.length],
     locked: false,
+    credits: 0,
     cleared: lessons.filter((lesson) => progress[lesson.id]).length,
     total: lessons.length,
     open,

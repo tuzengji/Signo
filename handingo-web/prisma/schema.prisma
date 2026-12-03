@@ -42,6 +42,7 @@ model User {
   unitExamPasses    UnitFinalExamPass[]
   reviewSessions   ReviewSession[]
   mistakeNotes MistakeNote[]
+  unitUnlocks  UnitUnlock[]
   messagesSent     FriendMessage[] @relation("MessageFrom")
   messagesReceived FriendMessage[] @relation("MessageTo")
 }
@@ -103,6 +104,19 @@ model Unit {
   iconKey     String
   lessons     Lesson[]
   examPasses  UnitFinalExamPass[]
+  unlocks     UnitUnlock[]
+}
+
+/// 同学用「开放名额」挑开的单元（每通关一个单元得一个名额）。
+model UnitUnlock {
+  id        String   @id @default(cuid())
+  userId    String
+  unitId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  unit      Unit     @relation(fields: [unitId], references: [id])
+
+  @@unique([userId, unitId])
 }
 
 model Lesson {

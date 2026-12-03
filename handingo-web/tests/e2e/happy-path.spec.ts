@@ -57,15 +57,18 @@ test('sign up -> home -> play first lesson -> see XP', async ({ page }) => {
   await expect(page.locator('.week li.is-today')).toHaveClass(/is-lit/)
   await expect(page.locator('.node--cleared')).toHaveCount(1)
 
-  // 第一单元还没通关：后面的单元锁着，点了也打不开，里面的关卡不画出来
+  // 一开始开着前 5 个单元；后面的锁着，里面的关卡不画出来。还没通关过单元，所以没有开放名额
   const main = page.locator('.home-main > .path')
-  await expect(main.locator('details.unit')).toHaveCount(1)
+  await expect(main.locator('details.unit')).toHaveCount(5)
   const locked = main.getByTestId('unit-locked').first()
   await expect(locked).toBeVisible()
-  await locked.click({ force: true })
-  await expect(locked).toHaveClass(/is-nudged/)
-  await expect(main.locator('details.unit')).toHaveCount(1)
   await expect(main.locator('.unit--locked .node')).toHaveCount(0)
+  await locked.click()
+  await expect(page.getByTestId('unit-sheet').first()).toBeVisible()
+  await expect(page.getByTestId('unit-open')).toHaveCount(0)
+  await expect(page.getByTestId('unit-exam').first()).toBeVisible()
+  await page.getByTestId('unit-sheet-close').first().click()
+  await expect(main.locator('details.unit')).toHaveCount(5)
 
   // 导航三项（主线、知识竞赛、词典），没有「个人」和「好友」：点右上角自己的头像进个人页，这时头像亮着
   await expect(page.locator('.topnav a')).toHaveCount(3)

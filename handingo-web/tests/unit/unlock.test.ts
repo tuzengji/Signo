@@ -1,31 +1,44 @@
 import { describe, expect, it } from 'vitest'
-import { lockedUnitIds, type TrackUnit } from '@/lib/curriculum/unlock'
+import { INITIAL_OPEN, trackAccess, type TrackUnit } from '@/lib/curriculum/unlock'
 
-const unit = (id: string, state: 'done' | 'started' | 'new'): TrackUnit => ({ id, completed: state === 'done', started: state !== 'new' })
+type State = 'new' | 'started' | 'done' | 'chosen' | 'chosen-done'
+const unit = (id: string, state: State = 'new'): TrackUnit => ({
+  id, completed: state === 'done' || state === 'chosen-done', started: state !== 'new' && state !== 'chosen', chosen: state.startsWith('chosen'),
+})
+const track = (...states: State[]) => states.map((state, i) => unit(`u${i + 1}`, state))
+const fresh = (count: number) => track(...Array.from({ length: count }, () => 'new' as const))
 
-describe('lockedUnitIds', () => {
-  it('新同学只开第一个单元', () => {
-    expect(lockedUnitIds([unit('a', 'new'), unit('b', 'new'), unit('c', 'new')])).toEqual(['b', 'c'])
+describe('trackAccess', () => {
+  it('一开始开着前 5 个，其余锁着，没有名额', () => {
+    expect(INITIAL_OPEN).toBe(5)
+    expect(trackAccess(fresh(8))).toEqual({ locked: ['u6', 'u7', 'u8'], credits: 0 })
+    expect(trackAccess(fresh(3))).toEqual({ locked: [], credits: 0 })
   })
 
-  it('正在学的单元开着，它后面的锁着', () => {
-    expect(lockedUnitIds([unit('a', 'done'), unit('b', 'started'), unit('c', 'new')])).toEqual(['c'])
+  it('每通关一个单元得一个名额', () => {
+    expect(trackAccess(track('done', 'new', 'new', 'new', 'new', 'new', 'new')).credits).toBe(1)
+    expect(trackAccess(track('done', 'done', 'started', 'new', 'new', 'new', 'new', 'new')).credits).toBe(2)
   })
 
-  it('通关一个，开下一个', () => {
-    expect(lockedUnitIds([unit('a', 'done'), unit('b', 'new'), unit('c', 'new')])).toEqual(['c'])
-    expect(lockedUnitIds([unit('a', 'done'), unit('b', 'done'), unit('c', 'new')])).toEqual([])
+  it('挑开一个单元用掉一个名额，挑开的单元就开着', () => {
+    const access = trackAccess(track('done', 'new', 'new', 'new', 'new', 'new', 'chosen', 'new'))
+    expect(access).toEqual({ locked: ['u6', 'u8'], credits: 0 })
   })
 
-  it('全部通关后没有锁着的', () => {
-    expect(lockedUnitIds([unit('a', 'done'), unit('b', 'done')])).toEqual([])
-    expect(lockedUnitIds([])).toEqual([])
+  it('挑开的单元通关后又得一个名额', () => {
+    expect(trackAccess(track('done', 'new', 'new', 'new', 'new', 'new', 'chosen-done', 'new'))).toEqual({ locked: ['u6', 'u8'], credits: 1 })
   })
 
-  it('以前跳着学过的单元保持开着，但不替后面的单元开门', () => {
-    // 第一单元没学完，第三单元学过一部分（规则上线之前留下的进度）
-    expect(lockedUnitIds([unit('a', 'started'), unit('b', 'new'), unit('c', 'started'), unit('d', 'new')])).toEqual(['b', 'd'])
-    // 第三单元以前就通关了：它自己开着，第二、第四单元仍然要等前面的都通关
-    expect(lockedUnitIds([unit('a', 'new'), unit('b', 'new'), unit('c', 'done'), unit('d', 'new')])).toEqual(['b', 'd'])
+  it('直接考过综合复习的锁着的单元也算通关，得一个名额', () => {
+    expect(trackAccess(track('new', 'new', 'new', 'new', 'new', 'new', 'done', 'new'))).toEqual({ locked: ['u6', 'u8'], credits: 1 })
+  })
+
+  it('没有锁着的单元时名额没有用处，记 0；名额不会多过锁着的单元数', () => {
+    expect(trackAccess(track('done', 'done', 'done')).credits).toBe(0)
+    expect(trackAccess(track('done', 'done', 'done', 'done', 'done', 'new')).credits).toBe(1)
+  })
+
+  it('早先规则下学过一部分的单元保持开着，不占名额', () => {
+    expect(trackAccess(track('new', 'new', 'new', 'new', 'new', 'new', 'started', 'new'))).toEqual({ locked: ['u6', 'u8'], credits: 0 })
   })
 })

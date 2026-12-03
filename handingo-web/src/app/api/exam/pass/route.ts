@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getSessionUser } from '@/lib/auth/session'
-import { getLockedUnitIds, getNewlyUnlockedUnits, validateExamAnswers } from '@/lib/curriculum/service'
+import { countUnitCredits, validateExamAnswers } from '@/lib/curriculum/service'
 import { ExamPassInput } from '@/lib/curriculum/exam.schema'
 import { recordSubmittedAnswers } from '@/lib/curriculum/attempts'
 import { logger } from '@/lib/logger'
@@ -20,10 +20,7 @@ export async function POST(req: Request) {
     if (await getUnitPassDate(user.id, unitId)) {
       return NextResponse.json({ error: 'UNIT_ALREADY_PASSED' }, { status: 409 })
     }
-    const lockedBefore = await getLockedUnitIds(user.id)
-    if (lockedBefore.includes(unitId)) {
-      return NextResponse.json({ error: 'UNIT_LOCKED' }, { status: 403 })
-    }
+    const creditsBefore = await countUnitCredits(user.id)
     const error = await validateExamAnswers(unitId, answers)
     if (error) {
       return NextResponse.json({ error }, { status: error === 'BAD_QUESTIONS' ? 400 : 409 })
@@ -40,7 +37,7 @@ export async function POST(req: Request) {
       lessonsCleared: passResult.clearedLessonIds.length,
       xpDelta,
       leavesDelta,
-      unlockedUnits: await getNewlyUnlockedUnits(user.id, lockedBefore),
+      ...(await countUnitCredits(user.id).then((credits) => (credits > creditsBefore ? { unitCredits: credits } : {}))),
     })
   } catch (err) {
     logger.error({ err }, 'exam.pass: failed')

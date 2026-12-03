@@ -65,8 +65,8 @@ export const ClearLessonResult = z.object({
     description: z.string(),
     emoji: z.string(),
   })).optional(),
-  /** 这次通关之后新开的单元 */
-  unlockedUnits: z.array(z.object({ id: z.string(), title: z.string() })).optional(),
+  /** 这次通关新得了开放名额：现在手里一共有几个 */
+  unitCredits: z.number().int().optional(),
 })
 
 export type ClearLessonResult = z.infer<typeof ClearLessonResult>

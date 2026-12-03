@@ -1,7 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
+import { useRouter } from 'next/navigation'
+import { appFetch } from '@/lib/basePath'
+import { Button, buttonClass } from '@/components/ui/button'
+import { feel } from '@/lib/feel'
 import type { ExamGate } from '@/lib/progress/finalExam'
 import { cn } from '@/lib/utils'
 import { Riso } from '@/components/ui/Riso'
@@ -33,8 +37,10 @@ export type UnitData = {
   title: string
   index: number
   plate: string
-  /** 前面的单元还没通关，这个单元打不开 */
+  /** 这个单元还锁着 */
   locked: boolean
+  /** 锁着的单元：这条线上现在还有几个开放名额 */
+  credits: number
   cleared: number
   total: number
   open: boolean
@@ -54,22 +60,7 @@ export type UnitData = {
 export function UnitSection({ unit }: { unit: UnitData }) {
   const [shown, setShown] = useState(unit.open)
   const done = unit.total > 0 && unit.cleared === unit.total
-  const [nudged, setNudged] = useState(0)
-
-  // 锁着的单元：一条灰色的横幅，点一下只是晃一晃
-  if (unit.locked) {
-    return (
-      <div id={`unit-${unit.id}`} className="unit unit--locked">
-        <button type="button" key={nudged} className={cn('unit-head', nudged > 0 && 'is-nudged')} aria-disabled="true"
-          aria-label={`第 ${unit.index + 1} 单元「${unit.title}」还没开：先通关前面的单元`} data-testid="unit-locked"
-          onClick={() => setNudged((n) => n + 1)}>
-          <span className="unit-no num" aria-hidden>{unit.index + 1}</span>
-          <span className="unit-title">{unit.title}</span>
-          <Riso name="lock" size={22} plain className="unit-lock" />
-        </button>
-      </div>
-    )
-  }
+  if (unit.locked) return <LockedUnit unit={unit} />
 
   return (
     <details id={`unit-${unit.id}`} className="unit" open={unit.open} style={{ '--plate': unit.plate } as CSSProperties}
@@ -140,6 +131,59 @@ export function UnitSection({ unit }: { unit: UnitData }) {
         </div>
       )}
     </details>
+  )
+}
+
+/* 锁着的单元：一条灰色的横幅。点开是一张小卡片：手里有名额就可以开放它，也可以直接去考综合复习（通过就算通关）。 */
+function LockedUnit({ unit }: { unit: UnitData }) {
+  const router = useRouter()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const canOpen = unit.credits > 0
+
+  async function open() {
+    if (busy) return
+    setBusy(true); setFailed(false)
+    try {
+      const res = await appFetch('/api/learn/unlock-unit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ unitId: unit.id }) })
+      if (res.status === 401) { router.push('/login'); return }
+      if (!res.ok) throw new Error(String(res.status))
+      feel.finish()
+      dialog.current?.close()
+      router.refresh()
+      // 页面换成开着的样子之后，把这个单元展开并滚过去
+      const started = Date.now()
+      const timer = window.setInterval(() => {
+        const element = document.getElementById(`unit-${unit.id}`)
+        if (element instanceof HTMLDetailsElement) {
+          element.open = true
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          window.clearInterval(timer)
+        } else if (Date.now() - started > 5000) window.clearInterval(timer)
+      }, 150)
+    } catch { setFailed(true) } finally { setBusy(false) }
+  }
+
+  return (
+    <div id={`unit-${unit.id}`} className={cn('unit unit--locked', canOpen && 'can-open')}>
+      <button type="button" className="unit-head" aria-haspopup="dialog" data-testid="unit-locked"
+        aria-label={`第 ${unit.index + 1} 单元「${unit.title}」还没开放`} onClick={() => { setFailed(false); dialog.current?.showModal() }}>
+        <span className="unit-no num" aria-hidden>{unit.index + 1}</span>
+        <span className="unit-title">{unit.title}</span>
+        {canOpen ? <span className="unit-open-chip">可开放</span> : <Riso name="lock" size={22} plain className="unit-lock" />}
+      </button>
+      <dialog ref={dialog} className="sheet leave" data-testid="unit-sheet">
+        <h2 className="leave-title">{unit.title}</h2>
+        <p className="leave-note">
+          {canOpen ? <>你有 <span className="num">{unit.credits}</span> 个开放名额。</> : '每通关一个单元，就能再开放一个。'}
+        </p>
+        {failed && <p role="alert" className="notice notice--bad">没开成，再试一次。</p>}
+        {canOpen && <Button size="lg" className="btn--block" onClick={open} disabled={busy} data-testid="unit-open">{busy ? '正在开放…' : '开放这个单元'}</Button>}
+        <Link href={`/exam/${unit.id}`} className={buttonClass('ink', 'md', 'btn--block')} data-testid="unit-exam">直接考综合复习</Link>
+        <Button variant="ghost" className="btn--block" onClick={() => dialog.current?.close()} data-testid="unit-sheet-close">先不了</Button>
+      </dialog>
+    </div>
   )
 }
 

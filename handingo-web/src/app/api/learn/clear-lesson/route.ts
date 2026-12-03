@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { ClearLessonInput } from '@/lib/curriculum/learn.schema'
-import { getLockedUnitIds, getNewlyUnlockedUnits, getQuestionsMapForLesson, isLessonUnlockedForUser } from '@/lib/curriculum/service'
+import { countUnitCredits, getQuestionsMapForLesson, isLessonUnlockedForUser } from '@/lib/curriculum/service'
 import { validateCompleteCorrectAnswers } from '@/lib/curriculum/clearValidation'
 import { onLessonClear } from '@/lib/progress/service'
 import { getSessionUser } from '@/lib/auth/session'
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: validation.code }, { status })
     }
 
-    const lockedBefore = await getLockedUnitIds(user.id)
+    const creditsBefore = await countUnitCredits(user.id)
     if (parsed.data.practiceId) await recordSubmittedAnswers(user.id, parsed.data.practiceId, 'lesson', answers)
     const result = await onLessonClear({
       userId: user.id,
@@ -48,7 +48,8 @@ export async function POST(req: Request) {
       graded: validation.graded,
       totalInLesson: correctMap.size,
     })
-    return NextResponse.json({ ...result, unlockedUnits: await getNewlyUnlockedUnits(user.id, lockedBefore) })
+    const credits = await countUnitCredits(user.id)
+    return NextResponse.json(credits > creditsBefore ? { ...result, unitCredits: credits } : result)
   } catch (err) {
     logger.error({ err }, 'clear-lesson: service failed')
     return NextResponse.json({ error: 'server error' }, { status: 500 })

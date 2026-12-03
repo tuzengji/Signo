@@ -72,13 +72,17 @@ async def main():
         await pg.wait_for_timeout(800); await pg.screenshot(path=f"{OUT}/home-after.png", full_page=True)
         log(f"3 结算（{xp}）和等级条都在；回到首页后连胜 1 天、今天那一格亮了、第一关变金色、「开始」移到第二关 ok")
 
-        # 学习路线是一条线：第一个单元没通关，后面的都锁着，综合复习考验也进不去
-        main = pg.locator(".home-main > .path"); await expect(main.locator("details.unit")).to_have_count(1)
+        # 学习路线：开着前 5 个单元，其余锁着。锁着的单元点开是一张小卡片：没有名额时不能开放，但可以直接去考综合复习
+        main = pg.locator(".home-main > .path"); await expect(main.locator("details.unit")).to_have_count(5)
         locked = await main.get_by_test_id("unit-locked").count(); assert locked > 0
-        second = (await main.locator(".unit--locked").first.get_attribute("id")).replace("unit-", "", 1)
-        assert (await pg.request.post(B + "/api/exam/pool", data={"unitId": second})).status == 403
-        await pg.goto(B + "/exam/" + second, wait_until="networkidle"); await expect(pg.get_by_test_id("exam-locked")).to_be_visible()
-        log(f"3b 第一个单元没通关时，后面 {locked} 个单元锁着，锁着的单元的综合复习考验进不去 ok")
+        last = (await main.locator(".unit--locked").last.get_attribute("id")).replace("unit-", "", 1)
+        assert (await pg.request.post(B + "/api/learn/unlock-unit", data={"unitId": last})).status == 409
+        assert (await pg.request.post(B + "/api/exam/pool", data={"unitId": last})).status == 200
+        await main.locator(f"#unit-{last} [data-testid=unit-locked]").click(); await expect(pg.locator(f"#unit-{last} [data-testid=unit-sheet]")).to_be_visible()
+        assert await pg.locator(f"#unit-{last} [data-testid=unit-open]").count() == 0
+        await pg.wait_for_timeout(400); await pg.screenshot(path=f"{OUT}/unit-sheet.png")
+        await pg.locator(f"#unit-{last} [data-testid=unit-exam]").click(); await pg.wait_for_url(B + "/exam/" + last); await pg.goto(B + "/", wait_until="networkidle")
+        log(f"3b 开着前 5 个单元，后面 {locked} 个锁着；没通关过单元时不能开放，但锁着的单元可以直接去考综合复习 ok")
 
         for path in ["/me", "/pk", "/leaderboard", "/leaderboard?scope=friends", "/mistakes", "/dictionary", "/badges", "/friends", "/teams"]:
             await pg.goto(B + path, wait_until="networkidle")

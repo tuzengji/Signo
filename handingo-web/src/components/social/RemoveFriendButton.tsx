@@ -27,10 +27,8 @@ export function RemoveFriendButton({ friendCode, nickname }: { friendCode: strin
       <dialog ref={dialog} className="sheet leave" data-testid="friend-remove-sheet">
         <h2 className="leave-title">删除好友「{nickname}」吗？</h2>
         <p className="leave-note">删除后你们不能再互发消息。</p>
-        <div className="leave-go">
-          <Button onClick={() => dialog.current?.close()}>先不删</Button>
-          <Button variant="danger" onClick={remove} disabled={busy} data-testid="friend-remove-confirm">删除</Button>
-        </div>
+        <Button size="lg" className="btn--block" onClick={() => dialog.current?.close()}>先不删</Button>
+        <Button variant="ghost" className="btn--block leave-go" onClick={remove} disabled={busy} data-testid="friend-remove-confirm">删除</Button>
       </dialog>
     </>
   )
