@@ -12,7 +12,7 @@ export function isImmersiveRoute(pathname: string): boolean {
 
 export type Tab = { href: string; label: string; icon: RisoName; match: (path: string) => boolean }
 
-/** 手机底部导航和电脑顶部导航共用的四个入口。 */
+/** 手机底部导航和电脑顶部导航共用的三个入口。「个人」不在这里：点右上角自己的头像进去。 */
 export const TABS: Tab[] = [
   {
     href: '/', label: '主线', icon: 'sprout',
@@ -20,10 +20,11 @@ export const TABS: Tab[] = [
   },
   { href: '/pk', label: '知识竞赛', icon: 'trophy', match: (p) => p.startsWith('/pk') || p === '/leaderboard' },
   { href: '/dictionary', label: '词典', icon: 'book', match: (p) => p.startsWith('/dictionary') || p === '/mistakes' || p.startsWith('/wordbook') || p === '/review' },
-  {
-    href: '/me', label: '个人', icon: 'user',
-    match: (p) => p === '/me' || p === '/badges' || p === '/friends' || p === '/teams' || p.startsWith('/teams/') || p.startsWith('/profile'),
-  },
 ]
+
+/** 个人页和从它进去的几页：这时右上角的头像亮起来。 */
+export function isProfileRoute(p: string): boolean {
+  return p === '/me' || p.startsWith('/me/') || p === '/badges' || p === '/friends' || p === '/teams' || p.startsWith('/teams/') || p.startsWith('/profile')
+}
 
 export const AUTH_ROUTES = new Set(['/login', '/register'])

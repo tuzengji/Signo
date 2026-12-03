@@ -23,24 +23,17 @@ export default async function DictionaryPage({ searchParams }: {
       <div className="lookup">
         <div className="lookup-side stack">
         <BookSwitch current="dictionary" />
-        <form action={withBasePath('/dictionary')} method="get" className="stack" style={{ gap: 14 }}>
-          <label className="field">
-            <span className="field-label">查找词语或同义词</span>
-            <input name="q" defaultValue={result.q} maxLength={80} placeholder="例如：爸爸、地铁、键盘" className="input" enterKeyHint="search" />
-          </label>
-          <div className="options options--2">
-            <div className="field">
-              <span className="field-label" id="dictionary-module-label">来源</span>
-              <Select key={`module:${result.module}`} name="module" defaultValue={result.module} labelledBy="dictionary-module-label" testId="dictionary-module"
-                options={[{ value: '', label: '全部来源' }, ...modules.map((m) => ({ value: m.name, label: m.name, note: m.count.toLocaleString('zh-CN') }))]} />
-            </div>
-            <div className="field">
-              <span className="field-label" id="dictionary-topic-label">课程主题</span>
-              <Select key={`topic:${result.topic}`} name="topic" defaultValue={result.topic} labelledBy="dictionary-topic-label" testId="dictionary-topic"
-                options={[{ value: '', label: '全部主题' }, ...topics.map((topic) => ({ value: topic.key, label: topic.title, note: String(topic.count) }))]} />
-            </div>
+        <form action={withBasePath('/dictionary')} method="get" className="stack" style={{ gap: 12 }}>
+          <div className="lookup-search">
+            <input name="q" defaultValue={result.q} maxLength={80} aria-label="查找词语或同义词" placeholder="查词语，例如：爸爸、地铁" className="input" enterKeyHint="search" />
+            <Button type="submit" aria-label="查找" className="lookup-go"><Riso name="search" size={22} plain /></Button>
           </div>
-          <Button type="submit" className="btn--block"><Riso name="search" size={18} plain /> 查找</Button>
+          <div className="options options--2">
+            <Select key={`module:${result.module}`} name="module" defaultValue={result.module} label="来源" submitOnChange testId="dictionary-module"
+              options={[{ value: '', label: '全部来源' }, ...modules.map((m) => ({ value: m.name, label: m.name, note: m.count.toLocaleString('zh-CN') }))]} />
+            <Select key={`topic:${result.topic}`} name="topic" defaultValue={result.topic} label="课程主题" submitOnChange testId="dictionary-topic"
+              options={[{ value: '', label: '全部主题' }, ...topics.map((topic) => ({ value: topic.key, label: topic.title, note: String(topic.count) }))]} />
+          </div>
         </form>
         </div>
 

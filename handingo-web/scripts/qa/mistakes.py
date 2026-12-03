@@ -95,14 +95,17 @@ async def run(br, width, height):
     await pg.goto(B + "/dictionary", wait_until="networkidle"); assert await pg.locator("select").count() == 0
     topic = pg.get_by_test_id("dictionary-topic"); await topic.click(); await expect(pg.get_by_role("listbox")).to_be_visible(); await pg.wait_for_timeout(300); await pg.screenshot(path=f"{OUT}/select-{width}.png")
     assert await pg.evaluate(overflow) <= 1
-    await pg.get_by_role("option").nth(1).click(); await expect(pg.get_by_role("listbox")).to_have_count(0); picked = (await topic.inner_text()).strip(); assert picked and picked != "全部主题"
+    # 选完就生效，不用再点查找
+    await pg.get_by_role("option").nth(1).click(); await pg.wait_for_url("**/dictionary?**topic=**"); await pg.wait_for_load_state("networkidle")
+    topic = pg.get_by_test_id("dictionary-topic"); await expect(pg.get_by_role("listbox")).to_have_count(0); picked = (await topic.inner_text()).strip(); assert picked and picked != "全部主题"
     module = pg.get_by_test_id("dictionary-module"); await module.focus(); await pg.keyboard.press("ArrowDown"); await pg.keyboard.press("Escape"); await expect(pg.get_by_role("listbox")).to_have_count(0)
     await topic.click(); await pg.get_by_test_id("dictionary-count").click(); await expect(pg.get_by_role("listbox")).to_have_count(0)
     await pg.get_by_role("button", name="查找").click(); await pg.wait_for_url("**/dictionary?**topic=**"); await pg.wait_for_load_state("networkidle")
     assert "topic=&" not in pg.url + "&" and (await pg.get_by_test_id("dictionary-topic").inner_text()).strip() == picked
     count = await pg.get_by_test_id("dictionary-entry").count(); assert count > 0
     # 键盘：下移两项，回车选中
-    await module.focus(); await pg.keyboard.press("Enter"); await pg.keyboard.press("ArrowDown"); await pg.keyboard.press("Enter"); assert (await module.inner_text()).strip() != "全部来源"
+    await module.focus(); await pg.keyboard.press("Enter"); await pg.keyboard.press("ArrowDown"); await pg.keyboard.press("Enter")
+    await pg.wait_for_url("**/dictionary?**module=%**"); await pg.wait_for_load_state("networkidle"); assert (await pg.get_by_test_id("dictionary-module").inner_text()).strip() != "全部来源"
     log(f"[{width}] 6 词典的下拉菜单是页面自己画的：鼠标、键盘、点别处收起都正常，选「{picked}」后查到 {count} 个词 ok")
     await ctx.close()
 

@@ -81,9 +81,11 @@ test('词典的下拉菜单是页面自己画的，不用系统原生的 select'
   const topic = page.getByTestId('dictionary-topic')
   await topic.click()
   await expect(page.getByRole('listbox')).toBeVisible()
+  // 选完就生效，不用再点查找
   await page.getByRole('option').nth(1).click()
+  await page.waitForURL(/\/dictionary\?.*topic=[^&]+/)
   await expect(page.getByRole('listbox')).toHaveCount(0)
-  const picked = (await topic.innerText()).trim()
+  const picked = (await page.getByTestId('dictionary-topic').innerText()).trim()
   expect(picked).not.toBe('全部主题')
 
   // 键盘：回车打开，下移一项，回车选中；Esc 收起
@@ -95,8 +97,10 @@ test('词典的下拉菜单是页面自己画的，不用系统原生的 select'
   await expect(page.getByRole('listbox')).toHaveCount(0)
   await expect(source).toHaveText('全部来源')
 
+  // 查词语时筛选还留着
+  await page.getByRole('textbox', { name: '查找词语或同义词' }).fill('画')
   await page.getByRole('button', { name: '查找' }).click()
-  await page.waitForURL(/\/dictionary\?.*topic=[^&]+/)
+  await page.waitForURL(/\/dictionary\?.*q=%E7%94%BB.*topic=[^&]+/)
   await expect(page.getByTestId('dictionary-topic')).toHaveText(picked)
   await expect(page.getByTestId('dictionary-entry').first()).toBeVisible()
 })

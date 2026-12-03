@@ -9,6 +9,8 @@ import { AppMain } from '@/components/nav/AppMain'
 export const metadata: Metadata = {
   title: '手语多邻国 · Handingo',
   description: '每天几分钟，一关一关学手语。',
+  // 苹果手机「添加到主屏幕」后：全屏打开，桌面上的名字用中文名
+  appleWebApp: { capable: true, title: '手语多邻国', statusBarStyle: 'default' },
 }
 
 export const viewport: Viewport = {

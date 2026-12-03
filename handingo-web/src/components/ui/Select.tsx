@@ -9,12 +9,16 @@ export type SelectOption = { value: string; label: string; note?: string }
 /* 下拉选择。不用系统原生的 <select>（它的候选菜单是系统的灰色样式，和页面不搭），
  * 自己画一块按钮和一张候选卡片。放在表单里时靠一个隐藏的 input 提交值。
  * 键盘：上下键移动，回车或空格选中，Esc 收起，Home、End 跳到头尾。 */
-export function Select({ name, options, defaultValue = '', labelledBy, onChange, testId, className }: {
+export function Select({ name, options, defaultValue = '', labelledBy, label, onChange, submitOnChange = false, testId, className }: {
   name?: string
   options: SelectOption[]
   defaultValue?: string
   /** 字段标题那个元素的 id */
   labelledBy?: string
+  /** 没有看得见的标题时，读屏用的名字 */
+  label?: string
+  /** 选完就提交所在的表单（筛选用，省一次点按） */
+  submitOnChange?: boolean
   onChange?: (value: string) => void
   testId?: string
   className?: string
@@ -26,6 +30,7 @@ export function Select({ name, options, defaultValue = '', labelledBy, onChange,
   const [up, setUp] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLUListElement>(null)
+  const hidden = useRef<HTMLInputElement>(null)
   const picked = Math.max(0, options.findIndex((option) => option.value === value))
 
   function show() {
@@ -43,7 +48,13 @@ export function Select({ name, options, defaultValue = '', labelledBy, onChange,
     if (!option) return
     setValue(option.value)
     setOpen(false)
-    if (option.value !== value) onChange?.(option.value)
+    if (option.value === value) return
+    onChange?.(option.value)
+    if (submitOnChange && hidden.current) {
+      // 这一下就要提交：不等重新渲染，先把值写进隐藏的 input
+      hidden.current.value = option.value
+      hidden.current.form?.requestSubmit()
+    }
   }
 
   // 点到别处就收起
@@ -83,7 +94,7 @@ export function Select({ name, options, defaultValue = '', labelledBy, onChange,
 
   return (
     <div ref={root} className={cn('pick', open && 'is-open', up && 'is-up', className)}>
-      {name && <input type="hidden" name={name} value={value} />}
+      {name && <input ref={hidden} type="hidden" name={name} value={value} />}
       <button
         type="button"
         id={`${id}-button`}
@@ -93,6 +104,7 @@ export function Select({ name, options, defaultValue = '', labelledBy, onChange,
         aria-expanded={open}
         aria-controls={`${id}-list`}
         aria-labelledby={labelledBy ? `${labelledBy} ${id}-button` : undefined}
+        aria-label={!labelledBy && label ? `${label}：${options[picked]?.label ?? ''}` : undefined}
         aria-activedescendant={open ? `${id}-${active}` : undefined}
         data-testid={testId}
         onClick={() => (open ? setOpen(false) : show())}
@@ -102,7 +114,7 @@ export function Select({ name, options, defaultValue = '', labelledBy, onChange,
         <Riso name="chevronDown" size={18} plain className="pick-caret" />
       </button>
       {open && (
-        <ul ref={list} id={`${id}-list`} role="listbox" aria-labelledby={labelledBy} className="pick-menu">
+        <ul ref={list} id={`${id}-list`} role="listbox" aria-labelledby={labelledBy} aria-label={labelledBy ? undefined : label} className="pick-menu">
           {options.map((option, index) => (
             <li
               key={option.value}

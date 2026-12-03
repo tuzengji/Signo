@@ -2,7 +2,8 @@
 """Draw the seven pixel-art forest animals (the level mascots), the badge icons, the path scenery and the logo.
 
     python3 scripts/build-mascots.py            # writes public/art/{mascots,badges,scenery}/*.svg and public/art/logo.svg;
-                                                # with Pillow installed also src/app/icon.png and src/app/apple-icon.png
+                                                # with Pillow installed also src/app/icon.png, src/app/apple-icon.png
+                                                # and public/art/app-192.png, app-512.png (home-screen icons)
     python3 scripts/build-mascots.py sheet.png  # also renders a contact sheet to look at (needs Pillow)
 
 Each animal is a 32x32 pixel figure, drawn the same way as the avatars (scripts/build-avatars.py):
@@ -656,6 +657,15 @@ def write_icons():
         for (x, y), colour in logo_pixels(rounded).items():
             draw.rectangle([x * scale, y * scale, (x + 1) * scale - 1, (y + 1) * scale - 1], fill=colour)
         image.save(ROOT / "src/app" / name)
+    # 手机「添加到桌面」用的两张：整张铺满绿色，小猫留在中间八成以内（系统会把四周裁成圆角或圆形）
+    for size, scale in ((192, 9), (512, 24)):
+        image = Image.new("RGB", (size, size), LOGO_TILE)
+        draw = ImageDraw.Draw(image)
+        pad = (size - LOGO_N * scale) // 2
+        for (x, y), colour in logo_pixels(False).items():
+            draw.rectangle([pad + x * scale, pad + y * scale, pad + (x + 1) * scale - 1, pad + (y + 1) * scale - 1], fill=colour)
+        draw.rectangle([0, pad + (LOGO_N - 2) * scale, size, size], fill=LOGO_DEEP)
+        image.save(ROOT / "public/art" / f"app-{size}.png")
     return True
 
 

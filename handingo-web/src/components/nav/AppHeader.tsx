@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { TierBadge } from '@/components/forest/TierBadge'
 import { BrandMark, Riso } from '@/components/ui/Riso'
 import { cn } from '@/lib/utils'
-import { AUTH_ROUTES, isImmersiveRoute, TABS } from './routeChrome'
+import { AUTH_ROUTES, isImmersiveRoute, isProfileRoute, TABS } from './routeChrome'
 
 type HeaderUser = {
   friendCode: string
@@ -19,6 +19,7 @@ export function AppHeader({ user, hud = null }: { user: HeaderUser; hud?: Header
   const pathname = usePathname() ?? '/'
   if (isImmersiveRoute(pathname)) return null
   const auth = AUTH_ROUTES.has(pathname)
+  const profile = isProfileRoute(pathname)
 
   return (
     <header className={cn('topbar', user && 'topbar--user')}>
@@ -47,7 +48,7 @@ export function AppHeader({ user, hud = null }: { user: HeaderUser; hud?: Header
                 <span className="hud-item hud-item--leaves"><Riso name="leaf" size={22} /><span className="num">{hud.leaves}</span></span>
               </Link>
             )}
-            <Link href="/me" aria-label="个人" className="tier-link">
+            <Link href="/me" aria-label="个人" aria-current={profile ? 'page' : undefined} className={cn('tier-link', profile && 'is-on')} data-testid="me-link">
               <TierBadge tier={user.tier} avatar={user.avatar} />
             </Link>
           </>

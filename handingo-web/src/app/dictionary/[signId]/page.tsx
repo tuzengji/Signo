@@ -46,7 +46,7 @@ export default async function DictionaryEntryPage({ params }: { params: Promise<
       <hr className="rule" />
       <div className="small muted">
         <p>素材来源：{entry.source?.book ?? '《国家通用手语词典：全四册》'}</p>
-        {entry.source && <p>整理来源：北京大学学生爱心社手语分社词库 · <a href={entry.source.sourceUrl} target="_blank" rel="noreferrer" className="text-link" style={{ minHeight: 0, display: 'inline' }}>查看原词条</a></p>}
+        {entry.source && <p>整理来源：北京大学学生爱心社手语分社词库 · <a href={entry.source.sourceUrl} target="_blank" rel="noreferrer" className="inline-link">查看原词条</a></p>}
       </div>
     </div>
   )
