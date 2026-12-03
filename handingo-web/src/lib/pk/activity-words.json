@@ -1,0 +1,702 @@
+{
+  "seedling": [
+    {
+      "signId": 5321,
+      "label": "我"
+    },
+    {
+      "signId": 3753,
+      "label": "你"
+    },
+    {
+      "signId": 4819,
+      "label": "他"
+    },
+    {
+      "signId": 5322,
+      "label": "我们"
+    },
+    {
+      "signId": 3755,
+      "label": "你们"
+    },
+    {
+      "signId": 1045,
+      "label": "大家"
+    },
+    {
+      "signId": 4240,
+      "label": "人"
+    },
+    {
+      "signId": 2138,
+      "label": "好"
+    },
+    {
+      "signId": 1767,
+      "label": "感谢"
+    },
+    {
+      "signId": 6178,
+      "label": "再见"
+    },
+    {
+      "signId": 249,
+      "label": "抱歉"
+    },
+    {
+      "signId": 3487,
+      "label": "没关系"
+    },
+    {
+      "signId": 4592,
+      "label": "是"
+    },
+    {
+      "signId": 4706,
+      "label": "谁"
+    },
+    {
+      "signId": 4452,
+      "label": "什么"
+    },
+    {
+      "signId": 2994,
+      "label": "可以"
+    },
+    {
+      "signId": 3899,
+      "label": "朋友"
+    },
+    {
+      "signId": 1711,
+      "label": "爸爸"
+    },
+    {
+      "signId": 3658,
+      "label": "妈妈"
+    },
+    {
+      "signId": 1816,
+      "label": "哥哥"
+    },
+    {
+      "signId": 2720,
+      "label": "姐姐"
+    },
+    {
+      "signId": 1219,
+      "label": "弟弟"
+    },
+    {
+      "signId": 3524,
+      "label": "妹妹"
+    },
+    {
+      "signId": 2518,
+      "label": "家"
+    },
+    {
+      "signId": 5717,
+      "label": "学校"
+    },
+    {
+      "signId": 3140,
+      "label": "老师"
+    },
+    {
+      "signId": 5708,
+      "label": "学生"
+    },
+    {
+      "signId": 2746,
+      "label": "今天"
+    },
+    {
+      "signId": 3608,
+      "label": "明天"
+    },
+    {
+      "signId": 6652,
+      "label": "昨天"
+    },
+    {
+      "signId": 5201,
+      "label": "晚上"
+    },
+    {
+      "signId": 1562,
+      "label": "吃"
+    },
+    {
+      "signId": 2145,
+      "label": "喝"
+    },
+    {
+      "signId": 4707,
+      "label": "水"
+    },
+    {
+      "signId": 3975,
+      "label": "苹果"
+    },
+    {
+      "signId": 5504,
+      "label": "香蕉"
+    },
+    {
+      "signId": 3464,
+      "label": "猫"
+    },
+    {
+      "signId": 1913,
+      "label": "狗"
+    },
+    {
+      "signId": 4608,
+      "label": "手"
+    },
+    {
+      "signId": 5059,
+      "label": "头"
+    },
+    {
+      "signId": 1463,
+      "label": "耳"
+    },
+    {
+      "signId": 309,
+      "label": "鼻"
+    },
+    {
+      "signId": 3039,
+      "label": "口"
+    },
+    {
+      "signId": 5781,
+      "label": "眼"
+    },
+    {
+      "signId": 4644,
+      "label": "书"
+    },
+    {
+      "signId": 1039,
+      "label": "大"
+    },
+    {
+      "signId": 5542,
+      "label": "小"
+    },
+    {
+      "signId": 1429,
+      "label": "多"
+    },
+    {
+      "signId": 4415,
+      "label": "少"
+    }
+  ],
+  "leaf": [
+    {
+      "signId": 5889,
+      "label": "医院"
+    },
+    {
+      "signId": 5885,
+      "label": "医生"
+    },
+    {
+      "signId": 5951,
+      "label": "银行"
+    },
+    {
+      "signId": 4392,
+      "label": "商店"
+    },
+    {
+      "signId": 3439,
+      "label": "买"
+    },
+    {
+      "signId": 3443,
+      "label": "卖"
+    },
+    {
+      "signId": 4085,
+      "label": "钱"
+    },
+    {
+      "signId": 5880,
+      "label": "衣服"
+    },
+    {
+      "signId": 1206,
+      "label": "地铁"
+    },
+    {
+      "signId": 2387,
+      "label": "火车"
+    },
+    {
+      "signId": 1597,
+      "label": "飞机"
+    },
+    {
+      "signId": 3372,
+      "label": "旅行"
+    },
+    {
+      "signId": 1859,
+      "label": "工作"
+    },
+    {
+      "signId": 6662,
+      "label": "作业"
+    },
+    {
+      "signId": 313,
+      "label": "考试"
+    },
+    {
+      "signId": 885,
+      "label": "厨房"
+    },
+    {
+      "signId": 3871,
+      "label": "跑步"
+    },
+    {
+      "signId": 6040,
+      "label": "游泳"
+    },
+    {
+      "signId": 708,
+      "label": "唱歌"
+    },
+    {
+      "signId": 5367,
+      "label": "跳舞"
+    },
+    {
+      "signId": 1263,
+      "label": "电影"
+    },
+    {
+      "signId": 4950,
+      "label": "天气"
+    },
+    {
+      "signId": 4172,
+      "label": "晴"
+    },
+    {
+      "signId": 5552,
+      "label": "小时"
+    },
+    {
+      "signId": 1801,
+      "label": "高兴"
+    },
+    {
+      "signId": 1644,
+      "label": "生气"
+    },
+    {
+      "signId": 179,
+      "label": "帮助"
+    },
+    {
+      "signId": 2731,
+      "label": "介绍"
+    },
+    {
+      "signId": 4259,
+      "label": "认识"
+    },
+    {
+      "signId": 1254,
+      "label": "电话"
+    },
+    {
+      "signId": 4614,
+      "label": "手机"
+    },
+    {
+      "signId": 1885,
+      "label": "公园"
+    },
+    {
+      "signId": 718,
+      "label": "超市"
+    },
+    {
+      "signId": 6163,
+      "label": "运动"
+    },
+    {
+      "signId": 5779,
+      "label": "颜色"
+    }
+  ],
+  "branch": [
+    {
+      "signId": 6095,
+      "label": "预约"
+    },
+    {
+      "signId": 4073,
+      "label": "报名"
+    },
+    {
+      "signId": 2926,
+      "label": "会议"
+    },
+    {
+      "signId": 2538,
+      "label": "驾驶证"
+    },
+    {
+      "signId": 5284,
+      "label": "温度计"
+    },
+    {
+      "signId": 5213,
+      "label": "网络"
+    },
+    {
+      "signId": 3553,
+      "label": "密码"
+    },
+    {
+      "signId": 5291,
+      "label": "文件"
+    },
+    {
+      "signId": 1728,
+      "label": "复印"
+    },
+    {
+      "signId": 559,
+      "label": "裁判"
+    },
+    {
+      "signId": 1053751,
+      "label": "规则"
+    },
+    {
+      "signId": 3230,
+      "label": "训练"
+    },
+    {
+      "signId": 1053663,
+      "label": "志愿者"
+    },
+    {
+      "signId": 1685,
+      "label": "服务"
+    },
+    {
+      "signId": 5088,
+      "label": "图书馆"
+    },
+    {
+      "signId": 6223,
+      "label": "博物馆"
+    },
+    {
+      "signId": 574,
+      "label": "参观"
+    },
+    {
+      "signId": 2012,
+      "label": "环境"
+    },
+    {
+      "signId": 218,
+      "label": "保护"
+    },
+    {
+      "signId": 2591,
+      "label": "健康"
+    },
+    {
+      "signId": 2560,
+      "label": "检查"
+    },
+    {
+      "signId": 4621,
+      "label": "手术"
+    },
+    {
+      "signId": 5830,
+      "label": "药房"
+    },
+    {
+      "signId": 4606,
+      "label": "收据"
+    },
+    {
+      "signId": 5952,
+      "label": "银行卡"
+    },
+    {
+      "signId": 2461,
+      "label": "计划"
+    },
+    {
+      "signId": 4890,
+      "label": "讨论"
+    },
+    {
+      "signId": 1053257,
+      "label": "选择"
+    },
+    {
+      "signId": 2725,
+      "label": "解决"
+    },
+    {
+      "signId": 3083,
+      "label": "困难"
+    },
+    {
+      "signId": 4265,
+      "label": "责任"
+    },
+    {
+      "signId": 2153,
+      "label": "合作"
+    },
+    {
+      "signId": 2791,
+      "label": "经验"
+    },
+    {
+      "signId": 400,
+      "label": "表达"
+    },
+    {
+      "signId": 3225,
+      "label": "联系"
+    },
+    {
+      "signId": 5620,
+      "label": "信息"
+    },
+    {
+      "signId": 2637,
+      "label": "交通"
+    },
+    {
+      "signId": 49,
+      "label": "安全"
+    },
+    {
+      "signId": 4433,
+      "label": "社区"
+    },
+    {
+      "signId": 3163,
+      "label": "礼貌"
+    },
+    {
+      "signId": 1052441,
+      "label": "创作"
+    },
+    {
+      "signId": 4429,
+      "label": "设计"
+    },
+    {
+      "signId": 6265,
+      "label": "摄影"
+    }
+  ],
+  "tree": [
+    {
+      "signId": 1053109,
+      "label": "算法"
+    },
+    {
+      "signId": 1053067,
+      "label": "数据库"
+    },
+    {
+      "signId": 1051302,
+      "label": "编程"
+    },
+    {
+      "signId": 1051305,
+      "label": "编译"
+    },
+    {
+      "signId": 5997,
+      "label": "硬盘"
+    },
+    {
+      "signId": 3725,
+      "label": "内存"
+    },
+    {
+      "signId": 1686,
+      "label": "服务器"
+    },
+    {
+      "signId": 1051339,
+      "label": "操作系统"
+    },
+    {
+      "signId": 5292,
+      "label": "文件夹"
+    },
+    {
+      "signId": 1052587,
+      "label": "分辨率"
+    },
+    {
+      "signId": 1052879,
+      "label": "浏览器"
+    },
+    {
+      "signId": 5463,
+      "label": "下载"
+    },
+    {
+      "signId": 1053015,
+      "label": "上传"
+    },
+    {
+      "signId": 1052582,
+      "label": "防火墙"
+    },
+    {
+      "signId": 5441,
+      "label": "细胞"
+    },
+    {
+      "signId": 4454,
+      "label": "神经"
+    },
+    {
+      "signId": 4468,
+      "label": "肾"
+    },
+    {
+      "signId": 1755,
+      "label": "肝"
+    },
+    {
+      "signId": 1610,
+      "label": "肺"
+    },
+    {
+      "signId": 5150,
+      "label": "唾液"
+    },
+    {
+      "signId": 4243,
+      "label": "人工耳蜗"
+    },
+    {
+      "signId": 850,
+      "label": "抽象"
+    },
+    {
+      "signId": 3395,
+      "label": "逻辑"
+    },
+    {
+      "signId": 1748,
+      "label": "概念"
+    },
+    {
+      "signId": 5111,
+      "label": "推理"
+    },
+    {
+      "signId": 5485,
+      "label": "现象"
+    },
+    {
+      "signId": 301,
+      "label": "本质"
+    },
+    {
+      "signId": 2474,
+      "label": "规律"
+    },
+    {
+      "signId": 1053231,
+      "label": "效率"
+    },
+    {
+      "signId": 4208,
+      "label": "权利"
+    },
+    {
+      "signId": 5923,
+      "label": "义务"
+    },
+    {
+      "signId": 1512,
+      "label": "法律"
+    },
+    {
+      "signId": 5489,
+      "label": "宪法"
+    },
+    {
+      "signId": 2785,
+      "label": "经济"
+    },
+    {
+      "signId": 5051,
+      "label": "统计"
+    },
+    {
+      "signId": 2454,
+      "label": "几何"
+    },
+    {
+      "signId": 6269,
+      "label": "哲学"
+    },
+    {
+      "signId": 1283,
+      "label": "雕塑"
+    },
+    {
+      "signId": 4782,
+      "label": "素描"
+    },
+    {
+      "signId": 5071,
+      "label": "透视"
+    },
+    {
+      "signId": 1051195,
+      "label": "构图"
+    },
+    {
+      "signId": 1051463,
+      "label": "对比"
+    },
+    {
+      "signId": 1051564,
+      "label": "饱和度"
+    },
+    {
+      "signId": 1053609,
+      "label": "竞技"
+    },
+    {
+      "signId": 3426,
+      "label": "马拉松"
+    },
+    {
+      "signId": 1054402,
+      "label": "击剑"
+    }
+  ]
+}

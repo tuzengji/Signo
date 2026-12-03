@@ -1,0 +1,313 @@
+// Prisma schema for Handingo (手语多邻国)
+// See plan §Task 2 and spec §Prisma
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id             String        @id @default(cuid())
+  username       String        @unique
+  passwordHash   String
+  nickname       String
+  friendCode     String        @unique
+  passportId     String?       @unique          // 手语分社统一通行证的用户 UUID；旧的用户名账号在接过来之前为空
+  avatarSeed     String        @default("default") // 头像：像素小猫的名字，见 src/lib/profile/avatars.ts；"default" 是橘猫
+  bio            String        @default("")        // 个人签名，一行
+  role           String        @default("user") // user | admin
+  tier           Int           @default(1)      // 1..7 森林段位
+  pkScore        Int           @default(1000)
+  pkWins         Int           @default(0)
+  pkLosses       Int           @default(0)
+  totalXp        Int           @default(0)
+  weeklyXp       Int           @default(0)
+  leaves         Int           @default(0)      // 落叶货币
+  currentStreak  Int           @default(0)
+  bestStreak     Int           @default(0)
+  lastClearDate  String?                        // YYYY-MM-DD, 最近一次通关日
+  createdAt      DateTime      @default(now())
+  attempts       Attempt[]
+  clears         LessonClear[]
+  daily          DailyStat[]
+  badges         UserBadge[]
+  teamMemberships TeamMember[]
+  pkInvitesSent     PkInvite[]  @relation("PkInviteFromUser")
+  pkInvitesReceived PkInvite[]  @relation("PkInviteToUser")
+  pkDailyXp         PkDailyXp[]
+  unitExamPasses    UnitFinalExamPass[]
+  reviewSessions   ReviewSession[]
+  mistakeNotes MistakeNote[]
+}
+
+model Badge {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  title       String
+  description String
+  emoji       String
+  sortOrder   Int         @default(0)
+  unlocks     UserBadge[]
+}
+
+model UserBadge {
+  id         String   @id @default(cuid())
+  userId     String
+  badgeId    String
+  unlockedAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+  badge      Badge    @relation(fields: [badgeId], references: [id])
+
+  @@unique([userId, badgeId])
+}
+
+model Friendship {
+  id        String   @id @default(cuid())
+  userAId   String                            // canonical ordered: userAId < userBId
+  userBId   String
+  createdAt DateTime @default(now())
+
+  @@unique([userAId, userBId])
+  @@index([userAId])
+  @@index([userBId])
+}
+
+model Unit {
+  id          String   @id @default(cuid())
+  order       Int
+  title       String
+  description String
+  iconKey     String
+  lessons     Lesson[]
+  examPasses  UnitFinalExamPass[]
+}
+
+model Lesson {
+  id        String        @id @default(cuid())
+  unitId    String
+  order     Int
+  title     String
+  kind      String        @default("vocabulary")
+  unit      Unit          @relation(fields: [unitId], references: [id])
+  questions Question[]
+  clears    LessonClear[]
+}
+
+model Question {
+  id            String    @id @default(cuid())
+  lessonId      String
+  order         Int
+  type          String // sign2word | word2sign
+  promptText    String?
+  contextText   String?
+  promptMediaId String?
+  promptMedia   Media?    @relation(fields: [promptMediaId], references: [id])
+  choicesJson   String // JSON string array
+  answerIndex   Int
+  explanation   String?
+  lesson        Lesson    @relation(fields: [lessonId], references: [id])
+  attempts      Attempt[]
+  mistakeNotes  MistakeNote[]
+}
+
+model Media {
+  id         String     @id @default(cuid())
+  kind       String // image | video
+  path       String // served under /signs/... for images
+  durationMs Int?
+  signer     String?
+  license    String?
+  questions  Question[]
+}
+
+model Attempt {
+  id         String   @id @default(cuid())
+  userId     String
+  questionId String
+  isCorrect  Boolean
+  answeredAt DateTime @default(now())
+  msSpent    Int
+  choice     Int?
+  origin     String   @default("legacy")
+  practiceId String?
+  eventId    String?  @unique
+  user       User     @relation(fields: [userId], references: [id])
+  question   Question @relation(fields: [questionId], references: [id])
+
+  @@index([userId, answeredAt])
+  @@index([userId, practiceId])
+}
+
+/// 错题本：同学答题时自己点「加入错题本」收下的题目（不是系统自动记的）。
+model MistakeNote {
+  id         String   @id @default(cuid())
+  userId     String
+  questionId String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+  question   Question @relation(fields: [questionId], references: [id])
+
+  @@unique([userId, questionId])
+  @@index([userId, createdAt])
+}
+
+model ReviewSession {
+  id              String    @id @default(cuid())
+  userId          String
+  unitId          String?
+  questionIdsJson String
+  createdAt       DateTime  @default(now())
+  completedAt     DateTime?
+  resultJson      String?
+  user            User      @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+}
+
+model LessonClear {
+  id        String   @id @default(cuid())
+  userId    String
+  lessonId  String
+  clearedAt DateTime @default(now())
+  stars     Int
+  practiceId String?
+  resultJson String?
+  user      User     @relation(fields: [userId], references: [id])
+  lesson    Lesson   @relation(fields: [lessonId], references: [id])
+
+  @@unique([userId, lessonId, practiceId])
+}
+
+model DailyStat {
+  userId               String
+  date                 String   // YYYY-MM-DD
+  xp                   Int      @default(0)
+  leaves               Int      @default(0)
+  lessonsCleared       Int      @default(0)
+  dailyQuestClaimedAt  DateTime?
+  user                 User     @relation(fields: [userId], references: [id])
+
+  @@id([userId, date])
+}
+
+// ——— 团队协作（每日任务全员达成则全员获得当天 XP +19~21% 加成） ———
+
+model Team {
+  id        String           @id @default(cuid())
+  name      String
+  ownerId   String
+  createdAt DateTime         @default(now())
+  members   TeamMember[]
+  invites   TeamInvite[]
+  bonuses   TeamBonusEvent[]
+}
+
+model TeamMember {
+  id       String   @id @default(cuid())
+  teamId   String
+  userId   String
+  joinedAt DateTime @default(now())
+  team     Team     @relation(fields: [teamId], references: [id])
+  user     User     @relation(fields: [userId], references: [id])
+
+  @@unique([teamId, userId])
+  @@index([userId])
+}
+
+model TeamInvite {
+  id          String    @id @default(cuid())
+  teamId      String
+  inviteeId   String
+  inviterId   String
+  status      String    @default("pending") // pending | accepted | declined
+  createdAt   DateTime  @default(now())
+  respondedAt DateTime?
+  team        Team      @relation(fields: [teamId], references: [id])
+
+  @@unique([teamId, inviteeId])
+  @@index([inviteeId, status])
+}
+
+model TeamBonusEvent {
+  id          String   @id @default(cuid())
+  teamId      String
+  date        String   // YYYY-MM-DD（与 DailyStat.date 同格式）
+  pctBps      Int      // basis points: 1900 / 2000 / 2100
+  memberCount Int
+  createdAt   DateTime @default(now())
+  team        Team     @relation(fields: [teamId], references: [id])
+
+  @@unique([teamId, date])
+}
+
+// ——— 知识竞赛 · 实时主题 PK（v1） ———
+
+model PkInvite {
+  id          String   @id @default(cuid())
+  inviterId   String
+  inviteeId   String
+  theme       String   // 常用语 | 数字 | 身体
+  mode        String   // casual | timed | hell
+  modeConfig  String   // JSON e.g. {"totalSec":60} for timed; "{}" otherwise
+  status      String   @default("pending") // pending | accepted | declined | timeout | cancelled
+  matchId     String?
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+  respondedAt DateTime?
+  inviter     User     @relation("PkInviteFromUser", fields: [inviterId], references: [id])
+  invitee     User     @relation("PkInviteToUser",   fields: [inviteeId], references: [id])
+
+  @@index([inviteeId, status])
+  @@index([inviterId, status])
+}
+
+model PkMatch {
+  id            String    @id @default(cuid())
+  theme         String
+  mode          String
+  modeConfig    String
+  aId           String    // canonicalPair 顺序
+  bId           String
+  aScore        Int       @default(0)
+  bScore        Int       @default(0)
+  aXpAwarded    Int       @default(0)
+  bXpAwarded    Int       @default(0)
+  winnerId      String?   // null = 平局或进行中
+  endedReason   String?   // finished | quit-a | quit-b | timeout
+  startedAt     DateTime  @default(now())
+  endedAt       DateTime?
+  questionsJson String    // [{signId, choices[], answerIndex}] × 15
+
+  @@index([aId, startedAt])
+  @@index([bId, startedAt])
+}
+
+model PkDailyXp {
+  id     String @id @default(cuid())
+  userId String
+  date   String // YYYY-MM-DD
+  count  Int    @default(0) // 已计入 XP 的对局数（封顶 3）
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}
+
+// ——— 期末考试（章节一键通关） ———
+
+model UnitFinalExamPass {
+  id       String   @id @default(cuid())
+  userId   String
+  unitId   String
+  date     String   // YYYY-MM-DD，首次通过当日
+  passedAt DateTime @default(now())
+  user     User     @relation(fields: [userId], references: [id])
+  unit     Unit     @relation(fields: [unitId], references: [id])
+
+  @@unique([userId, unitId]) // 每章节只能通过一次
+  @@index([userId, date])    // 同一天可通过多个章节
+}
