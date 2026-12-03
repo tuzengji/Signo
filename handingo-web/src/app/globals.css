@@ -100,7 +100,10 @@ summary::-webkit-details-marker { display: none; }
 /* ───────── 整体结构：顶栏、内容列、底部导航 ───────── */
 .app { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; overflow-x: clip; }
 .topbar { position: relative; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(1080px, 100%); margin-inline: auto; padding: max(10px, env(safe-area-inset-top)) 16px 8px; }
-.brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; white-space: nowrap; }
+.brand-mark { flex: none; image-rendering: pixelated; transition: transform .15s var(--ease-spring); }
+@media (hover: hover) { .brand:hover .brand-mark { transform: translateY(-2px) rotate(-6deg); } }
+.brand:active .brand-mark { transform: translateY(2px); }
 .brand-name { display: flex; align-items: baseline; gap: 8px; font-family: var(--font-display); font-weight: 800; font-size: 20px; letter-spacing: .04em; white-space: nowrap; }
 .brand-name .latin { font-size: 17px; color: var(--color-leaf-deep); }
 @media (max-width: 599px) { .brand-name .latin { display: none; } .topbar--user .brand-name { display: none; } }

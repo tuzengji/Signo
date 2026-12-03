@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Draw the seven pixel-art forest animals (the level mascots), the badge icons and the path scenery.
+"""Draw the seven pixel-art forest animals (the level mascots), the badge icons, the path scenery and the logo.
 
-    python3 scripts/build-mascots.py            # writes public/art/{mascots,badges,scenery}/*.svg
+    python3 scripts/build-mascots.py            # writes public/art/{mascots,badges,scenery}/*.svg and public/art/logo.svg;
+                                                # with Pillow installed also src/app/icon.png and src/app/apple-icon.png
     python3 scripts/build-mascots.py sheet.png  # also renders a contact sheet to look at (needs Pillow)
 
 Each animal is a 32x32 pixel figure, drawn the same way as the avatars (scripts/build-avatars.py):
@@ -595,6 +596,72 @@ oGgGGGGGGGGGgGGo
 }
 
 
+# ---- the logo: a smiling open hand on a green block, 20x20 ----
+# 20 cells so that the 40 px mark in the header is exactly 2 (or 4, or 6) screen pixels per cell.
+
+LOGO_N = 20
+LOGO_TILE, LOGO_DEEP, LOGO_LIGHT, LOGO_SHADOW = "#4cc48a", "#2f9c69", "#86dfb1", "#2a8a5c"
+LOGO_INKS = {"H": "#fffaf0", "W": WHITE, "s": "#f0dfc0", "e": EYE, "m": MOUTH, "b": BLUSH}
+LOGO_HAND = """
+......WH......
+...WH.HH.WH...
+...HH.HH.HH...
+...HH.HH.HH.WH
+...HH.HH.HH.HH
+WH.HH.HH.HH.HH
+HH.HH.HH.HH.HH
+HHHHHHHHHHHHHH
+.HHHHeHHHHeHHs
+..HHHeHHHHeHHs
+..HbbHmHHmbbHs
+...HHHHmmHHHs.
+....HHHHHHss..
+.....ssssss..."""
+
+
+def logo_pixels(rounded=True):
+    """The block (a face two cells above a darker edge, like every button in the app) with the hand on it.
+    rounded=False fills the whole square: phones cut their own corners out of a home-screen icon."""
+    n, depth, cuts = LOGO_N, 2, (4, 2, 1, 1) if rounded else ()
+
+    def block(y0, y1):
+        out = set()
+        for y in range(y0, y1 + 1):
+            edge = min(y - y0, y1 - y)
+            cut = cuts[edge] if edge < len(cuts) else 0
+            out |= {(x, y) for x in range(cut, n - cut)}
+        return out
+
+    pixels = {point: LOGO_DEEP for point in block(depth, n - 1)}
+    pixels.update({point: LOGO_TILE for point in block(0, n - 1 - depth)})
+    if rounded:
+        for point in ((3, 1), (4, 1), (2, 2), (2, 3)):
+            pixels[point] = LOGO_LIGHT
+    rows = LOGO_HAND.strip("\n").split("\n")
+    assert all(len(row) == 14 for row in rows)
+    hand = {(x + 3, y + 2): letter for y, row in enumerate(rows) for x, letter in enumerate(row) if letter != "."}
+    for x, y in hand:
+        if (x, y + 1) not in hand:
+            pixels[(x, y + 1)] = LOGO_SHADOW
+    pixels.update({point: LOGO_INKS[letter] for point, letter in hand.items()})
+    return pixels
+
+
+def write_icons():
+    """icon.png (browser tab) and apple-icon.png (home screen). Needs Pillow; skipped without it."""
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        return False
+    for name, scale, rounded in (("icon.png", 12, True), ("apple-icon.png", 9, False)):
+        image = Image.new("RGBA", (LOGO_N * scale, LOGO_N * scale), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(image)
+        for (x, y), colour in logo_pixels(rounded).items():
+            draw.rectangle([x * scale, y * scale, (x + 1) * scale - 1, (y + 1) * scale - 1], fill=colour)
+        image.save(ROOT / "src/app" / name)
+    return True
+
+
 def badge_pixels(grid):
     rows = grid.strip("\n").split("\n")
     assert len(rows) == 16 and all(len(row) == 16 for row in rows), [len(row) for row in rows]
@@ -664,7 +731,10 @@ def main():
     scenery.mkdir(parents=True, exist_ok=True)
     for name, grid in SCENERY.items():
         (scenery / f"{name}.svg").write_text(svg(badge_pixels(grid), 16))
-    print(f"{len(MASCOTS)} mascots, {total // 1024} KB; {len(BADGES)} badge icons; {len(SCENERY)} scenery")
+    (ROOT / "public/art/logo.svg").write_text(svg(logo_pixels(), LOGO_N))
+    icons = write_icons()
+    print(f"{len(MASCOTS)} mascots, {total // 1024} KB; {len(BADGES)} badge icons; {len(SCENERY)} scenery; logo"
+          + ("" if icons else " (no Pillow: icon.png and apple-icon.png not redrawn)"))
     if len(sys.argv) > 1:
         sheet(sys.argv[1])
 
