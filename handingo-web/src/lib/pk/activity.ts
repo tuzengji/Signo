@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { PK_DIFFICULTY_KEYS } from './difficulty'
-import { ACTIVITY_LIMITS, MAX_ACTIVITY_COUNT } from './activityConfig'
+import { MAX_ACTIVITY_COUNT } from './activityConfig'
 
 export const ActivityRound = z.object({
   difficulty: z.enum(PK_DIFFICULTY_KEYS),
@@ -14,7 +14,7 @@ export const ActivityRound = z.object({
     videoUrl: z.string().regex(/^\/api\/signs\/video\/[1-9]\d*(?:\?v=original)?$/).optional(),
     answerIndex: z.number().int().min(0).max(3), correctMeaning: z.string().min(1), explanation: z.string(),
   })).min(1).max(MAX_ACTIVITY_COUNT),
-}).refine((round) => round.questions.length <= ACTIVITY_LIMITS[round.difficulty] && round.index < round.questions.length &&
+}).refine((round) => round.index < round.questions.length &&
   [round.index, round.index + 1].includes(round.answers.length) &&
   (!round.finished || round.answers.length === round.questions.length && round.index === round.questions.length - 1))
 export type ActivityRound = z.infer<typeof ActivityRound>

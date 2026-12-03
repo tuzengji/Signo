@@ -1,6 +1,5 @@
 import { randomInt } from 'node:crypto'
 import type { PkDifficulty } from './difficulty'
-import type { PkTheme } from './types'
 
 /* 联机对战的房间。两个人各自登录，凭房间号进到同一个房间，房主点开始后两边同时开局。
  * 房间只存在内存里（和对局状态一样），服务重启就没了。 */
@@ -10,7 +9,6 @@ export type RoomPlayer = { id: string; nickname: string; tier: number; avatar: s
 export type RoomView = {
   type: 'room'
   code: string
-  theme: PkTheme
   difficulty: PkDifficulty
   host: RoomPlayer
   guest: RoomPlayer | null
@@ -64,14 +62,14 @@ function update(room: Room, patch: Partial<RoomView>) {
 }
 
 /** 开一个房间。一个人同时只留一个自己开的房间，再开就把旧的关掉。 */
-export function createRoom(host: RoomPlayer, theme: PkTheme, difficulty: PkDifficulty): RoomView {
+export function createRoom(host: RoomPlayer, difficulty: PkDifficulty): RoomView {
   for (const room of [...ROOMS.values()]) {
     if (room.view.host.id === host.id && !room.view.matchId) closeRoom(room.view.code)
   }
   let code = ''
   do { code = String(randomInt(1000, 10000)) } while (ROOMS.has(code))
   const room: Room = {
-    view: { type: 'room', code, theme, difficulty, host, guest: null, matchId: null, present: [] },
+    view: { type: 'room', code, difficulty, host, guest: null, matchId: null, present: [] },
     subscribers: new Set(),
     expireTimer: null,
     starting: false,
@@ -102,7 +100,7 @@ export function leaveRoom(code: string, userId: string) {
   else if (room.view.guest?.id === userId) update(room, { guest: null })
 }
 
-export function configureRoom(code: string, userId: string, patch: { theme?: PkTheme; difficulty?: PkDifficulty }): RoomView | null {
+export function configureRoom(code: string, userId: string, patch: { difficulty?: PkDifficulty }): RoomView | null {
   const room = ROOMS.get(code)
   if (!room || room.view.host.id !== userId || room.view.matchId || room.starting) return null
   update(room, patch)

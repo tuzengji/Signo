@@ -32,9 +32,13 @@ test('room race: A opens a room, B joins by code, both start together, the highe
   await expect(b.getByTestId('room-wait')).toBeVisible()
   await expect(a.getByTestId('room-guest')).toContainText('乙')
 
-  // 房主改设置，对方同步看到
-  await a.getByTestId('room-theme-常用语').click()
-  await expect(b.getByTestId('room-settings')).toHaveText('常用语 · 小树苗')
+  // 没有主题可选：题目从整本词典里抽。房主改难度，对方同步看到
+  await expect(a.locator('[data-testid^=room-theme-]')).toHaveCount(0)
+  await expect(b.getByTestId('room-settings')).toHaveText('小树苗')
+  await a.getByTestId('pk-difficulty-leaf').click()
+  await expect(b.getByTestId('room-settings')).toHaveText('小树叶')
+  await a.getByTestId('pk-difficulty-seedling').click()
+  await expect(b.getByTestId('room-settings')).toHaveText('小树苗')
 
   // 开始：两边一起进对局，倒计时后同时看到第 1 题
   await expect(a.getByTestId('room-start')).toBeEnabled()

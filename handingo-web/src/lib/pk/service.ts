@@ -2,12 +2,13 @@ import { prisma } from '@/lib/db'
 import { transaction } from '@/lib/transaction'
 import { logger } from '@/lib/logger'
 import { buildPkQuestionSet } from './questionBank'
+import { recentSigns, rememberSigns } from './recent'
 import { getSignVideoUrl } from '@/lib/signDb/video'
 import { createMatchCore } from './matchEngine'
 import { spawnMatch, getMatch, viewFor, waitForSettlement } from './matchStore'
 import { claimStart, releaseRoom, setRoomMatch } from './roomStore'
 import { awardPkXp } from './awardXp'
-import { PK_MODE, TOTAL_QUESTIONS } from './types'
+import { PK_BANK, PK_MODE, TOTAL_QUESTIONS } from './types'
 import { difficultyFromConfig, type PkDifficulty } from './difficulty'
 
 function canonicalPair(a: string, b: string): [string, string] {
@@ -37,19 +38,22 @@ export async function startRoomMatch(code: string, userId: string): Promise<Star
   try {
     const seed = Date.now() ^ Math.floor(Math.random() * 0xffff)
     // 开局时就定下哪些是视频题，之后计分只认这个标记
-    const questions = buildPkQuestionSet(room.theme, rand(seed), TOTAL_QUESTIONS, room.difficulty)
+    // 避开两个人最近几局见过的词
+    const players = [room.host.id, room.guest.id]
+    const questions = buildPkQuestionSet(rand(seed), TOTAL_QUESTIONS, room.difficulty, recentSigns(players))
       .map((question) => ({ ...question, hasVideo: Boolean(getSignVideoUrl(question.signId)) }))
     const [aId, bId] = canonicalPair(room.host.id, room.guest.id)
     const match = await transaction((db) => db.pkMatch.create({
       data: {
-        theme: room.theme,
+        theme: PK_BANK,
         mode: PK_MODE,
         modeConfig: JSON.stringify({ difficulty: room.difficulty, room: code }),
         aId, bId,
         questionsJson: JSON.stringify(questions),
       },
     }))
-    spawnMatch(createMatchCore({ matchId: match.id, theme: room.theme, aId, bId, questions, now: Date.now(), roomCode: code }), async (core) => {
+    rememberSigns(players, questions.map((question) => question.signId))
+    spawnMatch(createMatchCore({ matchId: match.id, theme: PK_BANK, aId, bId, questions, now: Date.now(), roomCode: code }), async (core) => {
       setRoomMatch(code, null) // 房间留着，两人可以再来一局
       try { await awardPkXp(core) } catch (err) {
         logger.error({ err, matchId: core.matchId }, 'pk: reward settlement failed')

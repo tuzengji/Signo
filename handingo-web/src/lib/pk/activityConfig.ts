@@ -1,11 +1,3 @@
-import words from './activity-words.json'
-import type { PkDifficulty } from './difficulty'
-
+/** 现场竞赛一轮的题数。题库是整本词典，这里只是不让一轮拖得太长。 */
 export const DEFAULT_ACTIVITY_COUNT = 10
-export const ACTIVITY_LIMITS: Record<PkDifficulty, number> = {
-  seedling: words.seedling.length,
-  leaf: words.leaf.length,
-  branch: words.branch.length,
-  tree: words.tree.length,
-}
-export const MAX_ACTIVITY_COUNT = Math.max(...Object.values(ACTIVITY_LIMITS))
+export const MAX_ACTIVITY_COUNT = 50

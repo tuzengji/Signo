@@ -1,7 +1,7 @@
 /** PK domain shared types. Pure TS — no React, no Prisma here. */
 
-export type PkTheme = '综合日常' | '常用语' | '数字' | '身体'
-export const PK_THEMES: PkTheme[] = ['综合日常', '常用语', '数字', '身体']
+/** 对局记录里「主题」一栏现在统一写这个：题目不分主题，从整本词典里抽。早先的对局记的是当时选的主题。 */
+export const PK_BANK = '大题库'
 
 /** 联机对战只有一种玩法：两人同时开始做同一组题，各做各的，最后比分数。 */
 export const PK_MODE = 'race'

@@ -8,6 +8,7 @@ import { QuizStatus } from '@/components/learn/QuizChrome'
 import { DuelChoice, DuelHud } from '@/components/pk/DuelChoice'
 import { CompletionDuel } from '@/components/pk/CompletionDuel'
 import { difficultyFromConfig } from '@/lib/pk/difficulty'
+import { PK_BANK } from '@/lib/pk/types'
 import { feel } from '@/lib/feel'
 
 /** 服务器发来的、只属于自己的对局状态：两人同时开始，各做各的题，最后比分数。 */
@@ -153,7 +154,7 @@ export default function PkMatchPage() {
   )
   const graceSeconds = clock.graceEnd === null ? null : Math.ceil(Math.max(0, clock.graceEnd - now) / 1000)
   const config = (() => { try { return JSON.parse(meta.modeConfig) as { room?: string } } catch { return {} } })()
-  const matchLabel = [meta.theme, difficultyFromConfig(meta.modeConfig)?.label].filter(Boolean).join(' · ')
+  const matchLabel = [meta.theme !== PK_BANK && meta.theme, difficultyFromConfig(meta.modeConfig)?.label].filter(Boolean).join(' · ')
 
   if (state.phase === 'finished') {
     const roomCode = /^\d{4}$/.test(config.room ?? '') ? config.room : undefined

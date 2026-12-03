@@ -12,20 +12,20 @@ beforeEach(() => __resetRooms())
 
 describe('pk rooms', () => {
   it('creates a room with a 4-digit code and only the host inside', () => {
-    const room = createRoom(host, '常用语', 'leaf')
+    const room = createRoom(host, 'leaf')
     expect(room.code).toMatch(/^\d{4}$/)
-    expect(room).toMatchObject({ theme: '常用语', difficulty: 'leaf', host, guest: null, matchId: null })
+    expect(room).toMatchObject({ difficulty: 'leaf', host, guest: null, matchId: null })
   })
 
   it('opening a second room closes the first one', () => {
-    const first = createRoom(host, '常用语', 'leaf')
-    const second = createRoom(host, '数字', 'seedling')
+    const first = createRoom(host, 'leaf')
+    const second = createRoom(host, 'seedling')
     expect(getRoom(first.code)).toBeNull()
     expect(getRoom(second.code)).not.toBeNull()
   })
 
   it('lets one guest in, lets members come back, and turns a third person away', () => {
-    const { code } = createRoom(host, '常用语', 'leaf')
+    const { code } = createRoom(host, 'leaf')
     expect(joinRoom('0000' === code ? '0001' : '0000', guest)).toEqual({ ok: false, code: 'NOT_FOUND' })
     expect(joinRoom(code, guest)).toMatchObject({ ok: true, room: { guest } })
     expect(joinRoom(code, guest).ok).toBe(true)
@@ -34,7 +34,7 @@ describe('pk rooms', () => {
   })
 
   it('pushes changes to everyone listening and tracks who is present', () => {
-    const { code } = createRoom(host, '常用语', 'leaf')
+    const { code } = createRoom(host, 'leaf')
     const seen: RoomEvent[] = []
     const stop = subscribeRoom(code, host.id, (e) => seen.push(e))
     expect(seen.at(-1)).toMatchObject({ type: 'room', present: ['h'] })
@@ -48,14 +48,14 @@ describe('pk rooms', () => {
   })
 
   it('only the host can change the settings', () => {
-    const { code } = createRoom(host, '常用语', 'leaf')
+    const { code } = createRoom(host, 'leaf')
     joinRoom(code, guest)
-    expect(configureRoom(code, guest.id, { theme: '数字' })).toBeNull()
-    expect(configureRoom(code, host.id, { theme: '数字', difficulty: 'tree' })).toMatchObject({ theme: '数字', difficulty: 'tree' })
+    expect(configureRoom(code, guest.id, { difficulty: 'tree' })).toBeNull()
+    expect(configureRoom(code, host.id, { difficulty: 'tree' })).toMatchObject({ difficulty: 'tree' })
   })
 
   it('starts only when the host asks and the guest is in the room right now', () => {
-    const { code } = createRoom(host, '常用语', 'leaf')
+    const { code } = createRoom(host, 'leaf')
     expect(claimStart(code, host.id)).toEqual({ ok: false, code: 'NO_OPPONENT' })
     joinRoom(code, guest)
     // 进过房间但没开着房间页，不算在场
@@ -71,7 +71,7 @@ describe('pk rooms', () => {
   })
 
   it('keeps the room through a match so the same two can play again', () => {
-    const { code } = createRoom(host, '常用语', 'leaf')
+    const { code } = createRoom(host, 'leaf')
     joinRoom(code, guest)
     const stop = subscribeRoom(code, guest.id, () => {})
     claimStart(code, host.id)
@@ -86,7 +86,7 @@ describe('pk rooms', () => {
   })
 
   it('a guest leaving frees the seat; the host leaving closes the room', () => {
-    const { code } = createRoom(host, '常用语', 'leaf')
+    const { code } = createRoom(host, 'leaf')
     joinRoom(code, guest)
     const seen: RoomEvent[] = []
     subscribeRoom(code, guest.id, (e) => seen.push(e))

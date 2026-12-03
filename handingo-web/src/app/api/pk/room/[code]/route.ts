@@ -22,7 +22,7 @@ export async function POST(_req: Request, ctx: Ctx) {
   return NextResponse.json({ room: result.room, selfId: at.user.id })
 }
 
-/** 房主改主题或难度。 */
+/** 房主改难度。 */
 export async function PATCH(req: Request, ctx: Ctx) {
   const at = await enter(ctx)
   if (at.error) return at.error

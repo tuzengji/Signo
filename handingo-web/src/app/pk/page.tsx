@@ -8,6 +8,7 @@ import { getRecentMatches } from '@/lib/pk/service'
 import { getPkDailyCount, PK_REWARDS } from '@/lib/pk/awardXp'
 import { ActivityPanel } from '@/components/pk/ActivityPanel'
 import { pkDifficulty } from '@/lib/pk/difficulty'
+import { PK_BANK } from '@/lib/pk/types'
 import { cn } from '@/lib/utils'
 
 export default async function PkHub() {
@@ -54,7 +55,7 @@ export default async function PkHub() {
                           <div className="grow min-w-0">
                             <p className="rank-name">{opp?.nickname ?? '未知对手'}</p>
                             <p className="small muted">
-                              {m.theme}{m.difficulty ? ` · ${pkDifficulty(m.difficulty).label}` : ''}
+                              {[m.theme !== PK_BANK && m.theme, m.difficulty && pkDifficulty(m.difficulty).label].filter(Boolean).join(' · ')}
                             </p>
                           </div>
                           <div className="rank-score">

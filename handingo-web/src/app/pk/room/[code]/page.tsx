@@ -11,12 +11,11 @@ import { Avatar } from '@/components/ui/Avatar'
 import { QuizStatus } from '@/components/learn/QuizChrome'
 import { DifficultyPicker } from '@/components/pk/DifficultyPicker'
 import { pkDifficulty, type PkDifficulty } from '@/lib/pk/difficulty'
-import { CORRECT_POINTS, PK_THEMES, TOTAL_QUESTIONS, WRONG_POINTS, type PkTheme } from '@/lib/pk/types'
+import { CORRECT_POINTS, TOTAL_QUESTIONS, WRONG_POINTS } from '@/lib/pk/types'
 
 type Player = { id: string; nickname: string; tier: number; avatar: string }
 type Room = {
   code: string
-  theme: PkTheme
   difficulty: PkDifficulty
   host: Player
   guest: Player | null
@@ -85,7 +84,7 @@ export default function PkRoomPage() {
   const isHost = room.host.id === selfId
   const guestHere = !!room.guest && room.present.includes(room.guest.id)
 
-  async function configure(patch: { theme?: PkTheme; difficulty?: PkDifficulty }) {
+  async function configure(patch: { difficulty?: PkDifficulty }) {
     setRoom((prev) => prev ? { ...prev, ...patch } : prev)
     try {
       await appFetch(`/api/pk/room/${code}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) })
@@ -127,18 +126,10 @@ export default function PkRoomPage() {
 
       {isHost ? (
         <div className="room-setup stack">
-          <fieldset className="fieldset">
-            <legend className="legend">主题</legend>
-            <div className="btn-row" style={{ gap: 8 }}>
-              {PK_THEMES.map((t) => (
-                <button key={t} type="button" className="chip" aria-pressed={room.theme === t} onClick={() => configure({ theme: t })} data-testid={`room-theme-${t}`}>{t}</button>
-              ))}
-            </div>
-          </fieldset>
           <DifficultyPicker value={room.difficulty} onChange={(difficulty) => configure({ difficulty })} />
         </div>
       ) : (
-        <p className="tag tag--leaf room-tag" data-testid="room-settings">{room.theme} · {pkDifficulty(room.difficulty).label}</p>
+        <p className="tag tag--leaf room-tag" data-testid="room-settings">{pkDifficulty(room.difficulty).label}</p>
       )}
 
       <div className="stack" style={{ gap: 12 }}>

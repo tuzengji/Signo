@@ -73,13 +73,14 @@ async def main():
         log(f"1 甲开房间 {code}，乙凭房间号进入，甲那边立刻看到乙 ok")
 
         # 2 房主改设置，对方同步看到；第三个人进不来；不存在的房间
-        await a.get_by_test_id("room-theme-常用语").click(); await a.get_by_test_id("pk-difficulty-leaf").click()
-        await expect(b.get_by_test_id("room-settings")).to_have_text("常用语 · 小树叶", timeout=5000)
+        assert await a.locator("[data-testid^=room-theme-]").count() == 0, "there should be no theme to pick"
+        await a.get_by_test_id("pk-difficulty-leaf").click()
+        await expect(b.get_by_test_id("room-settings")).to_have_text("小树叶", timeout=5000)
         await c.goto(B + f"/pk/room/{code}"); await expect(c.get_by_test_id("room-gone")).to_contain_text("已经有两个人", timeout=8000)
         missing = next(x for x in ("0000", "0001", "0002") if x != code)
         await c.goto(B + f"/pk/room/{missing}"); await expect(c.get_by_test_id("room-gone")).to_contain_text("没有这个房间", timeout=8000)
         await a.screenshot(path=f"{OUT}/room-host.png", full_page=True); await b.screenshot(path=f"{OUT}/room-guest.png", full_page=True)
-        log("2 房主改主题和难度后对方同步；第三人被挡在门外；不存在的房间有提示 ok")
+        log("2 没有主题可选，房主改难度后对方同步；第三人被挡在门外；不存在的房间有提示 ok")
 
         # 3 同步开始
         await a.get_by_test_id("room-start").click()
@@ -125,7 +126,7 @@ async def main():
         await a.get_by_test_id("duel-again").click(); await a.wait_for_url(f"**/pk/room/{code}")
         await expect(a.get_by_test_id("room-guest")).to_contain_text("还没回到房间", timeout=5000); await expect(a.get_by_test_id("room-start")).to_be_disabled()
         await b.get_by_test_id("duel-again").click(); await b.wait_for_url(f"**/pk/room/{code}")
-        await expect(a.get_by_test_id("room-start")).to_be_enabled(timeout=5000); await expect(b.get_by_test_id("room-settings")).to_have_text("常用语 · 小树叶")
+        await expect(a.get_by_test_id("room-start")).to_be_enabled(timeout=5000); await expect(b.get_by_test_id("room-settings")).to_have_text("小树叶")
         await a.get_by_test_id("room-start").click(); await asyncio.gather(first_q(a), first_q(b))
         key = await answer_key(a)
         for _ in range(3): await answer_one(a, key)

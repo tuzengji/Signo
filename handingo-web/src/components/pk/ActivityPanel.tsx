@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { DifficultyPicker, DIFFICULTY_ICON } from './DifficultyPicker'
 import { pkDifficulty, type PkDifficulty } from '@/lib/pk/difficulty'
 import { ActivityRound, answerActivity, nextActivityQuestion, activityScores } from '@/lib/pk/activity'
-import { ACTIVITY_LIMITS, DEFAULT_ACTIVITY_COUNT } from '@/lib/pk/activityConfig'
+import { DEFAULT_ACTIVITY_COUNT, MAX_ACTIVITY_COUNT } from '@/lib/pk/activityConfig'
 import { cn } from '@/lib/utils'
 
 const STORAGE_KEY = 'handingo.activity.round.v1'
@@ -30,12 +30,21 @@ export function ActivityPanel() {
   return hydrated ? <ActivityClient /> : <div className="stack" aria-busy="true"><p className="muted">正在准备现场活动…</p><div className="skeleton" style={{ height: 220 }} /></div>
 }
 
+/* 这台设备最近几轮出过的词：下一轮请服务器避开，连着玩几轮不会老是同样的词 */
+const SEEN_KEY = 'handingo.activity.seen'
+function recentlyShown(): number[] {
+  try { const list = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]'); return Array.isArray(list) ? list.filter(Number.isInteger).slice(-400) : [] } catch { return [] }
+}
+function rememberShown(signIds: number[]) {
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify([...recentlyShown(), ...signIds].slice(-400))) } catch {}
+}
+
 function ActivityClient() {
   const [round, setRound] = useState<ActivityRound | null>(restoredRound)
   const [difficulty, setDifficulty] = useState<PkDifficulty>(round?.difficulty ?? 'seedling')
   const [count, setCount] = useState(String(round?.questions.length ?? DEFAULT_ACTIVITY_COUNT))
   const countValue = Number(count)
-  const countLimit = ACTIVITY_LIMITS[difficulty]
+  const countLimit = MAX_ACTIVITY_COUNT
   const validCount = count.trim() !== '' && Number.isInteger(countValue) && countValue >= 1 && countValue <= countLimit
   const [style, setStyle] = useState<'together'|'relay'>(round?.style ?? 'relay')
   const [names, setNames] = useState<[string,string]>(round?.names ?? ['小芽队','绿叶队'])
@@ -55,9 +64,10 @@ function ActivityClient() {
     if (busy || !validCount) return
     setBusy(true); setError(null)
     try {
-      const response = await appFetch('/api/pk/activity', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({difficulty,count:countValue}) })
+      const response = await appFetch('/api/pk/activity', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({difficulty,count:countValue,exclude:recentlyShown()}) })
       if (!response.ok) throw new Error('load failed')
       const data = await response.json()
+      rememberShown(data.questions.map((question: { signId: number }) => question.signId))
       const prepared = ActivityRound.parse({ difficulty, style, names:names.map((name,index)=>name.trim() || (index ? '绿叶队' : '小芽队')),
         questions:data.questions, index:0, answers:[], finished:false })
       setRound(prepared); setLeaving(false)
