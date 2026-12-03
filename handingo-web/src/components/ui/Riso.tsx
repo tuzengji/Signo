@@ -143,7 +143,7 @@ export function Riso({ name, size = 24, className, plain = false, title }: Props
   )
 }
 
-/** 手语多邻国的标识：绿色积木块上一只张开的、笑着的小手（像素画，scripts/build-mascots.py 画的，20×20 格）。
+/** 手语多邻国的标识：绿色积木块上一只吐着舌头的橘猫，就是默认头像那只（像素画，scripts/build-mascots.py 画的，20×20 格）。
  * 尺寸取 20 的整数倍（40、60、80），每一格正好落在整数个屏幕像素上。 */
 export function BrandMark({ size = 40, className }: { size?: number; className?: string }) {
   return <Image src="/art/logo.svg" alt="" aria-hidden width={size} height={size} unoptimized priority className={cn('brand-mark', className)} />

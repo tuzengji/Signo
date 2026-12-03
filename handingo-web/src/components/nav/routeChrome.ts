@@ -16,10 +16,10 @@ export type Tab = { href: string; label: string; icon: RisoName; match: (path: s
 export const TABS: Tab[] = [
   {
     href: '/', label: '主线', icon: 'sprout',
-    match: (p) => p === '/' || p.startsWith('/dictionary') || p.startsWith('/learn') || p.startsWith('/exam') || p.startsWith('/sentences'),
+    match: (p) => p === '/' || p.startsWith('/learn') || p.startsWith('/exam') || p.startsWith('/sentences'),
   },
   { href: '/pk', label: '知识竞赛', icon: 'trophy', match: (p) => p.startsWith('/pk') || p === '/leaderboard' },
-  { href: '/mistakes', label: '错题本', icon: 'notebook', match: (p) => p === '/mistakes' || p.startsWith('/wordbook') || p === '/review' },
+  { href: '/dictionary', label: '词典', icon: 'book', match: (p) => p.startsWith('/dictionary') || p === '/mistakes' || p.startsWith('/wordbook') || p === '/review' },
   {
     href: '/me', label: '个人', icon: 'user',
     match: (p) => p === '/me' || p === '/badges' || p === '/friends' || p === '/teams' || p.startsWith('/teams/') || p.startsWith('/profile'),

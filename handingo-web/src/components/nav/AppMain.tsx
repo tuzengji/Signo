@@ -8,7 +8,7 @@ import { isImmersiveRoute } from './routeChrome'
 export function AppMain({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? '/'
   const immersive = isImmersiveRoute(pathname)
-  const wide = pathname === '/' || pathname === '/dictionary' || pathname === '/pk' || pathname === '/me'
+  const wide = pathname === '/' || pathname === '/dictionary' || pathname === '/mistakes' || pathname === '/pk' || pathname === '/me'
 
   return (
     <main className={cn('page', immersive ? 'page--focus' : wide && 'page--wide')}>

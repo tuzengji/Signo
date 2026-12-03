@@ -15,7 +15,7 @@ export default async function DictionaryEntryPage({ params }: { params: Promise<
   return (
     <div className="stack-lg rise">
       <div>
-        <Link href="/dictionary" className="text-link back-link"><Riso name="arrowLeft" size={18} plain /> 返回词库</Link>
+        <Link href="/dictionary" className="text-link back-link"><Riso name="arrowLeft" size={18} plain /> 返回词典</Link>
         <h1 className="page-title" style={{ marginTop: 8 }}>{entry.sourceEntry ?? entry.meanings[0]?.text}<Scribble draw /></h1>
         <p className="page-lead">{entry.source?.module ?? '通用手语四册'}</p>
       </div>

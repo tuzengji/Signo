@@ -85,13 +85,6 @@ export default async function Home() {
       <aside className="home-more stack">
         {user && hud && <StreakCard streak={hud.streak} lit={hud.streakLit} week={week} />}
         {user && hud && <LevelCard totalXp={hud.totalXp} />}
-        <Link href="/dictionary" className="card card--tight row-link" data-testid="home-dictionary-link">
-          <Riso name="book" size={34} />
-          <div className="grow">
-            <p className="row-title">手语词库</p>
-          </div>
-          <Riso name="arrowRight" size={20} plain className="go" />
-        </Link>
       </aside>
     </div>
   )

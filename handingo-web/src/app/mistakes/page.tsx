@@ -5,7 +5,7 @@ import { getSessionUser } from '@/lib/auth/session'
 import { getMistakeBook } from '@/lib/mistakeBook/service'
 import { buttonClass } from '@/components/ui/button'
 import { Riso } from '@/components/ui/Riso'
-import { PageHead } from '@/components/ui/blocks'
+import { BookSwitch } from '@/components/nav/BookSwitch'
 import { Mascot } from '@/components/forest/Mascot'
 import { MistakeRemove } from '@/components/learn/MistakeToggle'
 
@@ -19,22 +19,27 @@ export default async function MistakesPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="stack-lg">
-      <PageHead title="错题本" />
-      {book.total === 0 ? (
-        <div className="empty stack" data-testid="mistakes-empty">
-          <Mascot name="squirrel" className="h-24 w-24 bob" />
-          <p>答题时点「加入错题本」，题目就收在这里。</p>
-          <Link href="/" className={buttonClass('primary', 'md', 'mx-auto')}>去答题</Link>
-        </div>
-      ) : (
-        <div className="stack">
-          <div className="lookup-bar">
-            <span data-testid="mistakes-count">共 <span className="num">{book.total}</span> 题</span>
-            <Link href="/review?mode=book" className={buttonClass('primary', 'sm')} data-testid="mistakes-practice">
-              <Riso name="play" size={16} plain /> 练一组
+      <h1 className="sr-only">错题本</h1>
+      <div className="lookup">
+        <div className="lookup-side stack">
+          <BookSwitch current="mistakes" />
+          {book.total > 0 && (
+            <Link href="/review?mode=book" className={buttonClass('primary', 'md', 'btn--block')} data-testid="mistakes-practice">
+              <Riso name="play" size={18} plain /> 练一组
             </Link>
-          </div>
-          <ul className="list" data-testid="mistakes-list">
+          )}
+        </div>
+        <div className="lookup-main stack">
+          {book.total === 0 ? (
+            <div className="empty stack" data-testid="mistakes-empty">
+              <Mascot name="squirrel" className="h-24 w-24 bob" />
+              <p>答题时点「加入错题本」，题目就收在这里。</p>
+              <Link href="/" className={buttonClass('primary', 'md', 'mx-auto')}>去答题</Link>
+            </div>
+          ) : (
+            <>
+              <p className="lookup-bar" data-testid="mistakes-count"><span>共 <span className="num">{book.total}</span> 题</span></p>
+          <ul className="list list--pair" data-testid="mistakes-list">
             {book.items.map((item) => (
               <li key={item.questionId} className="card card--tight word" data-testid="mistake-item">
                 {item.image ? (
@@ -66,8 +71,10 @@ export default async function MistakesPage({ searchParams }: { searchParams: Pro
               {book.page < book.pages ? <Link href={`/mistakes?page=${book.page + 1}`} className="text-link">下一页 <Riso name="arrowRight" size={16} plain /></Link> : <span className="pager-off">下一页</span>}
             </nav>
           )}
+            </>
+          )}
         </div>
-      )}
+      </div>
     </div>
   )
 }

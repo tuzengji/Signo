@@ -656,6 +656,7 @@ a.node:active .node-face { transform: translateY(6px); box-shadow: 0 0 0 var(--n
 .section-head .section-title { justify-content: flex-start; }
 .section-more { flex: none; font-size: 14.5px; }
 .list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 1100px) { .list--pair { display: grid; grid-template-columns: 1fr 1fr; } }
 
 .profile { display: flex; align-items: center; gap: 16px; }
 .profile--center { flex-direction: column; gap: 10px; text-align: center; }
@@ -813,7 +814,7 @@ a.node:active .node-face { transform: translateY(6px); box-shadow: 0 0 0 var(--n
 }
 .lookup-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 14.5px; font-weight: 700; color: var(--color-ink-2); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: var(--color-mute); }
-.seg-item { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 12px; font-family: var(--font-display); font-weight: 800; font-size: 15px; letter-spacing: .03em; color: var(--color-ink-3); transition: background-color .2s, color .2s; }
+.seg-item { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 12px; font-family: var(--font-display); font-weight: 800; font-size: 15px; letter-spacing: .03em; color: var(--color-ink-3); transition: background-color .2s, color .2s; }
 @media (hover: hover) { .seg-item:hover { color: var(--color-ink); } }
 .seg-item[aria-current="page"] { background: var(--color-card); color: var(--color-ink); box-shadow: 0 2px 0 var(--color-line-deep); }
 .word { display: flex; gap: 14px; align-items: flex-start; }

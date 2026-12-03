@@ -30,7 +30,8 @@ async def main():
             await pg.get_by_test_id("me-edit").click(); await pg.wait_for_url(B + "/me/edit")
             await expect(pg.get_by_test_id("avatar-cat-orange")).to_have_attribute("aria-pressed", "true")
             await pg.get_by_test_id("avatar-species-dog").click(); await pg.get_by_test_id("avatar-dog-shiba").click(); await expect(pg.get_by_test_id("avatar-current")).to_have_text("柴犬")
-            assert await pg.locator(".avatar-picker .avatar img").evaluate_all("els => els.length >= 8 && els.every(i => i.complete && i.naturalWidth > 0)"), "breed pictures did not load"
+            # 图片是一张张加载的，等它们都到了再看（网络慢时刚点完还没到齐）
+            await pg.wait_for_function("() => { const els = [...document.querySelectorAll('.avatar-picker .avatar img')]; return els.length >= 8 && els.every(i => i.complete && i.naturalWidth > 0) }", timeout=20000)
             await pg.get_by_test_id("profile-nickname").fill("验收小猫"); await pg.get_by_test_id("profile-bio").fill("每天学会一个手语")
             await pg.screenshot(path=f"{OUT}/edit-{w}.png", full_page=True)
             await pg.get_by_test_id("profile-save").click(); await pg.wait_for_url(B + "/me")

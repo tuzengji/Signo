@@ -60,7 +60,21 @@ test('答题时加入错题本 -> 在错题本里查看、再练、移出', asyn
   await expect(page.getByTestId('mistakes-empty')).toBeVisible()
 })
 
-test('词库的下拉菜单是页面自己画的，不用系统原生的 select', async ({ page }) => {
+test('导航里的「词典」一栏：词典和错题本两页可以来回切换', async ({ page }) => {
+  await signUp(page, freshPhone(), '翻词典')
+  await page.getByRole('link', { name: '词典', exact: true }).first().click()
+  await page.waitForURL(/\/dictionary$/)
+  await expect(page.getByTestId('switch-dictionary')).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByTestId('dictionary-entry').first()).toBeVisible()
+  await page.getByTestId('switch-mistakes').click()
+  await page.waitForURL(/\/mistakes$/)
+  await expect(page.getByTestId('switch-mistakes')).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByTestId('mistakes-empty')).toBeVisible()
+  await page.getByTestId('switch-dictionary').click()
+  await page.waitForURL(/\/dictionary$/)
+})
+
+test('词典的下拉菜单是页面自己画的，不用系统原生的 select', async ({ page }) => {
   await page.goto('/dictionary')
   await expect(page.locator('select')).toHaveCount(0)
 
@@ -79,7 +93,7 @@ test('词库的下拉菜单是页面自己画的，不用系统原生的 select'
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('listbox')).toHaveCount(0)
-  await expect(source).toHaveText('全部词库')
+  await expect(source).toHaveText('全部来源')
 
   await page.getByRole('button', { name: '查找' }).click()
   await page.waitForURL(/\/dictionary\?.*topic=[^&]+/)

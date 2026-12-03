@@ -596,31 +596,32 @@ oGgGGGGGGGGGgGGo
 }
 
 
-# ---- the logo: a smiling open hand on a green block, 20x20 ----
+# ---- the logo: the orange tabby (the default avatar) on a green block, 20x20 ----
 # 20 cells so that the 40 px mark in the header is exactly 2 (or 4, or 6) screen pixels per cell.
 
 LOGO_N = 20
-LOGO_TILE, LOGO_DEEP, LOGO_LIGHT, LOGO_SHADOW = "#4cc48a", "#2f9c69", "#86dfb1", "#2a8a5c"
-LOGO_INKS = {"H": "#fffaf0", "W": WHITE, "s": "#f0dfc0", "e": EYE, "m": MOUTH, "b": BLUSH}
-LOGO_HAND = """
-......WH......
-...WH.HH.WH...
-...HH.HH.HH...
-...HH.HH.HH.WH
-...HH.HH.HH.HH
-WH.HH.HH.HH.HH
-HH.HH.HH.HH.HH
-HHHHHHHHHHHHHH
-.HHHHeHHHHeHHs
-..HHHeHHHHeHHs
-..HbbHmHHmbbHs
-...HHHHmmHHHs.
-....HHHHHHss..
-.....ssssss..."""
+LOGO_TILE, LOGO_DEEP, LOGO_LIGHT = "#4cc48a", "#2f9c69", "#86dfb1"
+LOGO_INKS = {"o": "#6b3d1e", "F": "#f6a54c", "f": "#e0822d", "c": "#fff3dc", "p": PINK, "e": EYE, "W": WHITE,
+             "n": NOSE, "m": MOUTH, "b": BLUSH, "t": "#ff7f93"}
+LOGO_CAT = """
+.oo..........oo.
+oFFo........oFFo
+oFpFo......oFpFo
+oFpFFooooooFFpFo
+oFFFFFFffFFFFFFo
+oFFFFfFFFFfFFFFo
+oFFFFFFFFFFFFFFo
+oFFWeFFFFFFWeFFo
+oFFeeFFFFFFeeFFo
+oFFeeccnncceeFFo
+oFbbcmccccmcbbFo
+.oFcccmttmcccFo.
+..oFFccttccFFo..
+...oooooooooo..."""
 
 
 def logo_pixels(rounded=True):
-    """The block (a face two cells above a darker edge, like every button in the app) with the hand on it.
+    """The block (a face two cells above a darker edge, like every button in the app) with the cat on it.
     rounded=False fills the whole square: phones cut their own corners out of a home-screen icon."""
     n, depth, cuts = LOGO_N, 2, (4, 2, 1, 1) if rounded else ()
 
@@ -637,13 +638,9 @@ def logo_pixels(rounded=True):
     if rounded:
         for point in ((3, 1), (4, 1), (2, 2), (2, 3)):
             pixels[point] = LOGO_LIGHT
-    rows = LOGO_HAND.strip("\n").split("\n")
-    assert all(len(row) == 14 for row in rows)
-    hand = {(x + 3, y + 2): letter for y, row in enumerate(rows) for x, letter in enumerate(row) if letter != "."}
-    for x, y in hand:
-        if (x, y + 1) not in hand:
-            pixels[(x, y + 1)] = LOGO_SHADOW
-    pixels.update({point: LOGO_INKS[letter] for point, letter in hand.items()})
+    rows = LOGO_CAT.strip("\n").split("\n")
+    assert all(len(row) == 16 for row in rows)
+    pixels.update({(x + 2, y + 2): LOGO_INKS[letter] for y, row in enumerate(rows) for x, letter in enumerate(row) if letter != "."})
     return pixels
 
 

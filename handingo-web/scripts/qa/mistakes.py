@@ -1,4 +1,4 @@
-"""错题本和下拉菜单验收：答题时把题目加入错题本，在错题本里查看、再练、移出；词库的下拉菜单是页面自己画的。
+"""错题本和下拉菜单验收：答题时把题目加入错题本，在错题本里查看、再练、移出；词典的下拉菜单是页面自己画的。
 用法：python3 mistakes.py <dev|qa> <截图目录>，两种方式的含义同 race.py。
 """
 import asyncio, random, secrets, sys, time
@@ -86,19 +86,24 @@ async def run(br, width, height):
     await pg.goto(B + "/review?mode=book", wait_until="domcontentloaded"); await expect(pg.get_by_text("错题本里没有可练的题")).to_be_visible()
     log(f"[{width}] 5 逐条移出后错题本变空，此时去练会提示没有可练的题 ok")
 
-    # 词库的两个下拉菜单：页面上没有系统原生的 select
+    # 导航里的「词典」一栏：词典和错题本两页来回切换
+    await pg.goto(B + "/dictionary", wait_until="networkidle"); await expect(pg.get_by_test_id("switch-dictionary")).to_have_attribute("aria-current", "page")
+    await pg.get_by_test_id("switch-mistakes").click(); await pg.wait_for_url(B + "/mistakes"); await expect(pg.get_by_test_id("switch-mistakes")).to_have_attribute("aria-current", "page")
+    await pg.get_by_test_id("switch-dictionary").click(); await pg.wait_for_url(B + "/dictionary")
+    tab = pg.locator("nav a[aria-current=page]:visible", has_text="词典").first; await expect(tab).to_be_visible()
+    # 词典的两个下拉菜单：页面上没有系统原生的 select
     await pg.goto(B + "/dictionary", wait_until="networkidle"); assert await pg.locator("select").count() == 0
     topic = pg.get_by_test_id("dictionary-topic"); await topic.click(); await expect(pg.get_by_role("listbox")).to_be_visible(); await pg.wait_for_timeout(300); await pg.screenshot(path=f"{OUT}/select-{width}.png")
     assert await pg.evaluate(overflow) <= 1
     await pg.get_by_role("option").nth(1).click(); await expect(pg.get_by_role("listbox")).to_have_count(0); picked = (await topic.inner_text()).strip(); assert picked and picked != "全部主题"
     module = pg.get_by_test_id("dictionary-module"); await module.focus(); await pg.keyboard.press("ArrowDown"); await pg.keyboard.press("Escape"); await expect(pg.get_by_role("listbox")).to_have_count(0)
-    await topic.click(); await pg.locator("h1").click(); await expect(pg.get_by_role("listbox")).to_have_count(0)
+    await topic.click(); await pg.get_by_test_id("dictionary-count").click(); await expect(pg.get_by_role("listbox")).to_have_count(0)
     await pg.get_by_role("button", name="查找").click(); await pg.wait_for_url("**/dictionary?**topic=**"); await pg.wait_for_load_state("networkidle")
     assert "topic=&" not in pg.url + "&" and (await pg.get_by_test_id("dictionary-topic").inner_text()).strip() == picked
     count = await pg.get_by_test_id("dictionary-entry").count(); assert count > 0
     # 键盘：下移两项，回车选中
-    await module.focus(); await pg.keyboard.press("Enter"); await pg.keyboard.press("ArrowDown"); await pg.keyboard.press("Enter"); assert (await module.inner_text()).strip() != "全部词库"
-    log(f"[{width}] 6 词库的下拉菜单是页面自己画的：鼠标、键盘、点别处收起都正常，选「{picked}」后查到 {count} 个词 ok")
+    await module.focus(); await pg.keyboard.press("Enter"); await pg.keyboard.press("ArrowDown"); await pg.keyboard.press("Enter"); assert (await module.inner_text()).strip() != "全部来源"
+    log(f"[{width}] 6 词典的下拉菜单是页面自己画的：鼠标、键盘、点别处收起都正常，选「{picked}」后查到 {count} 个词 ok")
     await ctx.close()
 
 async def main():
