@@ -38,8 +38,6 @@ pnpm prisma db seed                         # reseed the curriculum (see "Curric
 pnpm prisma studio
 ```
 
-`package.json` also has `open:local` / `open:lan`, which call `scripts/open-local.cjs`. That file is not in the repository, so those two scripts do not work here.
-
 ## Stack version pitfalls (read first)
 
 The inner `handingo-web/AGENTS.md` says *"This is NOT the Next.js you know"*. Heed it: **read `handingo-web/node_modules/next/dist/docs/` before writing route handlers, layouts, or new dynamic routes.**
