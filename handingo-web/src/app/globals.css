@@ -363,6 +363,15 @@ button.chip:active { transform: scale(.94); }
 .unit-title { flex: 1; min-width: 0; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .unit-count { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: var(--color-card); font-size: 14px; color: var(--color-ink-2); }
 .unit-count.is-done { background: var(--color-butter); color: var(--color-ink); }
+/* 锁着的单元：前面的没通关。灰色、压平，点一下晃一晃 */
+.unit--locked .unit-head { width: 100%; text-align: left; font: inherit; color: var(--color-ink-3); border-color: var(--color-line); background: var(--color-mute); box-shadow: 0 2px 0 var(--color-line); cursor: not-allowed; }
+.unit--locked .unit-head:active { transform: none; box-shadow: 0 2px 0 var(--color-line); }
+.unit--locked .unit-no { background: #d9d4c6; text-shadow: none; }
+.unit--locked .unit-title { font-family: var(--font-display); font-weight: 800; }
+.unit-lock { flex: none; margin-right: 2px; color: #b3ae9f; }
+.unit--locked .unit-head.is-nudged { animation: shake .4s var(--ease-glide); }
+.unit--locked .unit-head.is-nudged .unit-lock { animation: lock-flash .9s both; }
+@keyframes lock-flash { 0%, 55% { color: var(--color-heart-deep); } }
 .unit-caret { flex: none; color: var(--color-ink-3); transition: transform .3s var(--ease-spring); }
 details[open] > summary .unit-caret { transform: rotate(180deg); }
 .unit-body { padding: 6px 0 20px; animation: rise .4s var(--ease-glide) both; }

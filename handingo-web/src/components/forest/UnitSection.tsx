@@ -33,6 +33,8 @@ export type UnitData = {
   title: string
   index: number
   plate: string
+  /** 前面的单元还没通关，这个单元打不开 */
+  locked: boolean
   cleared: number
   total: number
   open: boolean
@@ -52,6 +54,22 @@ export type UnitData = {
 export function UnitSection({ unit }: { unit: UnitData }) {
   const [shown, setShown] = useState(unit.open)
   const done = unit.total > 0 && unit.cleared === unit.total
+  const [nudged, setNudged] = useState(0)
+
+  // 锁着的单元：一条灰色的横幅，点一下只是晃一晃
+  if (unit.locked) {
+    return (
+      <div id={`unit-${unit.id}`} className="unit unit--locked">
+        <button type="button" key={nudged} className={cn('unit-head', nudged > 0 && 'is-nudged')} aria-disabled="true"
+          aria-label={`第 ${unit.index + 1} 单元「${unit.title}」还没开：先通关前面的单元`} data-testid="unit-locked"
+          onClick={() => setNudged((n) => n + 1)}>
+          <span className="unit-no num" aria-hidden>{unit.index + 1}</span>
+          <span className="unit-title">{unit.title}</span>
+          <Riso name="lock" size={22} plain className="unit-lock" />
+        </button>
+      </div>
+    )
+  }
 
   return (
     <details id={`unit-${unit.id}`} className="unit" open={unit.open} style={{ '--plate': unit.plate } as CSSProperties}

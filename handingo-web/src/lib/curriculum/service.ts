@@ -7,6 +7,7 @@ import { EXAM_QUESTION_COUNT } from '@/config/exam'
 import type { ExamAnswer } from './exam.schema'
 import { mainChapterLessonId, mainChapterSentenceId, sentenceChapters } from '@/lib/sentences/chapters'
 import { buildSentenceLesson } from '@/lib/sentences/library'
+import { lockedUnitIds, type TrackUnit } from './unlock'
 
 const themedUnitIds = sentenceChapters.map((chapter) => chapter.mainUnitId)
 const sentenceQuestions = new Map(sentenceChapters.flatMap((chapter) => chapter.units.flatMap((unit) =>
@@ -71,6 +72,43 @@ export async function getCompletedUnitIds(userId: string): Promise<string[]> {
   return [...new Set([...passes.map((pass) => pass.unitId), ...units.filter((unit) => unit.lessons.length > 0 && unit.lessons.every((lesson) => completed.has(lesson.id))).map((unit) => unit.id)])]
 }
 
+/** 这位同学（或游客，传 null）现在还锁着的单元。主题单元和专项词汇各是一条线，各自从头往后开。 */
+export async function getLockedUnitIds(userId: string | null): Promise<string[]> {
+  const [units, clears, passes] = await Promise.all([
+    prisma.unit.findMany({ orderBy: { order: 'asc' }, select: { id: true, lessons: { select: { id: true, kind: true } } } }),
+    userId ? prisma.lessonClear.findMany({ where: { userId }, select: { lessonId: true } }) : [],
+    userId ? prisma.unitFinalExamPass.findMany({ where: { userId }, select: { unitId: true } }) : [],
+  ])
+  const cleared = new Set(clears.map((clear) => clear.lessonId))
+  const passed = new Set(passes.map((pass) => pass.unitId))
+  const toTrack = (unit: (typeof units)[number]): TrackUnit => {
+    const core = unit.lessons.filter((lesson) => lesson.kind === 'vocabulary' || lesson.kind === 'themed')
+    return {
+      id: unit.id,
+      // 没有关卡的单元不挡路
+      completed: passed.has(unit.id) || core.every((lesson) => cleared.has(lesson.id)),
+      started: unit.lessons.some((lesson) => cleared.has(lesson.id)),
+    }
+  }
+  return [
+    ...lockedUnitIds(units.filter((unit) => themedUnitIds.includes(unit.id)).map(toTrack)),
+    ...lockedUnitIds(units.filter((unit) => !themedUnitIds.includes(unit.id)).map(toTrack)),
+  ]
+}
+
+export async function isUnitUnlockedForUser(userId: string, unitId: string): Promise<boolean> {
+  return !(await getLockedUnitIds(userId)).includes(unitId)
+}
+
+/** 一次通关之后新开的单元：拿通关前锁着的名单和现在比。 */
+export async function getNewlyUnlockedUnits(userId: string, lockedBefore: string[]): Promise<{ id: string; title: string }[]> {
+  if (lockedBefore.length === 0) return []
+  const lockedNow = new Set(await getLockedUnitIds(userId))
+  const opened = lockedBefore.filter((id) => !lockedNow.has(id))
+  if (opened.length === 0) return []
+  return prisma.unit.findMany({ where: { id: { in: opened } }, orderBy: { order: 'asc' }, select: { id: true, title: true } })
+}
+
 export async function isLessonUnlockedForUser(
   userId: string,
   lessonId: string,
@@ -89,6 +127,8 @@ export async function isLessonUnlockedForUser(
   const passedUnits = await getCompletedUnitIds(userId)
   if (passedUnits.includes(target.unitId)) return true
   if (await prisma.lessonClear.findFirst({ where: { userId, lessonId }, select: { id: true } })) return true
+  // 单元还锁着（前面的单元没通关）：里面的关卡都进不去
+  if (!await isUnitUnlockedForUser(userId, target.unitId)) return false
 
   const themed = themedUnitIds.includes(target.unitId)
   const previousLessons = await prisma.lesson.findMany({

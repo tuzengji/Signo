@@ -57,9 +57,13 @@ test('sign up -> home -> play first lesson -> see XP', async ({ page }) => {
   await expect(page.locator('.week li.is-today')).toHaveClass(/is-lit/)
   await expect(page.locator('.node--cleared')).toHaveCount(1)
 
-  // 其他单元点开时才画出里面的关卡
-  const second = page.locator('details.unit').nth(1)
-  await expect(second.locator('.node')).toHaveCount(0)
-  await second.locator('summary').click()
-  await expect(second.locator('.node').first()).toBeVisible()
+  // 第一单元还没通关：后面的单元锁着，点了也打不开，里面的关卡不画出来
+  const main = page.locator('.home-main > .path')
+  await expect(main.locator('details.unit')).toHaveCount(1)
+  const locked = main.getByTestId('unit-locked').first()
+  await expect(locked).toBeVisible()
+  await locked.click({ force: true })
+  await expect(locked).toHaveClass(/is-nudged/)
+  await expect(main.locator('details.unit')).toHaveCount(1)
+  await expect(main.locator('.unit--locked .node')).toHaveCount(0)
 })

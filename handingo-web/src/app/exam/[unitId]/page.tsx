@@ -5,7 +5,7 @@ import { QuizStatus } from '@/components/learn/QuizChrome'
 import { Mascot } from '@/components/forest/Mascot'
 import { ExamPageClient } from '@/components/exam/ExamPageClient'
 import { getSessionUser } from '@/lib/auth/session'
-import { getExamUnit } from '@/lib/curriculum/service'
+import { getExamUnit, isUnitUnlockedForUser } from '@/lib/curriculum/service'
 import {
   decideExamGate,
   getUnitPassDate,
@@ -34,6 +34,16 @@ export default async function ExamPage({
           <h2 className="status-title">本章已通过</h2>
           <p className="small muted mt-2">通过日期：<span className="num">{gate.passedAt}</span></p>
         </div>
+        <Link href="/" className={buttonClass('primary')}>回到森林</Link>
+      </QuizStatus>
+    )
+  }
+
+  if (!await isUnitUnlockedForUser(user.id, unitId)) {
+    return (
+      <QuizStatus>
+        <Mascot name="squirrel" className="h-28 w-28 bob" />
+        <h2 className="status-title" data-testid="exam-locked">先通关前面的单元</h2>
         <Link href="/" className={buttonClass('primary')}>回到森林</Link>
       </QuizStatus>
     )

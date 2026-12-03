@@ -1,5 +1,5 @@
 'use client'
-import { useEffect } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { feel } from '@/lib/feel'
 import { Confetti } from '@/components/ui/Confetti'
 import { Button } from '@/components/ui/button'
@@ -11,12 +11,14 @@ export function ExamCompletion({
   lessonsCleared,
   xpDelta,
   leavesDelta,
+  unlockedUnits = [],
   onBack,
 }: {
   unitTitle: string
   lessonsCleared: number
   xpDelta: number
   leavesDelta: number
+  unlockedUnits?: { id: string; title: string }[]
   onBack: () => void
 }) {
   useEffect(() => { feel.levelUp() }, [])
@@ -36,6 +38,13 @@ export function ExamCompletion({
         <div className="stat stat--sun"><span className="stat-value" data-testid="exam-xp"><span className="num">+{xpDelta}</span> <small>XP</small></span><span className="stat-label">经验</span></div>
         <div className="stat stat--sky"><span className="stat-value"><span className="num">+{leavesDelta}</span> <Riso name="leaf" size={22} /></span><span className="stat-label">落叶</span></div>
       </div>
+      {unlockedUnits.length > 0 && (
+        <ul className="finish-news">
+          {unlockedUnits.map((unit) => (
+            <li key={unit.id} data-testid="unit-unlocked" style={{ '--plate': 'var(--color-leaf)', '--d': '.6s' } as CSSProperties}><Riso name="sprout" size={26} /> 新单元开了「{unit.title}」</li>
+          ))}
+        </ul>
+      )}
       <Button onClick={onBack} size="lg" className="btn--block">回到森林</Button>
     </div>
   )

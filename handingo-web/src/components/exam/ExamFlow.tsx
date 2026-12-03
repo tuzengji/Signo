@@ -17,7 +17,7 @@ import { SentenceClip } from '@/components/learn/SentenceClip'
 import { feel } from '@/lib/feel'
 
 type Phase = 'idle' | 'fetching' | 'asking' | 'wrong' | 'submitting' | 'submit-failed' | 'done' | 'error'
-type PassResult = { clearedLessonIds: string[]; lessonsCleared: number; xpDelta: number; leavesDelta: number }
+type PassResult = { clearedLessonIds: string[]; lessonsCleared: number; xpDelta: number; leavesDelta: number; unlockedUnits?: { id: string; title: string }[] }
 
 export function ExamFlow({
   unitId,
