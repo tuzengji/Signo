@@ -132,7 +132,7 @@ summary::-webkit-details-marker { display: none; }
 .stack-lg { display: flex; flex-direction: column; gap: 32px; }
 
 .tabbar { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; border-top: 2px solid var(--color-line); background: var(--color-card); padding: 6px 10px max(8px, env(safe-area-inset-bottom)); }
-.tabbar-inner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: min(520px, 100%); margin-inline: auto; }
+.tabbar-inner { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(520px, 100%); margin-inline: auto; }
 .tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 54px; border: 2px solid transparent; border-radius: 14px; font-family: var(--font-display); font-weight: 800; font-size: 12px; letter-spacing: .04em; color: var(--color-ink-3); transition: color .2s, background-color .2s, border-color .2s; }
 .tab .riso { transition: transform .3s var(--ease-spring); }
 .tab.is-on { color: var(--color-ink); background: color-mix(in srgb, var(--color-butter) 26%, #fff); border-color: var(--color-butter); }
@@ -718,8 +718,9 @@ a.rank--friend:active { transform: scale(.985); }
 .friend-chat { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: color-mix(in srgb, var(--color-sky) 14%, #fff); }
 /* 未读数的小红点 */
 .dot { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border-radius: 999px; background: var(--color-heart); border: 2px solid var(--color-card); color: #fff; font-size: 11.5px; line-height: 1; animation: pop .35s var(--ease-spring) both; }
-.tab .dot { top: 4px; right: calc(50% - 26px); }
-.topnav a .dot { top: 2px; right: 0; }
+.tier-link { position: relative; }
+.tier-link .dot { top: -2px; right: -4px; border-color: var(--color-paper); }
+.dot--inline { position: static; flex: none; border: 0; }
 
 /* 聊天：整屏。上面是好友和这周的对比，中间是消息，下面是输入 */
 .chat { display: flex; flex-direction: column; flex: 1; height: 100dvh; min-height: 0; margin-inline: -16px; }

@@ -83,13 +83,13 @@ async def main():
         for path in ["/me", "/pk", "/leaderboard", "/leaderboard?scope=friends", "/mistakes", "/dictionary", "/badges", "/friends", "/teams"]:
             await pg.goto(B + path, wait_until="networkidle")
             over = await pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"); assert over <= 1, (path, over)
-        # 导航四项，没有「个人」：点右上角自己的头像进个人页
-        await pg.goto(B + "/", wait_until="networkidle"); await expect(pg.locator(".tabbar .tab")).to_have_count(4); assert await pg.locator(".tabbar .tab", has_text="个人").count() == 0
+        # 导航三项，没有「个人」和「好友」：点右上角自己的头像进个人页
+        await pg.goto(B + "/", wait_until="networkidle"); await expect(pg.locator(".tabbar .tab")).to_have_count(3); assert await pg.locator(".tabbar .tab", has_text="个人").count() == 0
         await pg.get_by_test_id("me-link").click(); await pg.wait_for_url(B + "/me"); await expect(pg.get_by_test_id("me-link")).to_have_attribute("aria-current", "page")
         await expect(pg.get_by_test_id("level-card")).to_be_visible()
         switch = pg.get_by_test_id("sound-switch"); await expect(switch).to_have_attribute("aria-checked", "true"); await switch.click(); await expect(switch).to_have_attribute("aria-checked", "false")
         await pg.reload(wait_until="networkidle"); await expect(pg.get_by_test_id("sound-switch")).to_have_attribute("aria-checked", "false")
-        log("4 其余页面没有横向溢出；导航四项，点头像进个人页；个人页有等级进度；音效开关关掉后刷新仍是关的 ok")
+        log("4 其余页面没有横向溢出；导航三项，点头像进个人页；个人页有等级进度；音效开关关掉后刷新仍是关的 ok")
         await ctx.close(); await br.close()
     log("ISSUES", len(issues)); [log("  ", i) for i in issues[:20]]
 asyncio.run(main())

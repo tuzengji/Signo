@@ -34,7 +34,6 @@ export function AppHeader({ user, hud = null, unread = 0 }: { user: HeaderUser; 
             return (
               <Link key={tab.href} href={tab.href} aria-current={active ? 'page' : undefined} className={cn(active && 'is-on')}>
                 {tab.label}
-                {tab.href === '/friends' && unread > 0 && <span className="dot num">{unread > 9 ? '9+' : unread}</span>}
               </Link>
             )
           })}
@@ -51,6 +50,8 @@ export function AppHeader({ user, hud = null, unread = 0 }: { user: HeaderUser; 
             )}
             <Link href="/me" aria-label="个人" aria-current={profile ? 'page' : undefined} className={cn('tier-link', profile && 'is-on')} data-testid="me-link">
               <TierBadge tier={user.tier} avatar={user.avatar} />
+              {/* 好友发来的新消息：头像上一个小红点，点头像进个人页，再进好友 */}
+              {unread > 0 && <span className="dot num" data-testid="me-unread">{unread > 9 ? '9+' : unread}</span>}
             </Link>
           </>
         ) : !auth && (

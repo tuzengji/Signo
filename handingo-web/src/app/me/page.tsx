@@ -1,3 +1,4 @@
+import { unreadTotal } from '@/lib/social/chat'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { buttonClass } from '@/components/ui/button'
@@ -20,9 +21,10 @@ export default async function MePage() {
   const user = await getSessionUser()
   if (!user) redirect('/login')
 
-  const [progress, friends, teams, passport, profile, hud] = await Promise.all([
+  const [progress, friends, unread, teams, passport, profile, hud] = await Promise.all([
     getUserProgress(user.id),
     listFriends(user.id),
+    unreadTotal(user.id),
     listMyTeams(user.id),
     readPassport().catch(() => null),
     getMyProfile(user.id),
@@ -61,6 +63,11 @@ export default async function MePage() {
       <div className="me-main stack-lg rise-2">
         <Section title="练习">
           <ul className="list">
+            <li>
+              <RowLink href="/friends" icon="users" title="好友" testId="me-friends-link"
+                note={unread > 0 ? <><span className="num">{unread}</span> 条新消息</> : friends.length > 0 ? <><span className="num">{friends.length}</span> 位好友</> : undefined}
+                end={unread > 0 ? <span className="dot dot--inline num">{unread > 9 ? '9+' : unread}</span> : undefined} />
+            </li>
             <li><RowLink href="/review" icon="sprout" title="今日复习" testId="me-review-link" /></li>
             <li><RowLink href="/badges" icon="medal" title="徽章馆" /></li>
           </ul>
@@ -90,23 +97,6 @@ export default async function MePage() {
                       : <span className="tag"><span className="num">{t.todayCompletedCount}/{t.memberCount}</span></span>} />
                 </li>
               ))}
-            </ul>
-          )}
-        </Section>
-
-        <Section title="好友" hint={`已加 ${friends.length}`} href="/friends" hrefLabel="好友和排行">
-          {friends.length === 0 ? (
-            <p className="empty">还没有好友。</p>
-          ) : (
-            <ul className="list">
-              {friends.slice(0, 3).map((f) => {
-                return (
-                  <li key={f.id}>
-                    <RowLink href={`/friends/${f.friendCode}`} lead={<Avatar avatar={f.avatar} className="h-11 w-11" />}
-                      title={f.nickname} note={<>本周 <span className="num">{f.weeklyXp}</span> XP</>} />
-                  </li>
-                )
-              })}
             </ul>
           )}
         </Section>

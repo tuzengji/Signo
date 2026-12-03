@@ -14,7 +14,10 @@ test('好友：互加、本周排行、聊天、加油、邀请对战、比一�
   const b = await newPlayer(browser, '好友乙')
 
   // 乙输入甲的好友码，两边就都是好友了
-  await a.page.goto('/friends')
+  // 好友不在导航里：点头像进个人页，再点「好友」
+  await a.page.getByTestId('me-link').click()
+  await a.page.getByTestId('me-friends-link').click()
+  await a.page.waitForURL('/friends')
   await expect(a.page.getByTestId('friends-empty')).toBeVisible()
   const codeA = (await a.page.getByTestId('my-friend-code').innerText()).trim()
   await b.page.goto('/friends')
@@ -26,7 +29,7 @@ test('好友：互加、本周排行、聊天、加油、邀请对战、比一�
   // 本周排行里是自己和这位好友两行
   await expect(a.page.getByTestId('friend-board').locator('li')).toHaveCount(2)
 
-  // 甲发一句话：乙的好友页和导航上出现未读数，点进去看到，未读数消失
+  // 甲发一句话：乙的好友页和右上角头像上出现未读数，点进去看到，未读数消失
   await a.page.getByTestId('friend-row').click()
   await a.page.waitForURL(`/friends/${codeB}`)
   await a.page.getByTestId('chat-input').fill('你好，一起学手语吧')
@@ -34,7 +37,7 @@ test('好友：互加、本周排行、聊天、加油、邀请对战、比一�
   await expect(a.page.getByTestId('chat-message')).toHaveCount(1)
   await b.page.reload()
   await expect(b.page.getByTestId('friend-unread')).toHaveText('1')
-  await expect(b.page.locator('.topnav .dot')).toHaveText('1')
+  await expect(b.page.getByTestId('me-unread')).toHaveText('1')
   await b.page.getByTestId('friend-row').click()
   await expect(b.page.getByTestId('chat-message')).toContainText('你好，一起学手语吧')
 

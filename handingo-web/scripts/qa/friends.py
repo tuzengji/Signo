@@ -31,25 +31,26 @@ async def main():
         ca, a = await new_player(br, "fa", "验收好友甲", WIDTH)
         cb, b = await new_player(br, "fb", "验收好友乙", 1280)
 
-        # 1 导航里有「好友」；一开始没有好友；乙输入甲的好友码，两边就都是好友了
-        await a.locator(".tabbar .tab", has_text="好友").click(); await a.wait_for_url(B + "/friends"); await expect(a.get_by_test_id("friends-empty")).to_be_visible()
+        # 1 好友不在导航里，从个人页进去；一开始没有好友；乙输入甲的好友码，两边就都是好友了
+        assert await a.locator(".tabbar .tab", has_text="好友").count() == 0
+        await a.get_by_test_id("me-link").click(); await a.wait_for_url(B + "/me"); await a.get_by_test_id("me-friends-link").click(); await a.wait_for_url(B + "/friends"); await expect(a.get_by_test_id("friends-empty")).to_be_visible()
         code_a = (await a.get_by_test_id("my-friend-code").inner_text()).strip()
         await b.goto(B + "/friends", wait_until="networkidle"); code_b = (await b.get_by_test_id("my-friend-code").inner_text()).strip()
         await b.get_by_test_id("friend-code-input").fill(code_a); await b.get_by_test_id("friend-add").click()
         await expect(b.get_by_test_id("friend-row")).to_have_count(1); await expect(b.get_by_test_id("friend-row")).to_contain_text("验收好友甲")
         await a.reload(wait_until="networkidle"); await expect(a.get_by_test_id("friend-row")).to_have_count(1); await expect(a.get_by_test_id("friend-board").locator("li")).to_have_count(2)
         await a.wait_for_timeout(500); await a.screenshot(path=f"{OUT}/friends-board.png"); assert await a.evaluate(overflow) <= 1
-        log("1 导航里有「好友」；乙输入甲的好友码后，两边的本周排行里都有对方 ok")
+        log("1 好友从个人页进去（导航里没有这一栏）；乙输入甲的好友码后，两边的本周排行里都有对方 ok")
 
         # 2 甲给乙发消息：乙的好友页和导航上出现未读数；乙点进去看到消息，未读数消失
         await a.get_by_test_id("friend-row").click(); await a.wait_for_url(B + "/friends/" + code_b); await expect(a.get_by_test_id("chat")).to_be_visible()
         assert await a.locator(".tabbar").count() == 0, "the chat page should hide the tab bar"
         await a.get_by_test_id("chat-input").fill("你好，一起学手语吧"); await a.get_by_test_id("chat-send").click()
         await expect(a.get_by_test_id("chat-message")).to_have_count(1); await expect(a.get_by_test_id("chat-input")).to_have_value("")
-        await b.reload(wait_until="networkidle"); await expect(b.get_by_test_id("friend-unread")).to_have_text("1"); await expect(b.locator(".topnav .dot")).to_have_text("1")
+        await b.reload(wait_until="networkidle"); await expect(b.get_by_test_id("friend-unread")).to_have_text("1"); await expect(b.get_by_test_id("me-unread")).to_have_text("1")
         await expect(b.get_by_test_id("friend-row")).to_contain_text("你好，一起学手语吧")
         await b.get_by_test_id("friend-row").click(); await b.wait_for_url(B + "/friends/" + code_a); await expect(b.get_by_test_id("chat-message")).to_contain_text("你好，一起学手语吧")
-        log("2 甲发的消息：乙的好友页和导航上有未读数，点进去能看到 ok")
+        log("2 甲发的消息：乙的好友页和右上角头像上有未读数，点进去能看到 ok")
 
         # 3 乙回一句、点「加油」：甲不用刷新，几秒内就看到
         await b.get_by_test_id("chat-input").fill("好呀"); await b.get_by_test_id("chat-input").press("Enter")

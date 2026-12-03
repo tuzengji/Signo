@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import { Section } from '@/components/ui/blocks'
+import { PageHead, Section } from '@/components/ui/blocks'
 import { Mascot } from '@/components/forest/Mascot'
 import { Avatar } from '@/components/ui/Avatar'
 import { Riso } from '@/components/ui/Riso'
@@ -40,7 +40,7 @@ export default async function FriendsPage() {
 
   return (
     <div className="stack-lg">
-      <h1 className="sr-only">好友</h1>
+      <PageHead title="好友" />
 
       {friends.length === 0 ? (
         <div className="empty stack" data-testid="friends-empty">

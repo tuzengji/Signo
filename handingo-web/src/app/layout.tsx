@@ -34,7 +34,7 @@ export default async function RootLayout({
           <AppHeader user={user ? { friendCode: user.friendCode, tier: user.tier, avatar: user.avatar } : null}
             hud={hud ? { streak: hud.streak, streakLit: hud.streakLit, leaves: hud.leaves } : null} unread={unread} />
           <AppMain>{children}</AppMain>
-          <BottomNav unread={unread} />
+          <BottomNav />
         </div>
       </body>
     </html>
