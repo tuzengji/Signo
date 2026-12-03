@@ -55,7 +55,7 @@ export default async function TeamDetailPage({
       </Section>
 
       {canInvite && (
-        <Section title="邀请林友">
+        <Section title="邀请好友">
           <InviteForm teamId={team.id} />
           {team.pendingInvites.length > 0 && (
             <div>

@@ -44,7 +44,7 @@ export default async function TeamsPage() {
         {teams.length === 0 ? (
           <div className="empty stack">
             <Mascot name="squirrel" className="h-20 w-20 self-center" />
-            <p>还没组队。拉几个林友，全员每日任务达成有加成。</p>
+            <p>还没组队。拉几个好友，全员每日任务达成有加成。</p>
             <Link href="/teams/new" className={buttonClass('primary', 'md', 'self-center')}>创建第一个队伍</Link>
           </div>
         ) : (

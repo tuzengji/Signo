@@ -94,15 +94,15 @@ export default async function MePage() {
           )}
         </Section>
 
-        <Section title="林友" hint={`已加 ${friends.length}`} href="/friends" hrefLabel="管理林友">
+        <Section title="好友" hint={`已加 ${friends.length}`} href="/friends" hrefLabel="好友和排行">
           {friends.length === 0 ? (
-            <p className="empty">还没有林友。</p>
+            <p className="empty">还没有好友。</p>
           ) : (
             <ul className="list">
               {friends.slice(0, 3).map((f) => {
                 return (
                   <li key={f.id}>
-                    <RowLink href={`/profile/${f.friendCode}`} lead={<Avatar avatar={f.avatar} className="h-11 w-11" />}
+                    <RowLink href={`/friends/${f.friendCode}`} lead={<Avatar avatar={f.avatar} className="h-11 w-11" />}
                       title={f.nickname} note={<>本周 <span className="num">{f.weeklyXp}</span> XP</>} />
                   </li>
                 )

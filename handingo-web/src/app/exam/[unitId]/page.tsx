@@ -34,7 +34,7 @@ export default async function ExamPage({
           <h2 className="status-title">本章已通过</h2>
           <p className="small muted mt-2">通过日期：<span className="num">{gate.passedAt}</span></p>
         </div>
-        <Link href="/" className={buttonClass('primary')}>回到森林</Link>
+        <Link href="/" className={buttonClass('primary')}>回到首页</Link>
       </QuizStatus>
     )
   }
@@ -44,7 +44,7 @@ export default async function ExamPage({
       <QuizStatus>
         <Mascot name="squirrel" className="h-28 w-28 bob" />
         <h2 className="status-title" data-testid="exam-locked">先通关前面的单元</h2>
-        <Link href="/" className={buttonClass('primary')}>回到森林</Link>
+        <Link href="/" className={buttonClass('primary')}>回到首页</Link>
       </QuizStatus>
     )
   }

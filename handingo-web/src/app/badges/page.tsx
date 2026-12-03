@@ -40,7 +40,7 @@ export default async function BadgesPage() {
         })}
       </ul>
 
-      <Link href="/" className={buttonClass('ink', 'md', 'btn--block')}>回到森林</Link>
+      <Link href="/" className={buttonClass('ink', 'md', 'btn--block')}>回到首页</Link>
     </div>
   )
 }

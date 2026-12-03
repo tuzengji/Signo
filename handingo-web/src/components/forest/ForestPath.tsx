@@ -7,7 +7,7 @@ import type { MascotName } from './Mascot'
 import chapters from '../../../prisma/seed-data/authorized-expansion.json'
 import { sentenceChapters } from '@/lib/sentences/chapters'
 
-/* 森林之路：每个单元是一条彩色横幅，点开是一段小路。关卡是一颗颗圆按键，沿一串圆点左右错开排列：
+/* 学习路线：每个单元是一条彩色横幅，点开是一段小路。关卡是一颗颗圆按键，沿一串圆点左右错开排列：
  * 没开的是灰的，正在学的是这个单元的颜色（外面有一圈光环，上下轻轻跳），学完的变成金色。
  *
  * 这里（服务端）只把每个单元要画的东西算成一份数据；画的部分在 UnitSection（浏览器端）。

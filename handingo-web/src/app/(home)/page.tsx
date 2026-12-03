@@ -64,7 +64,7 @@ export default async function Home() {
 
       <section className="home-main">
         <div className="page-head">
-          <h1 className="page-title">森林之路</h1>
+          <h1 className="page-title">学习路线</h1>
         </div>
 
         {tree.length === 0 ? (

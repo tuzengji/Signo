@@ -72,7 +72,7 @@ async def main():
         await pg.wait_for_timeout(800); await pg.screenshot(path=f"{OUT}/home-after.png", full_page=True)
         log(f"3 结算（{xp}）和等级条都在；回到首页后连胜 1 天、今天那一格亮了、第一关变金色、「开始」移到第二关 ok")
 
-        # 森林之路是一条线：第一个单元没通关，后面的都锁着，综合复习考验也进不去
+        # 学习路线是一条线：第一个单元没通关，后面的都锁着，综合复习考验也进不去
         main = pg.locator(".home-main > .path"); await expect(main.locator("details.unit")).to_have_count(1)
         locked = await main.get_by_test_id("unit-locked").count(); assert locked > 0
         second = (await main.locator(".unit--locked").first.get_attribute("id")).replace("unit-", "", 1)
@@ -80,16 +80,16 @@ async def main():
         await pg.goto(B + "/exam/" + second, wait_until="networkidle"); await expect(pg.get_by_test_id("exam-locked")).to_be_visible()
         log(f"3b 第一个单元没通关时，后面 {locked} 个单元锁着，锁着的单元的综合复习考验进不去 ok")
 
-        for path in ["/me", "/pk", "/leaderboard", "/mistakes", "/dictionary", "/badges", "/friends", "/teams"]:
+        for path in ["/me", "/pk", "/leaderboard", "/leaderboard?scope=friends", "/mistakes", "/dictionary", "/badges", "/friends", "/teams"]:
             await pg.goto(B + path, wait_until="networkidle")
             over = await pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"); assert over <= 1, (path, over)
-        # 导航只有三项，没有「个人」：点右上角自己的头像进个人页
-        await pg.goto(B + "/", wait_until="networkidle"); await expect(pg.locator(".tabbar .tab")).to_have_count(3); assert await pg.locator(".tabbar .tab", has_text="个人").count() == 0
+        # 导航四项，没有「个人」：点右上角自己的头像进个人页
+        await pg.goto(B + "/", wait_until="networkidle"); await expect(pg.locator(".tabbar .tab")).to_have_count(4); assert await pg.locator(".tabbar .tab", has_text="个人").count() == 0
         await pg.get_by_test_id("me-link").click(); await pg.wait_for_url(B + "/me"); await expect(pg.get_by_test_id("me-link")).to_have_attribute("aria-current", "page")
         await expect(pg.get_by_test_id("level-card")).to_be_visible()
         switch = pg.get_by_test_id("sound-switch"); await expect(switch).to_have_attribute("aria-checked", "true"); await switch.click(); await expect(switch).to_have_attribute("aria-checked", "false")
         await pg.reload(wait_until="networkidle"); await expect(pg.get_by_test_id("sound-switch")).to_have_attribute("aria-checked", "false")
-        log("4 其余页面没有横向溢出；导航三项，点头像进个人页；个人页有等级进度；音效开关关掉后刷新仍是关的 ok")
+        log("4 其余页面没有横向溢出；导航四项，点头像进个人页；个人页有等级进度；音效开关关掉后刷新仍是关的 ok")
         await ctx.close(); await br.close()
     log("ISSUES", len(issues)); [log("  ", i) for i in issues[:20]]
 asyncio.run(main())

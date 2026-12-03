@@ -10,7 +10,7 @@ export function LevelCard({ totalXp }: { totalXp: number }) {
     <div className="card level" data-testid="level-card">
       <p className="level-head">
         <span>{MASCOT_LABEL[mascot]} <span className="num">L{progress.level}</span></span>
-        <span className="level-next">{next ? <>再攒 <span className="num">{progress.remaining}</span> XP 遇见{MASCOT_LABEL[next]}</> : '已经走到森林最深处'}</span>
+        <span className="level-next">{next ? <>再攒 <span className="num">{progress.remaining}</span> XP 遇见{MASCOT_LABEL[next]}</> : '已经是最高等级'}</span>
       </p>
       <div className="level-row">
         <Mascot name={mascot} bare className="h-10 w-10" />

@@ -158,7 +158,7 @@ export function ExamFlow({
   }
 
   if (phase === 'idle' || phase === 'fetching') {
-    return <QuizStatus loading>林叶正在挑选 {EXAM_QUESTION_COUNT} 道题…</QuizStatus>
+    return <QuizStatus loading>正在挑选 {EXAM_QUESTION_COUNT} 道题…</QuizStatus>
   }
 
   if (phase === 'error') {
@@ -168,7 +168,7 @@ export function ExamFlow({
           <p className="notice notice--bad">{errMsg}</p>
           <div className="btn-row justify-center">
             {errMsg !== '本单元已通过综合复习。' && <Button onClick={() => void fetchPool()}>再试一次</Button>}
-            <Button variant="ink" onClick={() => router.push('/')}>回到森林</Button>
+            <Button variant="ink" onClick={() => router.push('/')}>回到首页</Button>
           </div>
         </div>
       </QuizStatus>
@@ -196,7 +196,7 @@ export function ExamFlow({
 
   return (
     <div className="quiz quiz-screen">
-      <QuizTop backLabel="回到森林" onBack={() => router.push('/')} total={EXAM_QUESTION_COUNT} completed={index + (feedback === 'correct' ? 1 : 0)} current={index + 1} combo={index + (feedback === 'correct' ? 1 : 0)}
+      <QuizTop backLabel="回到首页" onBack={() => router.push('/')} total={EXAM_QUESTION_COUNT} completed={index + (feedback === 'correct' ? 1 : 0)} current={index + 1} combo={index + (feedback === 'correct' ? 1 : 0)}
         context={`${unitTitle} · 综合复习`} countTestId="exam-progress" />
       <div data-testid="exam-current-qid" data-qid={q.id} hidden />
 

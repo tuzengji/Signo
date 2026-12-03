@@ -42,7 +42,7 @@ export function CreateTeamForm() {
         <span className="field-label">队名</span>
         <input
           className="input"
-          placeholder="取一个林间的名字"
+          placeholder="队伍名称"
           value={name}
           maxLength={20}
           onChange={(e) => setName(e.target.value)}

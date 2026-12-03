@@ -9,9 +9,9 @@ export default function NotFound() {
     <div className="quiz-status">
       <Mascot name="squirrel" className="h-28 w-28 bob" />
       <div>
-        <h1 className="status-title">这条小路还没有修到这里</h1>
+        <h1 className="status-title">没有找到这个页面</h1>
       </div>
-      <Link href="/" className={buttonClass('primary')}>回到森林</Link>
+      <Link href="/" className={buttonClass('primary')}>回到首页</Link>
     </div>
   )
 }

@@ -15,7 +15,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       </div>
       <div className="btn-row justify-center">
         <Button onClick={reset}>再试一次</Button>
-        <Link href="/" className={buttonClass('ink')}>回到森林</Link>
+        <Link href="/" className={buttonClass('ink')}>回到首页</Link>
       </div>
     </div>
   )

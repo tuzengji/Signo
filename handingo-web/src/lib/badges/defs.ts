@@ -27,7 +27,7 @@ export const BADGES: BadgeDef[] = [
   {
     slug: 'streak-3',
     title: '三日不辍',
-    description: '连续 3 天都走进了森林。',
+    description: '连续学习 3 天。',
     emoji: '🔥',
     sortOrder: 3,
   },

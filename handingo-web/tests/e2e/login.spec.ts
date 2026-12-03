@@ -17,12 +17,12 @@ test('passport login: first visit asks for a nickname, later visits go straight 
   await expect(page.getByText(`${phone.slice(0, 3)}****${phone.slice(7)}`)).toBeVisible()
   await page.getByTestId('register-submit').click()
   await expect(page.getByText('先起一个昵称')).toBeVisible()
-  await page.getByTestId('nickname-input').fill('试林友')
+  await page.getByTestId('nickname-input').fill('新同学')
   await page.getByTestId('register-submit').click()
   await page.waitForURL('/')
 
   await page.goto('/me')
-  await expect(page.getByText('试林友').first()).toBeVisible()
+  await expect(page.getByText('新同学').first()).toBeVisible()
 
   // 退出登录会同时退出通行证
   await page.getByTestId('logout').click()
@@ -38,7 +38,7 @@ test('passport login: first visit asks for a nickname, later visits go straight 
   await page.goto('/login')
   await page.waitForURL('/')
   await page.goto('/me')
-  await expect(page.getByText('试林友').first()).toBeVisible()
+  await expect(page.getByText('新同学').first()).toBeVisible()
 })
 
 test('a handingo session stops working once the passport session is gone', async ({ page }) => {

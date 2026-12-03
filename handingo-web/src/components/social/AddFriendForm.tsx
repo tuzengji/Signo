@@ -27,11 +27,11 @@ export function AddFriendForm() {
       })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) {
-        const messages: Record<string, string> = { 'no one found with that code': '没有找到这个好友码，请检查后重试。', 'that is your own code': '这是你自己的好友码。', 'bad input': '请填写有效的好友码。', unauthorized: '请先登录后再添加林友。' }
+        const messages: Record<string, string> = { 'no one found with that code': '没有找到这个好友码，请检查后重试。', 'that is your own code': '这是你自己的好友码。', 'bad input': '请填写有效的好友码。', unauthorized: '请先登录后再添加好友。' }
         setErr(messages[j.error] || '添加未成功，请稍后重试。')
         return
       }
-      setOk(`${j.friend.nickname} 已经是你的林友`)
+      setOk(`${j.friend.nickname} 已经是你的好友`)
       setCode('')
       router.refresh()
     } catch {
@@ -54,8 +54,9 @@ export function AddFriendForm() {
           autoComplete="off"
           spellCheck={false}
           className="input input--code"
+          data-testid="friend-code-input"
         />
-        <Button type="submit" size="md" disabled={busy || !code.trim()}>
+        <Button type="submit" size="md" disabled={busy || !code.trim()} data-testid="friend-add">
           {busy ? '加入中' : '加好友'}
         </Button>
       </div>

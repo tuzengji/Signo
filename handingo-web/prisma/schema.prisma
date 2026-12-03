@@ -42,6 +42,8 @@ model User {
   unitExamPasses    UnitFinalExamPass[]
   reviewSessions   ReviewSession[]
   mistakeNotes MistakeNote[]
+  messagesSent     FriendMessage[] @relation("MessageFrom")
+  messagesReceived FriendMessage[] @relation("MessageTo")
 }
 
 model Badge {
@@ -74,6 +76,23 @@ model Friendship {
   @@unique([userAId, userBId])
   @@index([userAId])
   @@index([userBId])
+}
+
+/// 好友之间的消息。kind：text 是一句话；cheer 是「加油」；room 是对战邀请（body 是 4 位房间号）。
+model FriendMessage {
+  id        String    @id @default(cuid())
+  fromId    String
+  toId      String
+  kind      String    @default("text")
+  body      String    @default("")
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+  from      User      @relation("MessageFrom", fields: [fromId], references: [id])
+  to        User      @relation("MessageTo", fields: [toId], references: [id])
+
+  @@index([fromId, toId, createdAt])
+  @@index([toId, fromId, createdAt])
+  @@index([toId, readAt])
 }
 
 model Unit {

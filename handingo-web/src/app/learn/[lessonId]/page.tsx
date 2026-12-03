@@ -78,12 +78,12 @@ export default function LessonPage() {
     return (
       <QuizStatus>
         <p className="notice notice--bad">{err}</p>
-        <Button onClick={() => router.push('/')}>回到森林</Button>
+        <Button onClick={() => router.push('/')}>回到首页</Button>
       </QuizStatus>
     )
   }
-  if (!queue) return <QuizStatus loading>林叶正在翻开…</QuizStatus>
-  if (total === 0) return <QuizStatus><p>这关还没有叶子。</p><Button onClick={() => router.push('/')}>回到森林</Button></QuizStatus>
+  if (!queue) return <QuizStatus loading>正在准备题目…</QuizStatus>
+  if (total === 0) return <QuizStatus><p>这一关还没有题目。</p><Button onClick={() => router.push('/')}>回到首页</Button></QuizStatus>
   if (done) return <CompletionScreen result={done} bestCombo={bestCombo} onBack={() => { router.push('/'); router.refresh() }} />
 
   async function settle() {
@@ -120,7 +120,7 @@ export default function LessonPage() {
         {settling === 'busy' ? '正在数叶子…' : <>
           <p className="notice notice--bad">结算失败，答题记录还在。</p>
           <Button onClick={settle}>重新结算</Button>
-          <Button variant="ghost" onClick={() => router.push('/')}>回到森林</Button>
+          <Button variant="ghost" onClick={() => router.push('/')}>回到首页</Button>
         </>}
       </QuizStatus>
     )
@@ -146,7 +146,7 @@ export default function LessonPage() {
 
   return (
     <div className="quiz quiz-screen">
-      <QuizTop backLabel="回到森林" onBack={() => router.push('/')} total={total} completed={completed} combo={combo} />
+      <QuizTop backLabel="回到首页" onBack={() => router.push('/')} total={total} completed={completed} combo={combo} />
       {sentenceCount > 0 && (
         <p className="tag tag--leaf quiz-stage" data-testid="lesson-stage">
           {q.type === 'sentence-meaning' ? '2 / 2　短句理解' : '1 / 2　词语练习'}

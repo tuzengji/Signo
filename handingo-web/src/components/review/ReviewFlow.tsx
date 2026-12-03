@@ -82,10 +82,10 @@ export function ReviewFlow({ query }: { query: string }) {
       {sessionId
         ? <Button onClick={submitReview}>重新结算</Button>
         : <Button onClick={() => window.location.reload()}>重新加载</Button>}
-      <Button variant="ghost" onClick={() => router.push('/')}>回到森林</Button>
+      <Button variant="ghost" onClick={() => router.push('/')}>回到首页</Button>
     </QuizStatus>
   }
-  if (!queue) return <QuizStatus loading>松鼠正在翻出那些藏起来的叶子…</QuizStatus>
+  if (!queue) return <QuizStatus loading>正在准备题目…</QuizStatus>
 
   if (total === 0) {
     return (
@@ -95,7 +95,7 @@ export function ReviewFlow({ query }: { query: string }) {
           <h1 className="status-title">{fromBook ? '错题本里没有可练的题' : '暂无待复习词语'}</h1>
         </div>
         <div className="btn-row justify-center">
-          <Link href="/" className={buttonClass('primary')}>回到森林</Link>
+          <Link href="/" className={buttonClass('primary')}>回到首页</Link>
           <Link href="/mistakes" className={buttonClass('ink')}>打开错题本</Link>
         </div>
       </QuizStatus>
@@ -108,9 +108,9 @@ export function ReviewFlow({ query }: { query: string }) {
         result={done}
         bestCombo={bestCombo}
         onBack={() => { router.push(fromBook ? '/mistakes' : '/'); router.refresh() }}
-        perfectTitle="把所有叶子捡回来了"
-        passingTitle="又拾起一些叶子"
-        backLabel={fromBook ? '回到错题本' : '回到森林'}
+        perfectTitle="全部答对"
+        passingTitle="复习完成"
+        backLabel={fromBook ? '回到错题本' : '回到首页'}
       />
     )
   }
@@ -133,7 +133,7 @@ export function ReviewFlow({ query }: { query: string }) {
 
   return (
     <div className="quiz quiz-screen">
-      <QuizTop backLabel={fromBook ? '回到错题本' : '回到森林'} onBack={() => router.push(fromBook ? '/mistakes' : '/')} total={total} completed={completed} context={title} combo={combo} />
+      <QuizTop backLabel={fromBook ? '回到错题本' : '回到首页'} onBack={() => router.push(fromBook ? '/mistakes' : '/')} total={total} completed={completed} context={title} combo={combo} />
       <QuestionCard
         key={`${q.id}-${turn}`}
         questionId={q.id}

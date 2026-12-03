@@ -15,7 +15,7 @@ type HeaderUser = {
 
 type HeaderHud = { streak: number; streakLit: boolean; leaves: number } | null
 
-export function AppHeader({ user, hud = null }: { user: HeaderUser; hud?: HeaderHud }) {
+export function AppHeader({ user, hud = null, unread = 0 }: { user: HeaderUser; hud?: HeaderHud; unread?: number }) {
   const pathname = usePathname() ?? '/'
   if (isImmersiveRoute(pathname)) return null
   const auth = AUTH_ROUTES.has(pathname)
@@ -34,6 +34,7 @@ export function AppHeader({ user, hud = null }: { user: HeaderUser; hud?: Header
             return (
               <Link key={tab.href} href={tab.href} aria-current={active ? 'page' : undefined} className={cn(active && 'is-on')}>
                 {tab.label}
+                {tab.href === '/friends' && unread > 0 && <span className="dot num">{unread > 9 ? '9+' : unread}</span>}
               </Link>
             )
           })}
@@ -54,7 +55,7 @@ export function AppHeader({ user, hud = null }: { user: HeaderUser; hud?: Header
           </>
         ) : !auth && (
           <Link href="/login" className="text-link">
-            进入森林 <Riso name="arrowRight" size={18} plain />
+            登录 <Riso name="arrowRight" size={18} plain />
           </Link>
         )}
       </div>

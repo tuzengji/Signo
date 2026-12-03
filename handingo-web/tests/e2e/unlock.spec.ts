@@ -15,7 +15,7 @@ async function clearNextLesson(page: Page) {
   await expect(page.getByTestId('lesson-complete')).toBeVisible({ timeout: 10_000 })
 }
 
-test('森林之路是一条线：通关上一个单元才开下一个', async ({ page }) => {
+test('学习路线是一条线：通关上一个单元才开下一个', async ({ page }) => {
   test.setTimeout(120_000)
   await signUp(page, freshPhone(), '走直线')
 

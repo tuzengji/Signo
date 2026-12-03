@@ -44,8 +44,8 @@ export function InviteForm({ teamId }: { teamId: string }) {
       <div className="inline-form">
         <input
           className="input input--code"
-          placeholder="林友的好友码"
-          aria-label="林友的好友码"
+          placeholder="好友的好友码"
+          aria-label="好友的好友码"
           value={code}
           maxLength={12}
           autoCapitalize="characters"

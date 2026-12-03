@@ -112,7 +112,7 @@ export function CompletionScreen({
           <div className="level">
             <p className="level-head">
               <span>{MASCOT_LABEL[TIER_MASCOT[after.level]]} <span className="num">L{after.level}</span></span>
-              <span className="level-next">{after.max ? '已经走到森林最深处' : <>再攒 <span className="num">{after.remaining}</span> XP 升级</>}</span>
+              <span className="level-next">{after.max ? '已经是最高等级' : <>再攒 <span className="num">{after.remaining}</span> XP 升级</>}</span>
             </p>
             <div className="meter meter--sun" role="progressbar" aria-label="等级进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={after.percent}>
               <span className="meter-fill" style={{ width: `${grown ? after.percent : levelledUp ? 0 : before.percent}%` }} />

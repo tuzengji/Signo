@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { freshPhone, signUp } from './support/signIn'
 
 test('sign up -> home -> play first lesson -> see XP', async ({ page }) => {
-  await signUp(page, freshPhone(), '试林友')
+  await signUp(page, freshPhone(), '新同学')
 
   await expect(page.getByTestId('lesson-link').first()).toBeVisible()
 
@@ -67,9 +67,9 @@ test('sign up -> home -> play first lesson -> see XP', async ({ page }) => {
   await expect(main.locator('details.unit')).toHaveCount(1)
   await expect(main.locator('.unit--locked .node')).toHaveCount(0)
 
-  // 导航只有三项，没有「个人」：点右上角自己的头像进个人页，这时头像亮着
-  await expect(page.locator('.topnav a')).toHaveCount(3)
-  await expect(page.locator('.tabbar .tab')).toHaveCount(3)
+  // 导航四项（主线、知识竞赛、词典、好友），没有「个人」：点右上角自己的头像进个人页，这时头像亮着
+  await expect(page.locator('.topnav a')).toHaveCount(4)
+  await expect(page.locator('.tabbar .tab')).toHaveCount(4)
   await expect(page.locator('.topnav a, .tabbar .tab').filter({ hasText: '个人' })).toHaveCount(0)
   await page.getByTestId('me-link').click()
   await page.waitForURL('/me')

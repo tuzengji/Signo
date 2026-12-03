@@ -38,13 +38,13 @@ export function AddProfileButton({ friendCode }: { friendCode: string }) {
   }
 
   if (done) {
-    return <Button variant="ink" className="btn--block" disabled><Riso name="check" size={18} plain /> 已加为林友</Button>
+    return <Button variant="ink" className="btn--block" disabled><Riso name="check" size={18} plain /> 已加为好友</Button>
   }
 
   return (
     <div className="stack" style={{ gap: 10 }}>
       <Button className="btn--block" onClick={add} disabled={busy}>
-        {busy ? '添加中…' : '加为林友'}
+        {busy ? '添加中…' : '加为好友'}
       </Button>
       {err && <p role="alert" className="notice notice--bad">{err}</p>}
     </div>

@@ -164,13 +164,13 @@ export default function LoginPage() {
       <div className="auth">
         <header className="auth-head">
           <Mascot name="ant" className="h-28 w-28 bob" title="小蚂蚁欢迎你" />
-          <h1 className="page-title">起个林中名字<Scribble draw /></h1>
+          <h1 className="page-title">起个昵称<Scribble draw /></h1>
           {phone && <p className="page-lead">通行证 <span className="num">{phone}</span></p>}
         </header>
 
         <form onSubmit={submitProfile} className="stack rise-2" noValidate>
           <label className="field">
-            <span className="field-label">同伴们会看到的昵称</span>
+            <span className="field-label">大家会看到的昵称</span>
             <input
               className="input"
               placeholder="昵称，最多 20 个字"
@@ -185,7 +185,7 @@ export default function LoginPage() {
           {err && <p role="alert" className="notice notice--bad">{err}</p>}
 
           <Button type="submit" className="btn--block" size="lg" disabled={busy !== ''} data-testid="register-submit">
-            {busy === 'profile' ? '正在为你开辟一条小径…' : '进入森林'}
+            {busy === 'profile' ? '正在进入…' : '开始学习'}
           </Button>
         </form>
 
@@ -236,7 +236,7 @@ export default function LoginPage() {
     <div className="auth">
       <header className="auth-head">
         <Mascot name="firefly" className="h-28 w-28 bob" title="萤火虫在等你" />
-        <h1 className="page-title">进入森林<Scribble draw /></h1>
+        <h1 className="page-title">登录<Scribble draw /></h1>
       </header>
 
       <div className="stack rise-2">

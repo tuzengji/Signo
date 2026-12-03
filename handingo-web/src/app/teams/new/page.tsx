@@ -14,7 +14,7 @@ export default async function NewTeamPage() {
     <div className="stack-lg" style={{ paddingTop: 12 }}>
       <header className="auth-head">
         <Mascot name="fox" className="h-28 w-28 bob" />
-        <h1 className="page-title">开辟新队伍<Scribble draw /></h1>
+        <h1 className="page-title">创建队伍<Scribble draw /></h1>
       </header>
 
       <div className="rise-2"><CreateTeamForm /></div>

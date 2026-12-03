@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db'
 import { getWeeklyXpByUser } from '@/lib/progress/weekly'
+import { beijingIsoDate } from '@/lib/date'
 
 export type FriendSummary = {
   id: string
@@ -9,7 +10,10 @@ export type FriendSummary = {
   avatar: string
   totalXp: number
   weeklyXp: number
+  /** 现在还连着的连胜天数（昨天和今天都没学就是 0） */
   currentStreak: number
+  /** 今天学过了 */
+  activeToday: boolean
 }
 
 export type PublicProfile = {
@@ -79,11 +83,17 @@ export async function listFriends(userId: string): Promise<FriendSummary[]> {
     where: { id: { in: ids } },
     select: {
       id: true, nickname: true, friendCode: true, tier: true, avatarSeed: true,
-      totalXp: true, weeklyXp: true, currentStreak: true,
+      totalXp: true, weeklyXp: true, currentStreak: true, lastClearDate: true,
     },
   })
   const weekly = await getWeeklyXpByUser(ids)
-  return users.map(({ avatarSeed, ...u }) => ({ ...u, avatar: avatarSeed, weeklyXp: weekly.get(u.id) ?? 0 }))
+  const today = beijingIsoDate()
+  const yesterday = beijingIsoDate(new Date(Date.now() - 24 * 60 * 60 * 1000))
+  return users.map(({ avatarSeed, lastClearDate, ...u }) => ({
+    ...u, avatar: avatarSeed, weeklyXp: weekly.get(u.id) ?? 0,
+    currentStreak: lastClearDate === today || lastClearDate === yesterday ? u.currentStreak : 0,
+    activeToday: lastClearDate === today,
+  }))
 }
 
 export async function isFriend(userId: string, otherId: string): Promise<boolean> {

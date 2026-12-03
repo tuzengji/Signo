@@ -45,7 +45,7 @@ export function ExamCompletion({
           ))}
         </ul>
       )}
-      <Button onClick={onBack} size="lg" className="btn--block">回到森林</Button>
+      <Button onClick={onBack} size="lg" className="btn--block">回到首页</Button>
     </div>
   )
 }

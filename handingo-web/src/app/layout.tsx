@@ -1,3 +1,4 @@
+import { unreadTotal } from '@/lib/social/chat'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { getSessionUser } from '@/lib/auth/session'
@@ -24,16 +25,16 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await getSessionUser()
-  const hud = user ? await getHud(user.id) : null
+  const [hud, unread] = user ? await Promise.all([getHud(user.id), unreadTotal(user.id)]) : [null, 0]
 
   return (
     <html lang="zh-CN">
       <body>
         <div className="app">
           <AppHeader user={user ? { friendCode: user.friendCode, tier: user.tier, avatar: user.avatar } : null}
-            hud={hud ? { streak: hud.streak, streakLit: hud.streakLit, leaves: hud.leaves } : null} />
+            hud={hud ? { streak: hud.streak, streakLit: hud.streakLit, leaves: hud.leaves } : null} unread={unread} />
           <AppMain>{children}</AppMain>
-          <BottomNav />
+          <BottomNav unread={unread} />
         </div>
       </body>
     </html>

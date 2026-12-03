@@ -132,7 +132,7 @@ summary::-webkit-details-marker { display: none; }
 .stack-lg { display: flex; flex-direction: column; gap: 32px; }
 
 .tabbar { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; border-top: 2px solid var(--color-line); background: var(--color-card); padding: 6px 10px max(8px, env(safe-area-inset-bottom)); }
-.tabbar-inner { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(520px, 100%); margin-inline: auto; }
+.tabbar-inner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: min(520px, 100%); margin-inline: auto; }
 .tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 54px; border: 2px solid transparent; border-radius: 14px; font-family: var(--font-display); font-weight: 800; font-size: 12px; letter-spacing: .04em; color: var(--color-ink-3); transition: color .2s, background-color .2s, border-color .2s; }
 .tab .riso { transition: transform .3s var(--ease-spring); }
 .tab.is-on { color: var(--color-ink); background: color-mix(in srgb, var(--color-butter) 26%, #fff); border-color: var(--color-butter); }
@@ -700,6 +700,72 @@ a.node:active .node-face { transform: translateY(6px); box-shadow: 0 0 0 var(--n
 .rank-no.is-top { background: var(--plate); color: #fff; text-shadow: 0 1px 0 rgba(31, 53, 43, .2); box-shadow: 0 3px 0 color-mix(in srgb, var(--plate) 74%, #1f352b); }
 .rank-name { font-weight: 800; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank-score { flex: none; text-align: right; font-size: 18px; color: var(--color-ink-2); }
+/* 好友：排行里的一行可以点进去聊天。头像右下角的绿点是「今天学过了」，名字下面一条经验条 */
+.rank--friend { width: 100%; text-align: left; transition: transform .12s var(--ease-spring), border-color .15s; }
+a.rank--friend:active { transform: scale(.985); }
+@media (hover: hover) { a.rank--friend:hover { border-color: var(--color-line-deep); } }
+.friend-face { position: relative; flex: none; display: inline-flex; }
+.friend-face.is-active::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 14px; height: 14px; border-radius: 50%; background: var(--color-leaf); border: 3px solid var(--color-card); }
+.rank.is-me .friend-face.is-active::after { border-color: color-mix(in srgb, var(--color-butter) 18%, #fff); }
+.friend-meta { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; font-size: 13px; font-weight: 700; color: var(--color-ink-3); vertical-align: middle; }
+.friend-meta .riso { color: var(--color-peach-deep); margin-left: 4px; }
+.friend-bar, .versus-bar, .compare-bar { display: block; height: 8px; border-radius: 999px; background: var(--color-mute); overflow: hidden; }
+.friend-bar { margin-top: 6px; }
+.friend-bar > span, .versus-bar > span, .compare-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--color-sky); transition: width .6s var(--ease-glide); }
+.rank.is-me .friend-bar > span, .versus-bar--mine > span, .compare-bar--mine > span { background: var(--color-butter); }
+.friend-last { margin-top: 5px; font-size: 13.5px; color: var(--color-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.friend-last.is-unread { font-weight: 800; color: var(--color-ink); }
+.friend-chat { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: color-mix(in srgb, var(--color-sky) 14%, #fff); }
+/* 未读数的小红点 */
+.dot { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border-radius: 999px; background: var(--color-heart); border: 2px solid var(--color-card); color: #fff; font-size: 11.5px; line-height: 1; animation: pop .35s var(--ease-spring) both; }
+.tab .dot { top: 4px; right: calc(50% - 26px); }
+.topnav a .dot { top: 2px; right: 0; }
+
+/* 聊天：整屏。上面是好友和这周的对比，中间是消息，下面是输入 */
+.chat { display: flex; flex-direction: column; flex: 1; height: 100dvh; min-height: 0; margin-inline: -16px; }
+.chat-top { flex: none; display: flex; align-items: center; gap: 4px; padding: max(8px, env(safe-area-inset-top)) 12px 8px 6px; border-bottom: 2px solid var(--color-line); background: var(--color-paper); }
+.chat-who { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 48px; padding-right: 8px; border-radius: 14px; }
+.chat-name { display: flex; flex-direction: column; min-width: 0; }
+.chat-name strong { font-size: 17px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-name .friend-meta { margin-left: 0; }
+.versus { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 2px solid var(--color-line); font-size: 15px; }
+.versus-side { flex: none; display: inline-flex; align-items: baseline; gap: 5px; min-width: 54px; }
+.versus-side--end { justify-content: flex-end; flex-direction: row-reverse; }
+.versus-side small { font-size: 12.5px; font-weight: 700; color: var(--color-ink-3); }
+.versus-bars { flex: 1; display: grid; gap: 4px; }
+.chat-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
+.chat-item { display: flex; flex-direction: column; gap: 10px; }
+.chat-hint, .chat-day { align-self: center; font-size: 13px; font-weight: 700; color: var(--color-ink-3); }
+.chat-hint { margin: auto; }
+.bubble-row { display: flex; align-items: flex-end; gap: 6px; max-width: 86%; animation: rise .25s var(--ease-glide) both; }
+.bubble-row.is-mine { align-self: flex-end; flex-direction: row-reverse; }
+.bubble { padding: 9px 13px; border: 2px solid var(--color-line); border-radius: 18px 18px 18px 6px; background: var(--color-card); font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.is-mine .bubble { border-color: var(--color-leaf); border-radius: 18px 18px 6px 18px; background: color-mix(in srgb, var(--color-leaf) 20%, #fff); }
+.bubble-time { flex: none; font-size: 11.5px; color: var(--color-line-deep); }
+.chat-card { align-self: center; display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 10px 14px; border: 2px solid color-mix(in srgb, var(--color-butter) 60%, #fff); border-radius: 16px; background: color-mix(in srgb, var(--color-butter) 16%, #fff); font-size: 15px; font-weight: 800; animation: pop .35s var(--ease-spring) both; }
+.chat-card--room { border-color: color-mix(in srgb, var(--color-sky) 55%, #fff); background: color-mix(in srgb, var(--color-sky) 12%, #fff); }
+.chat-card p { min-width: 0; }
+.chat-card small { display: block; font-size: 12.5px; font-weight: 700; color: var(--color-ink-3); }
+.chat-bottom { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px max(10px, env(safe-area-inset-bottom)); border-top: 2px solid var(--color-line); background: var(--color-paper); }
+.chat-actions { display: flex; gap: 8px; }
+.chat-form { display: flex; gap: 8px; }
+.chat-form .input { flex: 1; min-width: 0; background: var(--color-card); }
+.chat-error { font-size: 13.5px; font-weight: 700; color: var(--color-heart-deep); }
+
+/* 公开主页上的「和你比一比」 */
+.compare-head { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 800; color: var(--color-ink-3); }
+.compare-row { display: flex; flex-direction: column; gap: 6px; }
+.compare-label { text-align: center; font-size: 13px; font-weight: 700; color: var(--color-ink-3); }
+.compare-bars { display: grid; grid-template-columns: minmax(34px, auto) 1fr 1fr minmax(34px, auto); align-items: center; gap: 8px; }
+.compare-bar--mine { transform: scaleX(-1); }
+.compare-num { font-size: 17px; color: var(--color-ink-3); }
+.compare-num:last-child { text-align: right; }
+.compare-num.is-ahead { color: var(--color-ink); }
+.compare-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.compare-day { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: var(--color-ink-3); }
+.compare-day i { width: 14px; height: 14px; border-radius: 50%; background: var(--color-mute); }
+.compare-day i.is-lit { background: var(--color-butter); }
+.compare-day i.is-theirs.is-lit { background: var(--color-sky); }
 .rank-score small { margin-left: 4px; font-family: var(--font-sans); font-size: 12.5px; font-weight: 700; color: var(--color-ink-3); }
 
 .badges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 14px; margin: 0; padding: 0; list-style: none; }
