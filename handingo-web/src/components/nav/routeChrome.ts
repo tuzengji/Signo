@@ -19,7 +19,7 @@ export const TABS: Tab[] = [
     match: (p) => p === '/' || p.startsWith('/dictionary') || p.startsWith('/learn') || p.startsWith('/exam') || p.startsWith('/sentences'),
   },
   { href: '/pk', label: '知识竞赛', icon: 'trophy', match: (p) => p.startsWith('/pk') || p === '/leaderboard' },
-  { href: '/wordbook', label: '词语本', icon: 'notebook', match: (p) => p.startsWith('/wordbook') || p === '/mistakes' || p === '/review' },
+  { href: '/mistakes', label: '错题本', icon: 'notebook', match: (p) => p === '/mistakes' || p.startsWith('/wordbook') || p === '/review' },
   {
     href: '/me', label: '个人', icon: 'user',
     match: (p) => p === '/me' || p === '/badges' || p === '/friends' || p === '/teams' || p.startsWith('/teams/') || p.startsWith('/profile'),

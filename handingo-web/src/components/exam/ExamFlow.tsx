@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Image from '@/components/ui/AppImage'
 import { Button } from '@/components/ui/button'
 import { QuizTop, QuizStatus } from '@/components/learn/QuizChrome'
+import { MistakeToggle } from '@/components/learn/MistakeToggle'
 import { cn } from '@/lib/utils'
 import type { LearnQuestion } from '@/lib/curriculum/types'
 import type { ExamAnswer } from '@/lib/curriculum/exam.schema'
@@ -234,6 +235,8 @@ export function ExamFlow({
             )
           })}
         </ul>
+
+        <MistakeToggle questionId={q.id} />
 
         {pickError && <p role="alert" className="notice notice--bad">这一题没有判上分，请再选一次。</p>}
         {feedback === 'wrong' && (

@@ -41,6 +41,7 @@ model User {
   pkDailyXp         PkDailyXp[]
   unitExamPasses    UnitFinalExamPass[]
   reviewSessions   ReviewSession[]
+  mistakeNotes MistakeNote[]
 }
 
 model Badge {
@@ -110,6 +111,7 @@ model Question {
   explanation   String?
   lesson        Lesson    @relation(fields: [lessonId], references: [id])
   attempts      Attempt[]
+  mistakeNotes  MistakeNote[]
 }
 
 model Media {
@@ -138,6 +140,19 @@ model Attempt {
 
   @@index([userId, answeredAt])
   @@index([userId, practiceId])
+}
+
+/// 错题本：同学答题时自己点「加入错题本」收下的题目（不是系统自动记的）。
+model MistakeNote {
+  id         String   @id @default(cuid())
+  userId     String
+  questionId String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+  question   Question @relation(fields: [questionId], references: [id])
+
+  @@unique([userId, questionId])
+  @@index([userId, createdAt])
 }
 
 model ReviewSession {

@@ -17,14 +17,14 @@ import { DailyQuestBanner } from '@/components/home/DailyQuestBanner'
 import { StreakCard } from '@/components/home/StreakCard'
 import { LevelCard } from '@/components/home/LevelCard'
 import { getHud, getWeekActivity } from '@/lib/progress/hud'
-import { getChapterMistakeCounts } from '@/lib/vocabulary/service'
+import { getMistakeCountsByUnit } from '@/lib/mistakeBook/service'
 import { sentenceChapters } from '@/lib/sentences/chapters'
 
 export default async function Home() {
   const [tree, user] = await Promise.all([getLessonTree(), getSessionUser()])
   const [progress, userProgress, mistakeCounts, completedUnitIds, passes, hud, week] = user
     ? await Promise.all([
-      getLessonProgressMap(user.id), getUserProgress(user.id), getChapterMistakeCounts(user.id),
+      getLessonProgressMap(user.id), getUserProgress(user.id), getMistakeCountsByUnit(user.id),
       getCompletedUnitIds(user.id), listUnitPasses(user.id), getHud(user.id), getWeekActivity(user.id),
     ])
     : [{}, null, {}, [], [], null, []]

@@ -71,13 +71,16 @@ export function UnitSection({ unit }: { unit: UnitData }) {
           )}
 
           <div className="unit-extras">
-            <Link href={`/review?unitId=${encodeURIComponent(unit.id)}`} data-testid={`chapter-review-${unit.id}`} className="card card--tight row-link">
-              <div>
-                <p className="row-title">错题复习</p>
-                {unit.mistakeCount > 0 && <p className="row-note"><span className="num">{unit.mistakeCount}</span> 项</p>}
-              </div>
-              <Riso name="arrowRight" size={20} plain className="go" />
-            </Link>
+            {unit.mistakeCount > 0 && (
+              <Link href={`/review?mode=book&unitId=${encodeURIComponent(unit.id)}`} data-testid={`chapter-review-${unit.id}`} className="card card--tight row-link">
+                <Riso name="bookmark" size={30} />
+                <div className="grow">
+                  <p className="row-title">练错题本</p>
+                  <p className="row-note"><span className="num">{unit.mistakeCount}</span> 题</p>
+                </div>
+                <Riso name="arrowRight" size={20} plain className="go" />
+              </Link>
+            )}
             {unit.topic && (
               <Link href={`/dictionary?${new URLSearchParams({ topic: unit.topic })}`} className="text-link">
                 <Riso name="book" size={20} /> 先看看本章词语

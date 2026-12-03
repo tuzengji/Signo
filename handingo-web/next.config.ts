@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
   // Keep the desktop build separate from development previews.
   distDir: localPreview ? ".next-local" : ".next",
   // 头像和小动物的图不常换：让浏览器存一天，过期后先用旧的再去查新的（改图后最迟一天生效）
+  // 原来的「词语本」改成了「错题本」，旧地址跳过去
+  async redirects() {
+    return [{ source: "/wordbook", destination: "/mistakes", permanent: false }];
+  },
   async headers() {
     return [{ source: "/art/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] }];
   },

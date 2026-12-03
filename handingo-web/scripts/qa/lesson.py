@@ -72,7 +72,7 @@ async def main():
         await pg.wait_for_timeout(800); await pg.screenshot(path=f"{OUT}/home-after.png", full_page=True)
         log(f"3 结算（{xp}）和等级条都在；回到首页后连胜 1 天、今天那一格亮了、第一关变金色、「开始」移到第二关 ok")
 
-        for path in ["/me", "/pk", "/leaderboard", "/wordbook", "/dictionary", "/badges", "/friends", "/teams"]:
+        for path in ["/me", "/pk", "/leaderboard", "/mistakes", "/dictionary", "/badges", "/friends", "/teams"]:
             await pg.goto(B + path, wait_until="networkidle")
             over = await pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"); assert over <= 1, (path, over)
         await pg.goto(B + "/me", wait_until="networkidle"); await expect(pg.get_by_test_id("level-card")).to_be_visible()

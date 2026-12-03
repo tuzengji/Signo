@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { createClientId } from '@/lib/clientId'
 import { feel } from '@/lib/feel'
 import { SignMediaPair } from './SignMediaPair'
+import { MistakeToggle } from './MistakeToggle'
 import { SentenceClip } from './SentenceClip'
 import { WordLinks, WordStudyModal } from '@/components/sentences/SentencePractice'
 import type { QuestionType, SentenceFeedback } from '@/lib/curriculum/types'
@@ -242,6 +243,8 @@ export function QuestionCard({
           </ul>
         )}
 
+        {!feedback && <MistakeToggle questionId={questionId} />}
+
         {failedPick !== null && <div role="alert" className="notice notice--bad">
           答案尚未确认，请重试。
           <Button variant="heart" onClick={() => send(failedPick)} disabled={pending} className="btn--block mt-3">{pending ? '正在重试…' : '重新提交'}</Button>
@@ -281,9 +284,12 @@ export function QuestionCard({
               <span className="verdict-combo" data-testid="verdict-combo"><Riso name="flame" size={22} /><small>连对</small><span className="num">{feedback.streak}</span></span>
             )}
           </div>
-          <Button variant={feedback.isCorrect ? 'good' : 'heart'} size="lg" onClick={onNext} data-testid="next-question" className="btn--block quiz-next-button">
-            {feedback.isCorrect ? '继续' : '记住了，继续'}
-          </Button>
+          <div className="quiz-next-row">
+            <MistakeToggle questionId={questionId} variant="block" nudge={!feedback.isCorrect} />
+            <Button variant={feedback.isCorrect ? 'good' : 'heart'} size="lg" onClick={onNext} data-testid="next-question" className="quiz-next-button">
+              {feedback.isCorrect ? '继续' : '记住了，继续'}
+            </Button>
+          </div>
         </div>
       )}
     </>

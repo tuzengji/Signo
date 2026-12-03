@@ -8,8 +8,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
   const query = new URL(req.url).searchParams
-  const signId = Number(query.get('signId'))
   const bundle = await createReview(user.id, { unitId: query.get('unitId') || undefined,
-    mode: query.get('mode') || undefined, signId: Number.isSafeInteger(signId) && signId > 0 ? signId : undefined })
+    mode: query.get('mode') || undefined, questionId: query.get('questionId')?.slice(0, 200) || undefined })
   return NextResponse.json(bundle)
 }

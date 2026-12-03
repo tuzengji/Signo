@@ -15,7 +15,7 @@ import type { ClearLessonResult } from '@/lib/curriculum/learn.schema'
 
 type FinalAnswer = { choice: number; msSpent: number }
 
-export function ReviewFlow({ query, chapter }: { query: string; chapter: boolean }) {
+export function ReviewFlow({ query }: { query: string }) {
   const router = useRouter()
   const [queue, setQueue] = useState<LearnQuestion[] | null>(null)
   const [total, setTotal] = useState(0)
@@ -25,6 +25,7 @@ export function ReviewFlow({ query, chapter }: { query: string; chapter: boolean
   const submittingRef = useRef(false)
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [title, setTitle] = useState('今日复习')
+  const [fromBook, setFromBook] = useState(false)
   const [done, setDone] = useState<ClearLessonResult | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [combo, setCombo] = useState(0)
@@ -37,10 +38,11 @@ export function ReviewFlow({ query, chapter }: { query: string; chapter: boolean
         if (r.status === 401) { router.push('/login'); return null }
         return r.ok ? r.json() : Promise.reject(new Error(String(r.status)))
       })
-      .then((data: { sessionId: string | null; questions: LearnQuestion[]; title: string } | null) => {
+      .then((data: { sessionId: string | null; questions: LearnQuestion[]; title: string; fromBook: boolean } | null) => {
         if (cancel || !data) return
         setSessionId(data.sessionId)
         setTitle(data.title)
+        setFromBook(data.fromBook)
         setQueue(data.questions)
         setTotal(data.questions.length)
         setTurn(0)
@@ -90,11 +92,11 @@ export function ReviewFlow({ query, chapter }: { query: string; chapter: boolean
       <QuizStatus>
         <Mascot name="squirrel" className="h-28 w-28 bob" />
         <div>
-          <h1 className="status-title">{chapter ? '本章暂未记录错题' : '暂无待复习词语'}</h1>
+          <h1 className="status-title">{fromBook ? '错题本里没有可练的题' : '暂无待复习词语'}</h1>
         </div>
         <div className="btn-row justify-center">
           <Link href="/" className={buttonClass('primary')}>回到森林</Link>
-          <Link href="/wordbook" className={buttonClass('ink')}>打开词语本</Link>
+          <Link href="/mistakes" className={buttonClass('ink')}>打开错题本</Link>
         </div>
       </QuizStatus>
     )
@@ -105,10 +107,10 @@ export function ReviewFlow({ query, chapter }: { query: string; chapter: boolean
       <CompletionScreen
         result={done}
         bestCombo={bestCombo}
-        onBack={() => { router.push('/'); router.refresh() }}
+        onBack={() => { router.push(fromBook ? '/mistakes' : '/'); router.refresh() }}
         perfectTitle="把所有叶子捡回来了"
         passingTitle="又拾起一些叶子"
-        backLabel="回到森林"
+        backLabel={fromBook ? '回到错题本' : '回到森林'}
       />
     )
   }
@@ -131,7 +133,7 @@ export function ReviewFlow({ query, chapter }: { query: string; chapter: boolean
 
   return (
     <div className="quiz quiz-screen">
-      <QuizTop backLabel="回到森林" onBack={() => router.push('/')} total={total} completed={completed} context={title} combo={combo} />
+      <QuizTop backLabel={fromBook ? '回到错题本' : '回到森林'} onBack={() => router.push(fromBook ? '/mistakes' : '/')} total={total} completed={completed} context={title} combo={combo} />
       <QuestionCard
         key={`${q.id}-${turn}`}
         questionId={q.id}

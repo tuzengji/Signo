@@ -10,7 +10,6 @@ export type WordRecord = {
   nextReviewAt: Date; needsReview: boolean
 }
 const INTERVAL_DAYS = [1, 3, 7, 14, 30]
-const collator = new Intl.Collator('zh-CN-u-co-pinyin', { numeric: true })
 
 /** Only observed answers enter this reducer; unit unlocks are not evidence of learning. */
 export function buildWordRecords(events: WordEvent[]): WordRecord[] {
@@ -46,12 +45,4 @@ export function buildWordRecords(events: WordEvent[]): WordRecord[] {
     }
   }
   return [...words.values()]
-}
-
-export function sortWordRecords(words: WordRecord[], tab: 'mistakes' | 'learned', sort: 'time' | 'frequency' | 'alpha') {
-  return words.filter((word) => tab === 'mistakes' ? word.wrongCount > 0 : !!word.firstLearnedAt).sort((a, b) => {
-    if (sort === 'frequency') return b.wrongCount - a.wrongCount || +(b.lastWrongAt ?? 0) - +(a.lastWrongAt ?? 0) || a.signId - b.signId
-    if (sort === 'alpha') return Number(a.initial === '#') - Number(b.initial === '#') || collator.compare(a.initial, b.initial) || collator.compare(a.label, b.label) || a.signId - b.signId
-    return +(tab === 'mistakes' ? b.lastWrongAt ?? 0 : b.firstLearnedAt ?? 0) - +(tab === 'mistakes' ? a.lastWrongAt ?? 0 : a.firstLearnedAt ?? 0) || a.signId - b.signId
-  })
 }

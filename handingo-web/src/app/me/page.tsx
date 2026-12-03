@@ -62,7 +62,7 @@ export default async function MePage() {
         <Section title="练习">
           <ul className="list">
             <li><RowLink href="/dictionary" icon="book" title="手语词库" testId="me-dictionary-link" /></li>
-            <li><RowLink href="/wordbook" icon="notebook" title="词语本" testId="me-mistakes-link" /></li>
+            <li><RowLink href="/mistakes" icon="notebook" title="错题本" testId="me-mistakes-link" /></li>
             <li><RowLink href="/review" icon="sprout" title="今日复习" testId="me-review-link" /></li>
             <li><RowLink href="/badges" icon="medal" title="徽章馆" /></li>
           </ul>

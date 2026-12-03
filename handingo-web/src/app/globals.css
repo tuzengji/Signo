@@ -207,7 +207,23 @@ button.chip:active { transform: scale(.94); }
 .input::placeholder { color: color-mix(in srgb, var(--color-ink-3) 70%, #fff); font-weight: 400; }
 @media (hover: hover) { .input:hover, .select:hover { border-color: var(--color-line-deep); } }
 .input:focus, .select:focus { outline: none; border-color: var(--color-sky); background: var(--color-card); }
-.select { padding-right: 38px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f352b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5 12 15l6-5.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; }
+/* 下拉选择：一块按钮，点开是一张候选卡片（components/ui/Select.tsx）。不用系统原生的候选菜单 */
+.pick { position: relative; }
+.pick-button { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; cursor: pointer; }
+.pick-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-caret { flex: none; color: var(--color-ink-3); transition: transform .2s var(--ease-spring); }
+.pick.is-open .pick-button { border-color: var(--color-sky); background: var(--color-card); }
+.pick.is-open .pick-caret { transform: rotate(180deg); }
+.pick-menu { position: absolute; z-index: 40; top: calc(100% + 8px); left: 0; right: 0; max-height: min(340px, 52svh); margin: 0; padding: 6px; list-style: none; overflow-y: auto; overscroll-behavior: contain; border: 2px solid var(--color-line-deep); border-radius: 16px; background: var(--color-card); box-shadow: 0 4px 0 var(--color-line-deep), 0 18px 34px -14px rgba(31, 53, 43, .28); animation: pick-in .18s var(--ease-glide) both; transform-origin: top center; scrollbar-width: thin; scrollbar-color: var(--color-line-deep) transparent; }
+.pick.is-up .pick-menu { top: auto; bottom: calc(100% + 8px); transform-origin: bottom center; }
+@keyframes pick-in { from { opacity: 0; transform: scale(.96) translateY(-6px); } }
+.pick-option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border-radius: 11px; font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--color-ink); cursor: pointer; scroll-margin: 6px; }
+.pick-option + .pick-option { margin-top: 2px; }
+.pick-option[data-active="true"] { background: color-mix(in srgb, var(--color-sky) 14%, #fff); }
+.pick-option[aria-selected="true"] { font-weight: 800; color: var(--color-sky-deep); }
+.pick-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pick-note { flex: none; font-size: 13.5px; color: var(--color-ink-3); }
+.pick-check { flex: none; color: var(--color-sky-deep); }
 .notice { padding: 10px 14px; border: 2px solid var(--color-line); border-radius: 14px; background: var(--color-card); font-size: 14.5px; font-weight: 600; line-height: 1.6; }
 .notice--bad { border-color: color-mix(in srgb, var(--color-heart) 60%, #fff); color: var(--color-heart-deep); background: color-mix(in srgb, var(--color-heart) 12%, #fff); }
 .notice--good { border-color: color-mix(in srgb, var(--color-leaf) 60%, #fff); color: var(--color-leaf-deep); background: color-mix(in srgb, var(--color-leaf) 12%, #fff); }
@@ -478,6 +494,22 @@ a.node:active .node-face { transform: translateY(6px); box-shadow: 0 0 0 var(--n
 .quiz-action.is-good { background: color-mix(in srgb, var(--color-leaf) 20%, #fff); border-top-color: color-mix(in srgb, var(--color-leaf) 50%, #fff); }
 .quiz-action.is-bad { background: color-mix(in srgb, var(--color-heart) 16%, #fff); border-top-color: color-mix(in srgb, var(--color-heart) 46%, #fff); }
 @keyframes sheet-up { from { transform: translateY(100%); } }
+/* 结果条最下面一行：左边「加入错题本」，右边「继续」 */
+.quiz-next-row { display: flex; gap: 10px; }
+.quiz-next-row .quiz-next-button { flex: 1; min-width: 0; padding-inline: 12px; }
+/* 「加入错题本」：答题前是一行安静的小按钮，出结果后是一块白色积木；加入之后变蓝 */
+.keep { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 800; white-space: nowrap; }
+.keep--quiet { align-self: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: none; font-size: 14.5px; letter-spacing: .03em; color: var(--color-ink-3); transition: background-color .15s, color .15s, transform .12s var(--ease-spring); }
+@media (hover: hover) { .keep--quiet:hover { background: var(--color-mute); color: var(--color-ink); } }
+.keep--quiet:active { transform: scale(.94); }
+.keep--quiet.is-saved { color: var(--color-sky-deep); }
+.keep--block { flex: none; padding-inline: 14px; font-size: 15.5px; }
+.keep--block.is-saved { --c: color-mix(in srgb, var(--color-sky) 16%, #fff); --e: var(--color-sky); --bd: var(--color-sky); color: var(--color-sky-deep); }
+.keep--block.is-saved svg, .keep--quiet.is-saved svg { animation: pop .35s var(--ease-spring) both; }
+.keep--block.is-nudge { animation: keep-nudge .7s var(--ease-glide) .5s both; }
+@keyframes keep-nudge { 20% { transform: rotate(-4deg); } 45% { transform: rotate(3deg); } 70% { transform: rotate(-2deg); } }
+.keep-remove { color: var(--color-ink-3); background: none; border: 0; padding: 0; cursor: pointer; }
+@media (hover: hover) { .keep-remove:hover { color: var(--color-heart-deep); } }
 .verdict { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .verdict-mark { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-card); animation: stamp .45s var(--ease-spring) .05s both; }
 .is-good .verdict-mark { color: var(--color-leaf-deep); }
@@ -773,6 +805,8 @@ a.node:active .node-face { transform: translateY(6px); box-shadow: 0 0 0 var(--n
 .word-body { flex: 1; min-width: 0; }
 .word-name { display: flex; align-items: baseline; gap: 8px; font-family: var(--font-display); font-weight: 800; font-size: 19px; overflow-wrap: anywhere; }
 .word-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 2px; }
+.word-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.word-thumb--clip { display: grid; place-items: center; border: 2px solid var(--color-line); background: color-mix(in srgb, var(--color-sky) 12%, #fff); }
 .word-actions .text-link { font-size: 14px; }
 .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .pager-off { font-size: 15px; font-weight: 700; color: var(--color-line-deep); }

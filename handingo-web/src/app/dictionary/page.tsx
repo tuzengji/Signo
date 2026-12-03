@@ -4,6 +4,7 @@ import { withBasePath } from '@/lib/basePath'
 import { Button } from '@/components/ui/button'
 import { Riso } from '@/components/ui/Riso'
 import { PageHead } from '@/components/ui/blocks'
+import { Select } from '@/components/ui/Select'
 import { listLibraryModules, listLibraryTopics, searchLibrary } from '@/lib/signDb/library'
 
 export default async function DictionaryPage({ searchParams }: {
@@ -28,20 +29,16 @@ export default async function DictionaryPage({ searchParams }: {
             <input name="q" defaultValue={result.q} maxLength={80} placeholder="例如：爸爸、地铁、键盘" className="input" enterKeyHint="search" />
           </label>
           <div className="options options--2">
-            <label className="field">
-              <span className="field-label">词库来源</span>
-              <select name="module" defaultValue={result.module} className="select">
-                <option value="">全部词库</option>
-                {modules.map((m) => <option key={m.name} value={m.name}>{m.name} · {m.count.toLocaleString('zh-CN')}</option>)}
-              </select>
-            </label>
-            <label className="field">
-              <span className="field-label">课程主题</span>
-              <select name="topic" defaultValue={result.topic} className="select">
-                <option value="">全部主题</option>
-                {topics.map((topic) => <option key={topic.key} value={topic.key}>{topic.title} · {topic.count} 词</option>)}
-              </select>
-            </label>
+            <div className="field">
+              <span className="field-label" id="dictionary-module-label">词库来源</span>
+              <Select key={`module:${result.module}`} name="module" defaultValue={result.module} labelledBy="dictionary-module-label" testId="dictionary-module"
+                options={[{ value: '', label: '全部词库' }, ...modules.map((m) => ({ value: m.name, label: m.name, note: m.count.toLocaleString('zh-CN') }))]} />
+            </div>
+            <div className="field">
+              <span className="field-label" id="dictionary-topic-label">课程主题</span>
+              <Select key={`topic:${result.topic}`} name="topic" defaultValue={result.topic} labelledBy="dictionary-topic-label" testId="dictionary-topic"
+                options={[{ value: '', label: '全部主题' }, ...topics.map((topic) => ({ value: topic.key, label: topic.title, note: String(topic.count) }))]} />
+            </div>
           </div>
           <Button type="submit" className="btn--block"><Riso name="search" size={18} plain /> 查找</Button>
         </form>
